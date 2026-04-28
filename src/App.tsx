@@ -41,6 +41,7 @@ export default function App() {
           steps={steps}
           modules={modules}
           progress={progress}
+          onChanged={() => { reloadSteps(); reloadModules(); reloadProgress(); }}
         />
       )}
       {view === "matrix" && session.isAdmin && (
