@@ -23,7 +23,7 @@
     @apply bg-ed-navy/80 border border-ed-line rounded-2xl shadow-xl backdrop-blur;
   }
   .ed-btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-semibold transition;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-semibold transition uppercase tracking-wider text-sm;
   }
   .ed-btn-orange {
     @apply ed-btn bg-ed-orange hover:bg-ed-orange-bright text-white;

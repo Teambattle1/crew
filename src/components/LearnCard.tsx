@@ -104,6 +104,17 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
   );
 }
 
+function ActivityName({ name }: { name: string }) {
+  const m = /^Team(.+)$/i.exec(name);
+  if (!m) return <span className="text-white">{name}</span>;
+  return (
+    <>
+      <span className="text-white">TEAM</span>
+      <span className="text-ed-orange">{m[1].toUpperCase()}</span>
+    </>
+  );
+}
+
 function ActivityRow({
   activity, steps, slots, myProgress, openSlot, isAdmin, canRemove, onClickSlot, onAddSlot, onRemoveSlot,
 }: {
@@ -125,7 +136,9 @@ function ActivityRow({
       </div>
 
       <div className="w-32 sm:w-40 shrink-0">
-        <h3 className="font-bold leading-tight">{activity.name}</h3>
+        <h3 className="font-bold leading-tight uppercase tracking-wide">
+          <ActivityName name={activity.name} />
+        </h3>
         <p className="text-xs text-ed-mute mt-0.5">{steps.length} {steps.length === 1 ? "step" : "steps"}</p>
       </div>
 
