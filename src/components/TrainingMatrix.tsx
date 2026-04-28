@@ -17,6 +17,8 @@ type Props = {
 export function TrainingMatrix({ session, activities, employees, steps, progress, onProgressChanged, onPickEmployee }: Props) {
   const [filter, setFilter] = useState("");
   const [activityFilter, setActivityFilter] = useState<string>("all");
+  const [locationFilter, setLocationFilter] = useState<"all" | "Øst" | "Vest">("all");
+  const [sortBy, setSortBy] = useState<"navn" | "location">("navn");
 
   const stepsByActivity = useMemo(() => {
     const map: Record<string, LearnStep[]> = {};
@@ -30,15 +32,26 @@ export function TrainingMatrix({ session, activities, employees, steps, progress
     return map;
   }, [progress]);
 
-  const activeEmployees = useMemo(
-    () =>
-      employees.filter(
-        (e) =>
-          e.status !== "inaktiv" &&
-          e.navn?.toLowerCase().includes(filter.toLowerCase()),
-      ),
-    [employees, filter],
-  );
+  const activeEmployees = useMemo(() => {
+    const list = employees.filter(
+      (e) =>
+        !e.is_admin && // skjul Maria Lund + Thomas Sunke (admins)
+        e.status !== "inaktiv" &&
+        e.navn?.toLowerCase().includes(filter.toLowerCase()) &&
+        (locationFilter === "all" || e.location === locationFilter),
+    );
+    if (sortBy === "location") {
+      list.sort((a, b) => {
+        const la = a.location || "Z";
+        const lb = b.location || "Z";
+        if (la !== lb) return la.localeCompare(lb, "da");
+        return (a.navn || "").localeCompare(b.navn || "", "da");
+      });
+    } else {
+      list.sort((a, b) => (a.navn || "").localeCompare(b.navn || "", "da"));
+    }
+    return list;
+  }, [employees, filter, locationFilter, sortBy]);
 
   const visibleActivities = useMemo(
     () => (activityFilter === "all" ? activities : activities.filter((a) => a.id === activityFilter)),
@@ -60,23 +73,43 @@ export function TrainingMatrix({ session, activities, employees, steps, progress
             Klik på et ikon for at toggle bestået/ikke-bestået. Tomme felter = ingen steps oprettet endnu.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ed-mute" />
             <input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="Søg instruktør…"
-              className="ed-input pl-9 w-56"
+              placeholder="SØG INSTRUKTØR…"
+              className="ed-input pl-9 w-56 placeholder:uppercase"
             />
           </div>
+          <div className="inline-flex rounded-xl border border-ed-line overflow-hidden text-xs uppercase tracking-wider font-bold">
+            {(["all","Øst","Vest"] as const).map((loc) => (
+              <button
+                key={loc}
+                onClick={() => setLocationFilter(loc)}
+                className={`px-3 py-2.5 transition ${locationFilter === loc ? "bg-ed-orange text-white" : "bg-ed-navy-2 text-ed-mute hover:text-white"}`}
+              >
+                {loc === "all" ? "ALLE" : loc.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as "navn" | "location")}
+            className="ed-input w-40 uppercase"
+            title="Sorter efter"
+          >
+            <option value="navn">SORTER: NAVN</option>
+            <option value="location">SORTER: LOKATION</option>
+          </select>
           <select
             value={activityFilter}
             onChange={(e) => setActivityFilter(e.target.value)}
-            className="ed-input w-48"
+            className="ed-input w-48 uppercase"
           >
-            <option value="all">Alle aktiviteter</option>
-            {activities.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            <option value="all">ALLE AKTIVITETER</option>
+            {activities.map((a) => <option key={a.id} value={a.id}>{a.name.toUpperCase()}</option>)}
           </select>
         </div>
       </div>
@@ -125,7 +158,11 @@ export function TrainingMatrix({ session, activities, employees, steps, progress
                   >
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: emp.color || "#7e8aad" }} />
                     <span className="truncate max-w-[160px]">{emp.navn}</span>
-                    {emp.is_admin && <span className="text-[10px] uppercase tracking-wider text-ed-orange">admin</span>}
+                    {emp.location && (
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-ed-navy-3 text-ed-mute">
+                        {emp.location}
+                      </span>
+                    )}
                   </button>
                 </td>
                 {visibleActivities.flatMap((a) => {

@@ -11,6 +11,7 @@ export type Employee = {
   status: string | null;
   role: string | null;
   color: string | null;
+  location: string | null;
 };
 
 export type LearnStep = {

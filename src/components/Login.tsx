@@ -40,7 +40,7 @@ export function Login({ onLoggedIn }: Props) {
 
       const { data: emp } = await supabase
         .from("employees")
-        .select("id, navn, is_admin, status, role, color")
+        .select("id, navn, is_admin, status, role, color, location")
         .eq("navn", data.name)
         .maybeSingle();
 

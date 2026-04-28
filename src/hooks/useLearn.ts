@@ -43,7 +43,7 @@ export function useEmployees() {
     setLoading(true);
     const { data } = await supabase
       .from("employees")
-      .select("id, navn, is_admin, status, role, color")
+      .select("id, navn, is_admin, status, role, color, location")
       .order("navn");
     setEmployees((data as Employee[]) || []);
     setLoading(false);
