@@ -29,7 +29,7 @@ export function TopBar({ session, view, onChangeView, onLogout }: Props) {
           {session.isAdmin && (
             <>
               <NavButton active={view === "matrix"} onClick={() => onChangeView("matrix")} icon={<LayoutGrid className="w-4 h-4" />} label="Matrix" />
-              <NavButton active={view === "editor"} onClick={() => onChangeView("editor")} icon={<BookOpen className="w-4 h-4" />} label="Steps" />
+              <NavButton active={view === "editor"} onClick={() => onChangeView("editor")} icon={<BookOpen className="w-4 h-4" />} label="Kursusflow" />
             </>
           )}
           <button onClick={onLogout} className="ed-btn-ghost px-3 py-2 text-sm" title="Log ud">

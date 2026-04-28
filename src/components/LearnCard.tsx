@@ -77,8 +77,11 @@ export function LearnCard({ session, targetEmployee, isViewingOther, onBackToOwn
           </>
         ) : (
           <>
-            <h2 className="text-2xl font-extrabold tracking-tight">Mit LEARN-kort</h2>
-            <p className="text-ed-mute text-sm mt-0.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-ed-mute">MIT LEARN-KORT</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight uppercase leading-tight">
+              {session.employee.navn}
+            </h2>
+            <p className="text-ed-mute text-sm mt-1">
               {session.isAdmin
                 ? "Klik på et STEP for at oprette eller redigere kursusflowet. Brug + / − til at tilføje eller fjerne tomme step-pladser."
                 : "Klik på et STEP for at se modulerne. Orange = bestået."}
@@ -183,7 +186,7 @@ function ActivityRow({
                 onClick={() => onClickSlot(i)}
                 title={step?.title || `Step ${i + 1}`}
                 className={[
-                  "relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center font-bold text-[10px] uppercase tracking-wider transition border shrink-0",
+                  "relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5 font-bold uppercase tracking-wider transition border shrink-0 leading-none",
                   isDone
                     ? "bg-ed-orange text-white border-ed-orange shadow-md"
                     : hasContent
@@ -192,8 +195,8 @@ function ActivityRow({
                   isActive ? "ring-2 ring-ed-orange ring-offset-2 ring-offset-ed-ink" : "",
                 ].join(" ")}
               >
-                <span>STEP</span>
-                <span className="text-base leading-none">{i + 1}</span>
+                <span className="text-[10px]">STEP {i + 1}</span>
+                <StepIcon name={step?.icon} className="w-4 h-4" />
                 {isDone && <Check className="w-3 h-3 absolute -top-1 -right-1 bg-ed-orange rounded-full p-0.5" />}
               </button>
             );
