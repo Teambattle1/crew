@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Trash2, Save, X, Check } from "lucide-react";
+import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check } from "lucide-react";
 import type { Activity, LearnModule, LearnProgress, LearnStep, ModuleKind, Session } from "../lib/types";
 import { ActivityIcon } from "../lib/activityIcons";
 import { StepIcon, STEP_ICON_KEYS } from "./StepIcon";
 import { supabase } from "../lib/supabase";
 
-const VISIBLE_SLOTS = 3; // STEP 1-3 always visible per the spec
+const DEFAULT_SLOTS = 3; // start with STEP 1-3 visible; admin can +/- from there
 
 type Props = {
   session: Session;
@@ -31,6 +31,24 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
   }, [steps]);
 
   const [openCard, setOpenCard] = useState<{ activityId: string; slot: number } | null>(null);
+  const [extraSlots, setExtraSlots] = useState<Record<string, number>>({});
+
+  function slotCountFor(activityId: string, stepCount: number) {
+    const minSlots = Math.max(DEFAULT_SLOTS, stepCount);
+    return minSlots + (extraSlots[activityId] || 0);
+  }
+
+  function addSlot(activityId: string) {
+    setExtraSlots((s) => ({ ...s, [activityId]: (s[activityId] || 0) + 1 }));
+  }
+
+  function removeSlot(activityId: string, stepCount: number) {
+    const total = slotCountFor(activityId, stepCount);
+    if (total <= DEFAULT_SLOTS) return;
+    if (total <= stepCount) return; // last slot has a real step — admin must delete it inside the card first
+    if (openCard?.activityId === activityId && openCard.slot === total - 1) setOpenCard(null);
+    setExtraSlots((s) => ({ ...s, [activityId]: Math.max(0, (s[activityId] || 0) - 1) }));
+  }
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -38,7 +56,7 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
         <h2 className="text-2xl font-extrabold tracking-tight">Mit LEARN-kort</h2>
         <p className="text-ed-mute text-sm mt-0.5">
           {session.isAdmin
-            ? "Klik på et STEP for at oprette eller redigere kursusflowet."
+            ? "Klik på et STEP for at oprette eller redigere kursusflowet. Brug + / − til at tilføje eller fjerne tomme step-pladser."
             : "Klik på et STEP for at se modulerne. Orange = bestået."}
         </p>
       </div>
@@ -47,17 +65,24 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
         {activities.map((act) => {
           const list = stepsByActivity[act.id] || [];
           const isOpen = openCard?.activityId === act.id;
+          const slots = slotCountFor(act.id, list.length);
+          const canRemove = slots > Math.max(DEFAULT_SLOTS, list.length);
           return (
             <li key={act.id} className="py-3">
               <ActivityRow
                 activity={act}
                 steps={list}
+                slots={slots}
                 myProgress={myProgress}
                 openSlot={isOpen ? openCard!.slot : null}
+                isAdmin={session.isAdmin}
+                canRemove={canRemove}
                 onClickSlot={(slot) => {
                   if (isOpen && openCard!.slot === slot) setOpenCard(null);
                   else setOpenCard({ activityId: act.id, slot });
                 }}
+                onAddSlot={() => addSlot(act.id)}
+                onRemoveSlot={() => removeSlot(act.id, list.length)}
               />
               {isOpen && (
                 <ActionCard
@@ -80,13 +105,18 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
 }
 
 function ActivityRow({
-  activity, steps, myProgress, openSlot, onClickSlot,
+  activity, steps, slots, myProgress, openSlot, isAdmin, canRemove, onClickSlot, onAddSlot, onRemoveSlot,
 }: {
   activity: Activity;
   steps: LearnStep[];
+  slots: number;
   myProgress: Set<string>;
   openSlot: number | null;
+  isAdmin: boolean;
+  canRemove: boolean;
   onClickSlot: (slot: number) => void;
+  onAddSlot: () => void;
+  onRemoveSlot: () => void;
 }) {
   return (
     <div className="flex items-center gap-4 sm:gap-6">
@@ -101,8 +131,8 @@ function ActivityRow({
 
       <div className="relative flex-1 h-12 flex items-center">
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-ed-line" aria-hidden />
-        <div className="relative flex items-center justify-between w-full px-1">
-          {Array.from({ length: VISIBLE_SLOTS }).map((_, i) => {
+        <div className="relative flex items-center gap-2 sm:gap-3 w-full px-1 overflow-x-auto">
+          {Array.from({ length: slots }).map((_, i) => {
             const step = steps[i];
             const isDone = step ? myProgress.has(step.id) : false;
             const isActive = openSlot === i;
@@ -113,7 +143,7 @@ function ActivityRow({
                 onClick={() => onClickSlot(i)}
                 title={step?.title || `Step ${i + 1}`}
                 className={[
-                  "relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center font-bold text-[10px] uppercase tracking-wider transition border",
+                  "relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center font-bold text-[10px] uppercase tracking-wider transition border shrink-0",
                   isDone
                     ? "bg-ed-orange text-white border-ed-orange shadow-md"
                     : hasContent
@@ -128,6 +158,25 @@ function ActivityRow({
               </button>
             );
           })}
+          {isAdmin && (
+            <div className="flex items-center gap-1.5 ml-auto shrink-0">
+              <button
+                onClick={onRemoveSlot}
+                disabled={!canRemove}
+                title={canRemove ? "Fjern sidste tomme step-plads" : "Slet step inden i det først"}
+                className="w-8 h-8 rounded-full flex items-center justify-center bg-ed-ink border border-ed-line text-ed-mute hover:text-white hover:border-white/40 transition disabled:opacity-30 disabled:hover:border-ed-line disabled:hover:text-ed-mute disabled:cursor-not-allowed"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <button
+                onClick={onAddSlot}
+                title="Tilføj endnu et step"
+                className="w-8 h-8 rounded-full flex items-center justify-center bg-ed-ink border border-ed-orange text-ed-orange hover:bg-ed-orange hover:text-white transition"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
