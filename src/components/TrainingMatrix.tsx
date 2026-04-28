@@ -11,9 +11,10 @@ type Props = {
   steps: LearnStep[];
   progress: LearnProgress[];
   onProgressChanged: () => void;
+  onPickEmployee?: (emp: Employee) => void;
 };
 
-export function TrainingMatrix({ session, activities, employees, steps, progress, onProgressChanged }: Props) {
+export function TrainingMatrix({ session, activities, employees, steps, progress, onProgressChanged, onPickEmployee }: Props) {
   const [filter, setFilter] = useState("");
   const [activityFilter, setActivityFilter] = useState<string>("all");
 
@@ -116,11 +117,16 @@ export function TrainingMatrix({ session, activities, employees, steps, progress
             {activeEmployees.map((emp) => (
               <tr key={emp.id} className="hover:bg-ed-navy-2/40">
                 <td className="sticky left-0 bg-ed-ink/95 backdrop-blur z-10 px-4 py-2 border-b border-ed-line font-semibold">
-                  <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => onPickEmployee?.(emp)}
+                    className="flex items-center gap-2 w-full text-left hover:text-ed-orange transition disabled:cursor-default"
+                    disabled={!onPickEmployee}
+                    title={onPickEmployee ? `Åbn LEARN-kort for ${emp.navn}` : undefined}
+                  >
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: emp.color || "#7e8aad" }} />
                     <span className="truncate max-w-[160px]">{emp.navn}</span>
                     {emp.is_admin && <span className="text-[10px] uppercase tracking-wider text-ed-orange">admin</span>}
-                  </div>
+                  </button>
                 </td>
                 {visibleActivities.flatMap((a) => {
                   const list = stepsByActivity[a.id] || [];

@@ -6,13 +6,14 @@ import { TrainingMatrix } from "./components/TrainingMatrix";
 import { StepEditor } from "./components/StepEditor";
 import { clearSession, loadSession } from "./lib/session";
 import { useActivities, useEmployees, useModules, useProgress, useSteps } from "./hooks/useLearn";
-import type { Session } from "./lib/types";
+import type { Employee, Session } from "./lib/types";
 
 type View = "me" | "matrix" | "editor";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession());
   const [view, setView] = useState<View>("me");
+  const [viewingEmployee, setViewingEmployee] = useState<Employee | null>(null);
 
   const { activities } = useActivities();
   const { employees, reload: reloadEmployees } = useEmployees();
@@ -24,7 +25,14 @@ export default function App() {
     if (session && !session.isAdmin && view !== "me") setView("me");
   }, [session, view]);
 
+  // When leaving "me" view, reset back to own LEARN card
+  useEffect(() => {
+    if (view !== "me") setViewingEmployee(null);
+  }, [view]);
+
   if (!session) return <Login onLoggedIn={setSession} />;
+
+  const targetEmployee: Employee = viewingEmployee || session.employee;
 
   return (
     <div className="min-h-screen">
@@ -37,6 +45,9 @@ export default function App() {
       {view === "me" && (
         <LearnCard
           session={session}
+          targetEmployee={targetEmployee}
+          isViewingOther={!!viewingEmployee && viewingEmployee.id !== session.employee.id}
+          onBackToOwn={() => setViewingEmployee(null)}
           activities={activities}
           steps={steps}
           modules={modules}
@@ -52,6 +63,7 @@ export default function App() {
           steps={steps}
           progress={progress}
           onProgressChanged={() => { reloadProgress(); reloadEmployees(); }}
+          onPickEmployee={(emp) => { setViewingEmployee(emp); setView("me"); }}
         />
       )}
       {view === "editor" && session.isAdmin && (

@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check } from "lucide-react";
-import type { Activity, LearnModule, LearnProgress, LearnStep, ModuleKind, Session } from "../lib/types";
+import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check, Upload, Loader2, ArrowLeft, Eye } from "lucide-react";
+import type { Activity, Employee, LearnModule, LearnProgress, LearnStep, ModuleKind, Session } from "../lib/types";
 import { ActivityIcon } from "../lib/activityIcons";
 import { StepIcon, STEP_ICON_KEYS } from "./StepIcon";
 import { supabase } from "../lib/supabase";
+import { toggleProgress } from "../hooks/useLearn";
 
 const DEFAULT_SLOTS = 3; // start with STEP 1-3 visible; admin can +/- from there
 
 type Props = {
   session: Session;
+  targetEmployee: Employee;
+  isViewingOther: boolean;
+  onBackToOwn: () => void;
   activities: Activity[];
   steps: LearnStep[];
   modules: LearnModule[];
@@ -16,10 +20,10 @@ type Props = {
   onChanged: () => void;
 };
 
-export function LearnCard({ session, activities, steps, modules, progress, onChanged }: Props) {
-  const myProgress = useMemo(
-    () => new Set(progress.filter((p) => p.employee_id === session.employee.id).map((p) => p.step_id)),
-    [progress, session.employee.id],
+export function LearnCard({ session, targetEmployee, isViewingOther, onBackToOwn, activities, steps, modules, progress, onChanged }: Props) {
+  const targetProgress = useMemo(
+    () => new Set(progress.filter((p) => p.employee_id === targetEmployee.id).map((p) => p.step_id)),
+    [progress, targetEmployee.id],
   );
 
   const stepsByActivity = useMemo(() => {
@@ -53,12 +57,34 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">Mit LEARN-kort</h2>
-        <p className="text-ed-mute text-sm mt-0.5">
-          {session.isAdmin
-            ? "Klik på et STEP for at oprette eller redigere kursusflowet. Brug + / − til at tilføje eller fjerne tomme step-pladser."
-            : "Klik på et STEP for at se modulerne. Orange = bestået."}
-        </p>
+        {isViewingOther ? (
+          <>
+            <button
+              onClick={onBackToOwn}
+              className="ed-btn-ghost text-xs px-3 py-1.5 mb-3"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>TILBAGE TIL MIT KORT</span>
+            </button>
+            <div className="flex items-center gap-2 mb-1">
+              <Eye className="w-4 h-4 text-ed-orange" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ed-orange">VISER LEARN-KORT FOR</span>
+            </div>
+            <h2 className="text-2xl font-extrabold tracking-tight uppercase">{targetEmployee.navn}</h2>
+            <p className="text-ed-mute text-sm mt-0.5">
+              Klik et STEP for at markere bestået / ikke-bestået, eller redigere step-indhold.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="text-2xl font-extrabold tracking-tight">Mit LEARN-kort</h2>
+            <p className="text-ed-mute text-sm mt-0.5">
+              {session.isAdmin
+                ? "Klik på et STEP for at oprette eller redigere kursusflowet. Brug + / − til at tilføje eller fjerne tomme step-pladser."
+                : "Klik på et STEP for at se modulerne. Orange = bestået."}
+            </p>
+          </>
+        )}
       </div>
 
       <ul className="divide-y divide-ed-line">
@@ -73,7 +99,7 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
                 activity={act}
                 steps={list}
                 slots={slots}
-                myProgress={myProgress}
+                myProgress={targetProgress}
                 openSlot={isOpen ? openCard!.slot : null}
                 isAdmin={session.isAdmin}
                 canRemove={canRemove}
@@ -87,11 +113,12 @@ export function LearnCard({ session, activities, steps, modules, progress, onCha
               {isOpen && (
                 <ActionCard
                   session={session}
+                  targetEmployee={targetEmployee}
                   activity={act}
                   slot={openCard!.slot}
                   step={list[openCard!.slot] || null}
                   modules={modules}
-                  done={!!list[openCard!.slot] && myProgress.has(list[openCard!.slot].id)}
+                  done={!!list[openCard!.slot] && targetProgress.has(list[openCard!.slot].id)}
                   onClose={() => setOpenCard(null)}
                   onChanged={onChanged}
                 />
@@ -197,9 +224,10 @@ function ActivityRow({
 }
 
 function ActionCard({
-  session, activity, slot, step, modules, done, onClose, onChanged,
+  session, targetEmployee, activity, slot, step, modules, done, onClose, onChanged,
 }: {
   session: Session;
+  targetEmployee: Employee;
   activity: Activity;
   slot: number;
   step: LearnStep | null;
@@ -211,10 +239,13 @@ function ActionCard({
   if (session.isAdmin) {
     return (
       <AdminActionCard
+        session={session}
+        targetEmployee={targetEmployee}
         activity={activity}
         slot={slot}
         step={step}
         modules={modules}
+        done={done}
         onClose={onClose}
         onChanged={onChanged}
       />
@@ -282,12 +313,15 @@ function InstructorActionCard({
 }
 
 function AdminActionCard({
-  activity, slot, step, modules, onClose, onChanged,
+  session, targetEmployee, activity, slot, step, modules, done, onClose, onChanged,
 }: {
+  session: Session;
+  targetEmployee: Employee;
   activity: Activity;
   slot: number;
   step: LearnStep | null;
   modules: LearnModule[];
+  done: boolean;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -349,6 +383,12 @@ function AdminActionCard({
     onClose();
   }
 
+  async function toggleDone() {
+    if (!step) return;
+    await toggleProgress(targetEmployee.id, step.id, !done, session.employee.id);
+    onChanged();
+  }
+
   return (
     <div className="mt-3 ml-14 sm:ml-[88px] mr-2 ed-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3 mb-4">
@@ -359,9 +399,30 @@ function AdminActionCard({
           <h3 className="text-lg font-extrabold leading-tight">
             {step ? "Rediger step" : "Opret step"}
           </h3>
+          <p className="text-xs text-ed-mute mt-0.5 uppercase tracking-wider">
+            For: {targetEmployee.navn}
+          </p>
         </div>
         <button onClick={onClose} className="ed-btn-ghost p-2"><X className="w-4 h-4" /></button>
       </div>
+
+      {step && (
+        <div className="mb-4 p-3 rounded-xl bg-ed-navy-2/60 border border-ed-line flex items-center gap-3">
+          <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${done ? "bg-ed-orange border-ed-orange" : "bg-ed-ink border-ed-line"}`}>
+            <Check className={`w-4 h-4 ${done ? "text-white" : "text-ed-mute"}`} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-ed-mute uppercase tracking-wider">Status for {targetEmployee.navn}</p>
+            <p className="font-bold uppercase">{done ? "BESTÅET" : "IKKE BESTÅET"}</p>
+          </div>
+          <button
+            onClick={toggleDone}
+            className={done ? "ed-btn-ghost" : "ed-btn-orange"}
+          >
+            {done ? "FJERN BESTÅET" : "MARKÉR BESTÅET"}
+          </button>
+        </div>
+      )}
 
       <div className="space-y-4">
         <div>
@@ -369,8 +430,8 @@ function AdminActionCard({
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="ed-input"
-            placeholder={`Fx "Læs aktivitetsguide"`}
+            className="ed-input placeholder:uppercase"
+            placeholder={`FX "LÆS AKTIVITETSGUIDE"`}
             autoFocus
           />
         </div>
@@ -380,8 +441,8 @@ function AdminActionCard({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            className="ed-input resize-y"
-            placeholder="Hvad skal instruktøren gøre/forstå?"
+            className="ed-input resize-y placeholder:uppercase"
+            placeholder="HVAD SKAL INSTRUKTØREN GØRE/FORSTÅ?"
           />
         </div>
         <div>
@@ -415,7 +476,7 @@ function AdminActionCard({
               <Plus className="w-3 h-3" /> Tilføj
             </button>
           </div>
-          {stepModules.length === 0 && <p className="text-xs text-ed-mute">Ingen moduler endnu — fx links, podcasts, videoer eller PDF.</p>}
+          {stepModules.length === 0 && <p className="text-xs text-ed-mute uppercase tracking-wider">Ingen moduler endnu — link, podcast, video eller PDF</p>}
           <div className="space-y-2">
             {stepModules.map((m, i) => (
               <ModuleEditor
@@ -467,30 +528,117 @@ function ModuleRow({ m }: { m: LearnModule }) {
   return <li>{inner}</li>;
 }
 
+const ACCEPT_BY_KIND: Record<ModuleKind, string> = {
+  link: "",
+  podcast: "audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/wav,.mp3,.m4a,.wav",
+  video: "video/mp4,video/quicktime,.mp4,.mov",
+  pdf: "application/pdf,.pdf",
+  quiz: "",
+  other: "",
+};
+
+function fileNameFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split("/");
+    return decodeURIComponent(parts[parts.length - 1] || "");
+  } catch {
+    return null;
+  }
+}
+
 function ModuleEditor({ m, onChange, onRemove }: { m: LearnModule; onChange: (m: LearnModule) => void; onRemove: () => void }) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const accept = ACCEPT_BY_KIND[m.kind];
+  const canUpload = !!accept;
+  const uploadedName = m.url ? fileNameFromUrl(m.url) : null;
+
+  async function handleFile(file: File) {
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "_");
+      const path = `${m.kind}/${Date.now()}_${safe}`;
+      const { error } = await supabase.storage.from("learn-modules").upload(path, file, {
+        contentType: file.type || undefined,
+        upsert: false,
+      });
+      if (error) throw error;
+      const { data } = supabase.storage.from("learn-modules").getPublicUrl(path);
+      const next: LearnModule = { ...m, url: data.publicUrl };
+      if (!next.title.trim()) next.title = file.name.replace(/\.[^.]+$/, "");
+      onChange(next);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "Upload fejlede");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   return (
     <div className="bg-ed-navy-2/50 border border-ed-line rounded-xl p-3 space-y-2">
       <div className="flex gap-2">
         <select
           value={m.kind}
           onChange={(e) => onChange({ ...m, kind: e.target.value as ModuleKind })}
-          className="ed-input w-32 py-1.5"
+          className="ed-input w-32 py-1.5 uppercase"
         >
-          <option value="link">Link</option>
-          <option value="podcast">Podcast</option>
-          <option value="video">Video</option>
+          <option value="link">LINK</option>
+          <option value="podcast">PODCAST</option>
+          <option value="video">VIDEO</option>
           <option value="pdf">PDF</option>
-          <option value="quiz">Quiz</option>
-          <option value="other">Andet</option>
+          <option value="quiz">QUIZ</option>
+          <option value="other">ANDET</option>
         </select>
-        <input value={m.title} onChange={(e) => onChange({ ...m, title: e.target.value })} className="ed-input py-1.5" placeholder="Titel" />
-        <button onClick={onRemove} className="ed-btn-ghost p-2 hover:bg-red-500/20" title="Fjern"><Trash2 className="w-4 h-4" /></button>
+        <input
+          value={m.title}
+          onChange={(e) => onChange({ ...m, title: e.target.value })}
+          className="ed-input py-1.5 placeholder:uppercase"
+          placeholder="TITEL"
+        />
+        <button onClick={onRemove} className="ed-btn-ghost p-2 hover:bg-red-500/20" title="FJERN"><Trash2 className="w-4 h-4" /></button>
       </div>
+
+      {canUpload && (
+        <label className={`flex items-center gap-2 text-xs uppercase tracking-wider cursor-pointer rounded-lg border border-dashed border-ed-line bg-ed-navy-2/40 hover:border-ed-orange/60 px-3 py-2 transition ${uploading ? "opacity-60 pointer-events-none" : ""}`}>
+          {uploading ? <Loader2 className="w-4 h-4 animate-spin text-ed-orange" /> : <Upload className="w-4 h-4 text-ed-orange" />}
+          <span className="font-semibold">
+            {uploading ? "UPLOADER…" : uploadedName ? "UDSKIFT FIL" : `UPLOAD ${m.kind.toUpperCase()}`}
+          </span>
+          <span className="text-ed-mute font-normal normal-case truncate max-w-[260px]">
+            {uploadedName ? uploadedName : "MP3 / M4A / MP4 / PDF — op til 100 MB"}
+          </span>
+          <input
+            type="file"
+            accept={accept}
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleFile(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
+      {uploadError && <p className="text-xs text-red-400">{uploadError}</p>}
+
       <div className="flex gap-2">
         <Link2 className="w-4 h-4 text-ed-mute mt-2.5 shrink-0" />
-        <input value={m.url || ""} onChange={(e) => onChange({ ...m, url: e.target.value })} className="ed-input py-1.5" placeholder="URL (https://…)" />
+        <input
+          value={m.url || ""}
+          onChange={(e) => onChange({ ...m, url: e.target.value })}
+          className="ed-input py-1.5 placeholder:uppercase"
+          placeholder="URL (HTTPS://…)"
+        />
       </div>
-      <input value={m.note || ""} onChange={(e) => onChange({ ...m, note: e.target.value })} className="ed-input py-1.5" placeholder="Note (valgfri)" />
+      <input
+        value={m.note || ""}
+        onChange={(e) => onChange({ ...m, note: e.target.value })}
+        className="ed-input py-1.5 placeholder:uppercase"
+        placeholder="NOTE (VALGFRI)"
+      />
     </div>
   );
 }
