@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check, Upload, Loader2, ArrowLeft, Eye } from "lucide-react";
-import type { Activity, Employee, LearnModule, LearnProgress, LearnStep, ModuleKind, Session } from "../lib/types";
+import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check, Upload, Loader2, ArrowLeft, Eye, ShieldCheck } from "lucide-react";
+import type { Activity, Employee, LearnModule, LearnProgress, LearnStep, ModuleKind, RequirementKind, Session } from "../lib/types";
+import { REQUIREMENT_KINDS, describeRequirement } from "../lib/types";
 import { ActivityIcon } from "../lib/activityIcons";
 import { StepIcon, STEP_ICON_KEYS } from "./StepIcon";
 import { supabase } from "../lib/supabase";
@@ -301,6 +302,20 @@ function InstructorActionCard({
 
       {step?.description && <p className="text-sm text-white/80 whitespace-pre-wrap mb-4">{step.description}</p>}
 
+      {step && (() => {
+        const req = describeRequirement(step.requirement_kind, step.requirement_value, step.requirement_text);
+        if (!req) return null;
+        return (
+          <div className="mb-4 p-3 rounded-xl bg-ed-orange/10 border border-ed-orange/40 flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-ed-orange shrink-0 mt-0.5" />
+            <div>
+              <p className="text-[10px] uppercase tracking-wider font-bold text-ed-orange">FOR AT GENNEMFØRE</p>
+              <p className="font-bold mt-0.5">{req}</p>
+            </div>
+          </div>
+        );
+      })()}
+
       {step && (
         <>
           <h4 className="ed-label mb-2">Læringsmoduler</h4>
@@ -331,6 +346,9 @@ function AdminActionCard({
   const [title, setTitle] = useState(step?.title || "");
   const [description, setDescription] = useState(step?.description || "");
   const [icon, setIcon] = useState(step?.icon || "check");
+  const [reqKind, setReqKind] = useState<RequirementKind | "">(step?.requirement_kind || "");
+  const [reqValue, setReqValue] = useState<string>(step?.requirement_value != null ? String(step.requirement_value) : "");
+  const [reqText, setReqText] = useState<string>(step?.requirement_text || "");
   const [stepModules, setStepModules] = useState<LearnModule[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -338,16 +356,27 @@ function AdminActionCard({
     setTitle(step?.title || "");
     setDescription(step?.description || "");
     setIcon(step?.icon || "check");
+    setReqKind(step?.requirement_kind || "");
+    setReqValue(step?.requirement_value != null ? String(step.requirement_value) : "");
+    setReqText(step?.requirement_text || "");
     setStepModules(step ? modules.filter((m) => m.step_id === step.id) : []);
   }, [step, modules]);
 
   async function save() {
     if (!title.trim()) return;
     setSaving(true);
+    const reqKindClean = reqKind || null;
+    const reqValueClean = reqValue.trim() ? Number(reqValue) : null;
+    const reqTextClean = reqText.trim() || null;
     let stepId = step?.id;
     if (step) {
       await supabase.from("learn_activity_steps").update({
-        title: title.trim(), description: description.trim() || null, icon,
+        title: title.trim(),
+        description: description.trim() || null,
+        icon,
+        requirement_kind: reqKindClean,
+        requirement_value: Number.isFinite(reqValueClean as number) ? reqValueClean : null,
+        requirement_text: reqTextClean,
       }).eq("id", step.id);
     } else {
       const { data } = await supabase.from("learn_activity_steps").insert({
@@ -356,6 +385,9 @@ function AdminActionCard({
         title: title.trim(),
         description: description.trim() || null,
         icon,
+        requirement_kind: reqKindClean,
+        requirement_value: Number.isFinite(reqValueClean as number) ? reqValueClean : null,
+        requirement_text: reqTextClean,
       }).select("id").single();
       stepId = (data as { id: string } | null)?.id;
     }
@@ -448,6 +480,14 @@ function AdminActionCard({
             placeholder="HVAD SKAL INSTRUKTØREN GØRE/FORSTÅ?"
           />
         </div>
+        <RequirementEditor
+          kind={reqKind}
+          value={reqValue}
+          text={reqText}
+          onChangeKind={setReqKind}
+          onChangeValue={setReqValue}
+          onChangeText={setReqText}
+        />
         <div>
           <label className="ed-label block mb-2">Step-ikon</label>
           <div className="flex flex-wrap gap-2">
@@ -509,6 +549,72 @@ function AdminActionCard({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function RequirementEditor({
+  kind, value, text, onChangeKind, onChangeValue, onChangeText,
+}: {
+  kind: RequirementKind | "";
+  value: string;
+  text: string;
+  onChangeKind: (k: RequirementKind | "") => void;
+  onChangeValue: (v: string) => void;
+  onChangeText: (t: string) => void;
+}) {
+  const def = REQUIREMENT_KINDS.find((k) => k.value === kind);
+  const preview = describeRequirement(
+    (kind || null) as RequirementKind | null,
+    value.trim() ? Number(value) : null,
+    text,
+  );
+  return (
+    <div className="rounded-xl border border-ed-orange/30 bg-ed-orange/5 p-3 sm:p-4 space-y-3">
+      <div className="flex items-center gap-2">
+        <ShieldCheck className="w-4 h-4 text-ed-orange" />
+        <h4 className="ed-label text-ed-orange">For at gennemføre dette step</h4>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2">
+        <select
+          value={kind}
+          onChange={(e) => onChangeKind(e.target.value as RequirementKind | "")}
+          className="ed-input uppercase"
+        >
+          <option value="">— INTET KRAV —</option>
+          {REQUIREMENT_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+        {def?.needsValue && (
+          <input
+            type="number"
+            min={0}
+            value={value}
+            onChange={(e) => onChangeValue(e.target.value)}
+            className="ed-input"
+            placeholder={def.unitLabel || "VÆRDI"}
+          />
+        )}
+      </div>
+      {def?.needsValue && def.unitLabel && (
+        <p className="text-[10px] text-ed-mute uppercase tracking-wider">Enhed: {def.unitLabel}</p>
+      )}
+      <div>
+        <label className="text-[10px] text-ed-mute uppercase tracking-wider font-bold block mb-1">
+          Eller skriv din egen formulering (overrider auto-teksten)
+        </label>
+        <input
+          value={text}
+          onChange={(e) => onChangeText(e.target.value)}
+          className="ed-input placeholder:uppercase"
+          placeholder='FX "LYT EPISODE 3 OG NOTÉR DINE 3 KEY TAKEAWAYS"'
+        />
+      </div>
+      {preview && (
+        <div className="text-xs bg-ed-navy-2/60 border border-ed-line rounded-lg px-3 py-2">
+          <span className="text-ed-mute uppercase tracking-wider font-bold mr-2">CREW SER:</span>
+          <span className="font-bold">{preview}</span>
+        </div>
+      )}
     </div>
   );
 }
