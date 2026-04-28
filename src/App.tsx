@@ -14,6 +14,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession());
   const [view, setView] = useState<View>("me");
   const [viewingEmployee, setViewingEmployee] = useState<Employee | null>(null);
+  const [previewAsCrew, setPreviewAsCrew] = useState(false);
 
   const { activities } = useActivities();
   const { employees, reload: reloadEmployees } = useEmployees();
@@ -21,30 +22,49 @@ export default function App() {
   const { modules, reload: reloadModules } = useModules();
   const { progress, reload: reloadProgress } = useProgress();
 
+  // Effective session is what the rest of the UI sees — admin powers stripped while previewing
+  const effectiveSession: Session | null = session
+    ? { ...session, isAdmin: previewAsCrew ? false : session.isAdmin }
+    : null;
+  const effectiveAdmin = !!effectiveSession?.isAdmin;
+
   useEffect(() => {
-    if (session && !session.isAdmin && view !== "me") setView("me");
-  }, [session, view]);
+    if (effectiveSession && !effectiveAdmin && view !== "me") setView("me");
+  }, [effectiveSession, effectiveAdmin, view]);
 
   // When leaving "me" view, reset back to own LEARN card
   useEffect(() => {
     if (view !== "me") setViewingEmployee(null);
   }, [view]);
 
-  if (!session) return <Login onLoggedIn={setSession} />;
+  // Previewing as crew = always see own card
+  useEffect(() => {
+    if (previewAsCrew) setViewingEmployee(null);
+  }, [previewAsCrew]);
 
-  const targetEmployee: Employee = viewingEmployee || session.employee;
+  if (!session || !effectiveSession) return <Login onLoggedIn={setSession} />;
+
+  const targetEmployee: Employee = viewingEmployee || effectiveSession.employee;
 
   return (
     <div className="min-h-screen">
       <TopBar
-        session={session}
+        session={effectiveSession}
+        realIsAdmin={!!session.isAdmin}
+        previewAsCrew={previewAsCrew}
+        onTogglePreview={() => setPreviewAsCrew((v) => !v)}
         view={view}
         onChangeView={setView}
         onLogout={() => { clearSession(); setSession(null); }}
       />
+      {previewAsCrew && (
+        <div className="bg-ed-orange/15 border-b border-ed-orange/40 text-ed-orange text-xs uppercase tracking-wider font-bold py-2 px-4 text-center">
+          PREVIEW: DU SER APPEN SOM ET ALMINDELIGT CREW-MEDLEM. KLIK "AFSLUT PREVIEW" FOR AT GÅ TILBAGE.
+        </div>
+      )}
       {view === "me" && (
         <LearnCard
-          session={session}
+          session={effectiveSession}
           targetEmployee={targetEmployee}
           isViewingOther={!!viewingEmployee && viewingEmployee.id !== session.employee.id}
           onBackToOwn={() => setViewingEmployee(null)}
@@ -55,9 +75,9 @@ export default function App() {
           onChanged={() => { reloadSteps(); reloadModules(); reloadProgress(); }}
         />
       )}
-      {view === "matrix" && session.isAdmin && (
+      {view === "matrix" && effectiveAdmin && (
         <TrainingMatrix
-          session={session}
+          session={effectiveSession}
           activities={activities}
           employees={employees}
           steps={steps}
@@ -66,7 +86,7 @@ export default function App() {
           onPickEmployee={(emp) => { setViewingEmployee(emp); setView("me"); }}
         />
       )}
-      {view === "editor" && session.isAdmin && (
+      {view === "editor" && effectiveAdmin && (
         <StepEditor
           activities={activities}
           steps={steps}

@@ -1,16 +1,19 @@
-import { LogOut, GraduationCap, LayoutGrid, BookOpen } from "lucide-react";
+import { LogOut, GraduationCap, LayoutGrid, BookOpen, Eye, EyeOff } from "lucide-react";
 import type { Session } from "../lib/types";
 
 type View = "me" | "matrix" | "editor";
 
 type Props = {
   session: Session;
+  realIsAdmin: boolean;
+  previewAsCrew: boolean;
+  onTogglePreview: () => void;
   view: View;
   onChangeView: (v: View) => void;
   onLogout: () => void;
 };
 
-export function TopBar({ session, view, onChangeView, onLogout }: Props) {
+export function TopBar({ session, realIsAdmin, previewAsCrew, onTogglePreview, view, onChangeView, onLogout }: Props) {
   return (
     <header className="sticky top-0 z-30 bg-ed-ink/85 backdrop-blur border-b border-ed-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
@@ -31,6 +34,16 @@ export function TopBar({ session, view, onChangeView, onLogout }: Props) {
               <NavButton active={view === "matrix"} onClick={() => onChangeView("matrix")} icon={<LayoutGrid className="w-4 h-4" />} label="Matrix" />
               <NavButton active={view === "editor"} onClick={() => onChangeView("editor")} icon={<BookOpen className="w-4 h-4" />} label="Kursusflow" />
             </>
+          )}
+          {realIsAdmin && (
+            <button
+              onClick={onTogglePreview}
+              title={previewAsCrew ? "Afslut crew-preview" : "Forhåndsvis appen som crew"}
+              className={`ed-btn px-3 py-2 text-sm ${previewAsCrew ? "bg-ed-orange text-white" : "bg-transparent border border-ed-line hover:bg-ed-navy-2"}`}
+            >
+              {previewAsCrew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              <span className="hidden sm:inline">{previewAsCrew ? "Afslut preview" : "Preview som crew"}</span>
+            </button>
           )}
           <button onClick={onLogout} className="ed-btn-ghost px-3 py-2 text-sm" title="Log ud">
             <LogOut className="w-4 h-4" />
