@@ -146,7 +146,7 @@ function StepRow({
 }
 
 function StepFormModal({
-  activity, step, existingCount, onClose, onSaved,
+  activity, step, onClose, onSaved,
 }: { activity: Activity; step: LearnStep | null; existingCount: number; onClose: () => void; onSaved: () => void }) {
   const [title, setTitle] = useState(step?.title || "");
   const [description, setDescription] = useState(step?.description || "");
@@ -175,9 +175,19 @@ function StepFormModal({
         title: title.trim(), description: description.trim() || null, icon,
       }).eq("id", step.id);
     } else {
+      // Append uniquely at the end: max(step_order)+1.
+      const { data: maxRow } = await supabase
+        .from("learn_activity_steps")
+        .select("step_order")
+        .eq("activity_id", activity.id)
+        .order("step_order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const nextOrder =
+        maxRow && typeof maxRow.step_order === "number" ? maxRow.step_order + 1 : 0;
       const { data } = await supabase.from("learn_activity_steps").insert({
         activity_id: activity.id,
-        step_order: existingCount + 1,
+        step_order: nextOrder,
         title: title.trim(),
         description: description.trim() || null,
         icon,

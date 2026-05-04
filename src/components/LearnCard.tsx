@@ -125,6 +125,14 @@ export function LearnCard({ session, targetEmployee, isViewingOther, onBackToOwn
                   done={!!list[openCard!.slot] && targetProgress.has(list[openCard!.slot].id)}
                   onClose={() => setOpenCard(null)}
                   onChanged={onChanged}
+                  onCreatedNewStep={() => {
+                    // After admin fills an empty slot, reclaim that "+ extra slot"
+                    // so we don't keep stacking trailing empties on every save.
+                    setExtraSlots((s) => {
+                      const cur = s[act.id] || 0;
+                      return cur > 0 ? { ...s, [act.id]: cur - 1 } : s;
+                    });
+                  }}
                 />
               )}
             </li>
@@ -228,7 +236,7 @@ function ActivityRow({
 }
 
 function ActionCard({
-  session, targetEmployee, activity, slot, step, modules, done, onClose, onChanged,
+  session, targetEmployee, activity, slot, step, modules, done, onClose, onChanged, onCreatedNewStep,
 }: {
   session: Session;
   targetEmployee: Employee;
@@ -239,6 +247,7 @@ function ActionCard({
   done: boolean;
   onClose: () => void;
   onChanged: () => void;
+  onCreatedNewStep: () => void;
 }) {
   if (session.isAdmin) {
     return (
@@ -252,6 +261,7 @@ function ActionCard({
         done={done}
         onClose={onClose}
         onChanged={onChanged}
+        onCreatedNewStep={onCreatedNewStep}
       />
     );
   }
@@ -331,7 +341,7 @@ function InstructorActionCard({
 }
 
 function AdminActionCard({
-  session, targetEmployee, activity, slot, step, modules, done, onClose, onChanged,
+  session, targetEmployee, activity, slot, step, modules, done, onClose, onChanged, onCreatedNewStep,
 }: {
   session: Session;
   targetEmployee: Employee;
@@ -342,6 +352,7 @@ function AdminActionCard({
   done: boolean;
   onClose: () => void;
   onChanged: () => void;
+  onCreatedNewStep: () => void;
 }) {
   const [title, setTitle] = useState(step?.title || "");
   const [description, setDescription] = useState(step?.description || "");
@@ -369,6 +380,7 @@ function AdminActionCard({
     const reqValueClean = reqValue.trim() ? Number(reqValue) : null;
     const reqTextClean = reqText.trim() || null;
     let stepId = step?.id;
+    let createdNew = false;
     if (step) {
       await supabase.from("learn_activity_steps").update({
         title: title.trim(),
@@ -379,9 +391,22 @@ function AdminActionCard({
         requirement_text: reqTextClean,
       }).eq("id", step.id);
     } else {
+      // Compute next step_order = max(existing) + 1, so new steps always
+      // append uniquely. (Previously we used `slot` which collided when
+      // existing step_orders had gaps, leaving the new step invisible.)
+      const { data: maxRow } = await supabase
+        .from("learn_activity_steps")
+        .select("step_order")
+        .eq("activity_id", activity.id)
+        .order("step_order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const nextOrder =
+        maxRow && typeof maxRow.step_order === "number" ? maxRow.step_order + 1 : 0;
+
       const { data } = await supabase.from("learn_activity_steps").insert({
         activity_id: activity.id,
-        step_order: slot,
+        step_order: nextOrder,
         title: title.trim(),
         description: description.trim() || null,
         icon,
@@ -390,6 +415,7 @@ function AdminActionCard({
         requirement_text: reqTextClean,
       }).select("id").single();
       stepId = (data as { id: string } | null)?.id;
+      createdNew = !!stepId;
     }
     if (stepId) {
       await supabase.from("learn_step_modules").delete().eq("step_id", stepId);
@@ -407,6 +433,7 @@ function AdminActionCard({
       }
     }
     setSaving(false);
+    if (createdNew) onCreatedNewStep();
     onChanged();
   }
 
