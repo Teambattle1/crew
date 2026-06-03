@@ -6,7 +6,7 @@ import { supabase, hasSupabase } from "./supabase";
 // Tokens udstedes/valideres af ed-sso edge function (service_role).
 
 const SESSION_KEY = "ed_user_session";
-const SSO_COOKIE = "ed_sso";
+const SSO_COOKIE = "eventday_sso";   // delt med MY/WORK/LEARN (ef-verify-session)
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dage
 
 // ── localStorage-session ────────────────────────────────────────────────
@@ -56,7 +56,7 @@ function clearSsoCookie() {
 
 // ── ed-sso edge function ────────────────────────────────────────────────
 async function callSso(payload) {
-  const { data, error } = await supabase.functions.invoke("ed-sso", { body: payload });
+  const { data, error } = await supabase.functions.invoke("ef-verify-session", { body: payload });
   if (error) throw error;
   return data;
 }
@@ -119,10 +119,8 @@ export async function restoreSession() {
 }
 
 export async function logout() {
-  const token = getSsoToken();
+  // eventday_sso er stateless (HMAC) — der er ingen server-side session at revoke'e.
+  // At rydde den delte .eventday.dk-cookie er logout (ingen nye auto-logins andre steder).
   clearSession();
   clearSsoCookie();
-  if (hasSupabase && token) {
-    try { await callSso({ action: "revoke", token }); } catch {}
-  }
 }
