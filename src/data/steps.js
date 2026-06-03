@@ -41,12 +41,12 @@ export const STEPS = [
   {
     id: "skraemmemail",
     title: "Skræmmemail",
-    sub: "Vær ærligt forberedt på det hele",
-    // TODO (Thomas): ret teksten til den rigtige "skræmmemail" — dette er et udkast på tonen.
+    sub: "Den ærlige sandhed, før du siger ja",
     source: "statisk",
     body: [
-      "Før du siger endeligt ja, vil vi være ærlige: nogle dage er lange, fysiske og uforudsigelige. Vejret driller, grej skal bæres, og kunder kan være krævende.",
-      "Vi sender dig en kort 'skræmmemail', så du ved præcis, hvad du går ind til — og kan tage et oplyst valg. De fleste elsker det alligevel.",
+      "Lad os være helt ærlige, før du går videre. Som instruktør møder du tidligt — nogle dage starter ved daggry og slutter først, når sidste kasse er pakket. Det er fysisk: du rigger op, bærer grej og holder energien oppe, også når det regner vandret, og kunden er en time forsinket.",
+      "Du er holdets gode humør — selv når du er træt. 200 gæster mærker det med det samme, hvis du ikke er det. Og det er uforudsigeligt: udstyr driller, planer skrider, og du skal finde en løsning med et smil.",
+      "Lyder det stadig som dig? Så er du sandsynligvis lige den type, vi leder efter. De fleste af vores bedste instruktører læste præcis det her og tænkte: »ja, det er mig.«",
     ],
   },
   {

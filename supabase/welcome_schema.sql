@@ -54,10 +54,11 @@ insert into public.welcome_steps (id, sort_order, title, sub, icon, source, body
      'Til gengæld kan du forvente grundig oplæring, en fast kontaktperson, klare aftaler om løn og vagter — og et hold, der bakker dig op.'),
    '[]'::jsonb),
 
-  ('skraemmemail', 3, 'Skræmmemail', 'Vær ærligt forberedt på det hele', 'skraemmemail', 'statisk',
+  ('skraemmemail', 3, 'Skræmmemail', 'Den ærlige sandhed, før du siger ja', 'skraemmemail', 'statisk',
    jsonb_build_array(
-     'Før du siger endeligt ja, vil vi være ærlige: nogle dage er lange, fysiske og uforudsigelige. Vejret driller, grej skal bæres, og kunder kan være krævende.',
-     'Vi sender dig en kort skræmmemail, så du ved præcis, hvad du går ind til — og kan tage et oplyst valg. De fleste elsker det alligevel.'),
+     'Lad os være helt ærlige, før du går videre. Som instruktør møder du tidligt — nogle dage starter ved daggry og slutter først, når sidste kasse er pakket. Det er fysisk: du rigger op, bærer grej og holder energien oppe, også når det regner vandret, og kunden er en time forsinket.',
+     'Du er holdets gode humør — selv når du er træt. 200 gæster mærker det med det samme, hvis du ikke er det. Og det er uforudsigeligt: udstyr driller, planer skrider, og du skal finde en løsning med et smil.',
+     'Lyder det stadig som dig? Så er du sandsynligvis lige den type, vi leder efter. De fleste af vores bedste instruktører læste præcis det her og tænkte: »ja, det er mig.«'),
    '[]'::jsonb),
 
   ('moede', 4, 'Vi skal snakke!', 'Book et møde med vores HR', 'moede', 'statisk · Calendly',
