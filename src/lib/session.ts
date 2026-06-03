@@ -30,7 +30,7 @@ export function clearSession() {
 
 // ── Delt cross-app SSO-cookie på .eventday.dk (samme nøglekort som MY/WORK) ──
 const SSO_COOKIE = "eventday_sso";
-const SSO_COOKIE_MAX_AGE = 12 * 60 * 60; // 12 timer
+const SSO_COOKIE_MAX_AGE = 30 * 24 * 60 * 60; // 30 dage
 
 function ssoCookieDomain(): string {
   const h = typeof location !== "undefined" ? location.hostname : "";
