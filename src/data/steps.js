@@ -1,14 +1,14 @@
 import {
-  Sparkles, UserRound, Compass, Boxes, Gamepad2,
+  Sparkles, Handshake, Mail, Calendar, Gamepad2,
   CircleHelp, Award,
 } from "lucide-react";
 
 // Ikon-opslag (DB gemmer kun et navn som tekst)
 export const ICONS = {
-  velkommen: Sparkles,
-  profil: UserRound,
-  praktisk: Compass,
-  udstyr: Boxes,
+  intro: Sparkles,
+  forventninger: Handshake,
+  skraemmemail: Mail,
+  moede: Calendar,
   aktiviteter: Gamepad2,
   quiz: CircleHelp,
   klar: Award,
@@ -18,9 +18,9 @@ export const ICONS = {
 // hentes title/sub/body/pills fra DB; "source" viser hvor data lever.
 export const STEPS = [
   {
-    id: "velkommen",
-    title: "Velkommen til TeamBattle",
-    sub: "Din rejse starter her",
+    id: "intro",
+    title: "Intro til TeamBattle",
+    sub: "Velkommen til holdet",
     source: "statisk · guide_sections",
     body: [
       "Vi har lavet teambuilding siden 2010 og afvikler events for grupper op til 200 personer — for kunder som Novo Nordisk, Mærsk, Ørsted, Fujifilm og Bestseller.",
@@ -29,34 +29,37 @@ export const STEPS = [
     pills: ["Energi", "Kvalitet", "Fællesskab"],
   },
   {
-    id: "profil",
-    title: "Din profil & tilgængelighed",
-    sub: "Hvem er du — og hvornår kan du arbejde?",
-    source: "employees · work_availability",
+    id: "forventninger",
+    title: "Forventninger",
+    sub: "Hvad vi forventer af dig — og hvad du kan forvente af os",
+    source: "statisk",
     body: [
-      "Udfyld din profil og upload et billede, så crew og kunder kan sætte ansigt på.",
-      "Marker de uger og dage, du er ledig. Det er det, vi bemander events ud fra.",
+      "Vi forventer, at du møder til tiden, er klar i sort TeamBattle-tøj og giver kunderne høj energi fra første minut.",
+      "Til gengæld kan du forvente grundig oplæring, en fast kontaktperson, klare aftaler om løn og vagter — og et hold, der bakker dig op.",
     ],
   },
   {
-    id: "praktisk",
-    title: "Sådan arbejder vi",
-    sub: "Det praktiske du skal kende",
-    source: "guide_sections · cars",
+    id: "skraemmemail",
+    title: "Skræmmemail",
+    sub: "Vær ærligt forberedt på det hele",
+    // TODO (Thomas): ret teksten til den rigtige "skræmmemail" — dette er et udkast på tonen.
+    source: "statisk",
     body: [
-      "Mødetid er typisk 1 time før kunden ankommer. Påklædning er sort TeamBattle-tøj.",
-      "Kørsel, biler og trailer, løn & timeregistrering samt dine kontaktpersoner — samlet ét sted.",
+      "Før du siger endeligt ja, vil vi være ærlige: nogle dage er lange, fysiske og uforudsigelige. Vejret driller, grej skal bæres, og kunder kan være krævende.",
+      "Vi sender dig en kort 'skræmmemail', så du ved præcis, hvad du går ind til — og kan tage et oplyst valg. De fleste elsker det alligevel.",
     ],
   },
   {
-    id: "udstyr",
-    title: "Udstyr & materiel",
-    sub: "Lær vores grej at kende",
-    source: "gear · geartypes · gear_boxes · pallets",
+    id: "moede",
+    title: "Vi skal snakke!",
+    sub: "Book et møde med vores HR",
+    source: "statisk · Calendly",
     body: [
-      "Gennemgang af kasser, paller og hvordan du scanner grej ud og ind.",
-      "Du har ansvar for det grej, du tager med. Vi viser dig systemet, så intet bliver væk.",
+      "Lad os tage en snak, før vi går videre. Book et møde med vores HR herunder.",
+      "Til samtalen taler vi om dine forventninger, dine vagter og det praktiske. Forbered gerne et par spørgsmål — det er lige så meget din chance for at mærke os an.",
     ],
+    // TODO (Thomas): indsæt det rigtige Calendly-link.
+    cta: { label: "Book møde på Calendly", url: "https://calendly.com/teambattle" },
   },
   {
     id: "aktiviteter",

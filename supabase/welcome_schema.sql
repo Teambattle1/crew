@@ -42,28 +42,28 @@ create index if not exists idx_welcome_progress_employee
 -- 3) Seed — de 7 trin (matcher src/data/steps.js)
 -- ----------------------------------------------------------------------------
 insert into public.welcome_steps (id, sort_order, title, sub, icon, source, body, pills) values
-  ('velkommen', 1, 'Velkommen til TeamBattle', 'Din rejse starter her', 'velkommen', 'statisk · guide_sections',
+  ('intro', 1, 'Intro til TeamBattle', 'Velkommen til holdet', 'intro', 'statisk · guide_sections',
    jsonb_build_array(
      'Vi har lavet teambuilding siden 2010 og afvikler events for grupper op til 200 personer — for kunder som Novo Nordisk, Mærsk, Ørsted, Fujifilm og Bestseller.',
      'Som instruktør er du ansigtet udadtil. Tre ting bærer alt, vi laver:'),
    jsonb_build_array('Energi','Kvalitet','Fællesskab')),
 
-  ('profil', 2, 'Din profil & tilgængelighed', 'Hvem er du — og hvornår kan du arbejde?', 'profil', 'employees · work_availability',
+  ('forventninger', 2, 'Forventninger', 'Hvad vi forventer af dig — og hvad du kan forvente af os', 'forventninger', 'statisk',
    jsonb_build_array(
-     'Udfyld din profil og upload et billede, så crew og kunder kan sætte ansigt på.',
-     'Marker de uger og dage, du er ledig. Det er det, vi bemander events ud fra.'),
+     'Vi forventer, at du møder til tiden, er klar i sort TeamBattle-tøj og giver kunderne høj energi fra første minut.',
+     'Til gengæld kan du forvente grundig oplæring, en fast kontaktperson, klare aftaler om løn og vagter — og et hold, der bakker dig op.'),
    '[]'::jsonb),
 
-  ('praktisk', 3, 'Sådan arbejder vi', 'Det praktiske du skal kende', 'praktisk', 'guide_sections · cars',
+  ('skraemmemail', 3, 'Skræmmemail', 'Vær ærligt forberedt på det hele', 'skraemmemail', 'statisk',
    jsonb_build_array(
-     'Mødetid er typisk 1 time før kunden ankommer. Påklædning er sort TeamBattle-tøj.',
-     'Kørsel, biler og trailer, løn & timeregistrering samt dine kontaktpersoner — samlet ét sted.'),
+     'Før du siger endeligt ja, vil vi være ærlige: nogle dage er lange, fysiske og uforudsigelige. Vejret driller, grej skal bæres, og kunder kan være krævende.',
+     'Vi sender dig en kort skræmmemail, så du ved præcis, hvad du går ind til — og kan tage et oplyst valg. De fleste elsker det alligevel.'),
    '[]'::jsonb),
 
-  ('udstyr', 4, 'Udstyr & materiel', 'Lær vores grej at kende', 'udstyr', 'gear · geartypes · gear_boxes · pallets',
+  ('moede', 4, 'Vi skal snakke!', 'Book et møde med vores HR', 'moede', 'statisk · Calendly',
    jsonb_build_array(
-     'Gennemgang af kasser, paller og hvordan du scanner grej ud og ind.',
-     'Du har ansvar for det grej, du tager med. Vi viser dig systemet, så intet bliver væk.'),
+     'Lad os tage en snak, før vi går videre. Book et møde med vores HR herunder.',
+     'Til samtalen taler vi om dine forventninger, dine vagter og det praktiske. Forbered gerne et par spørgsmål — det er lige så meget din chance for at mærke os an.'),
    '[]'::jsonb),
 
   ('aktiviteter', 5, 'Vores aktiviteter', 'Koncepterne du skal kunne afvikle', 'aktiviteter', 'activities · 13 koncepter',

@@ -1,5 +1,5 @@
 import React from "react";
-import { Lock, Check, ChevronDown, Database } from "lucide-react";
+import { Lock, Check, ChevronDown, Database, ExternalLink } from "lucide-react";
 import { C } from "../theme";
 import { ICONS } from "../data/steps";
 import { ACTIVITY_CONTENT } from "../data/activityContent";
@@ -75,6 +75,17 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
                     return <span key={p} style={base}>{p}</span>;
                   })}
                 </div>
+              )}
+              {step.cta && (
+                <a
+                  href={step.cta.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, background: C.sageDeep, color: C.cream2, padding: "11px 17px", borderRadius: 12, fontSize: 14.5, fontWeight: 600, textDecoration: "none" }}
+                >
+                  <ExternalLink size={16} /> {step.cta.label}
+                </a>
               )}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, color: C.locked }}>
