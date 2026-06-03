@@ -1,0 +1,87 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+> Dette er ét af 22 søsterprojekter under `C:\Users\ThomasSunke\Github\`. Overordnede git/deploy-regler, Supabase-instanser og intro-animations-mønstret står i workspace-rodens `CLAUDE.md` og den globale `~/.claude/CLAUDE.md` — gentages ikke her. Denne fil dækker det LEARN-specifikke.
+
+## Hvad LEARN er
+
+Træningsoverblik for Eventday crew-**instruktører** på tværs af de 12 TEAMBATTLE-aktiviteter (TeamChallenge, TeamLazer, … TeamRace). Single-page React-app, live på `learn-eventday` (Netlify). Tre roller-views: eget LEARN-kort (alle), training matrix og kursusflow-editor (kun admin).
+
+## Kommandoer
+
+```bash
+npm install
+cp .env.local.example .env.local   # udfyld VITE_SUPABASE_ANON_KEY (URL er allerede MAIN)
+npm run dev       # Vite dev-server
+npm run build     # tsc -b && vite build — typecheck KØRER FØRST, build fejler ved TS-fejl
+npm run lint      # ESLint (flad config i eslint.config.js)
+npm run preview   # serve dist/
+```
+
+Der er **ingen test-runner** i projektet (ingen `test`-script, ingen vitest/jest) — led ikke efter tests. Verificér ændringer i browseren via `npm run dev`. `tsc -b` bruger project references (`tsconfig.app.json` + `tsconfig.node.json`).
+
+## Auth-model (custom — IKKE Supabase Auth)
+
+Dette er den vigtigste ting at forstå før man rører noget data-relateret:
+
+- Login sker via edge function **`ef-verify-code`** med en 4-cifret kode (samme kode som `app.eventday.dk`). Funktionen returnerer et navn; derefter slås employee'en op i `employees`-tabellen på `navn` (se `Login.tsx`).
+- Supabase-klienten kører med **`persistSession: false`** (`lib/supabase.ts`) — der er bevidst ingen Supabase-auth-session. Egen session gemmes i `localStorage` under `learn_session` med 30-dages TTL (`lib/session.ts`).
+- Admin-status = `is_admin`-kolonnen på employee-rækken.
+- **Al adgangskontrol er client-side.** Anon-key'en bruges direkte mod tabellerne, og der er ingen RLS-baseret rolleadskillelse i appen. Antag ikke at "matrix/editor kun for admin" håndhæves server-side.
+
+## Data-flow: central state i App.tsx
+
+`App.tsx` henter **alle fem datasæt** på top-niveau via hooks i `hooks/useLearn.ts` (`useActivities`, `useEmployees`, `useSteps`, `useModules`, `useProgress`) og **prop-driller** dem ned. Der er ingen global store, ingen context, ingen realtime.
+
+Mutations-mønster: komponenterne skriver direkte mod Supabase, og kalder derefter en `onChanged` / `reload*`-callback der re-fetcher det relevante datasæt. Ingen optimistic updates — UI'et opdateres først efter reload. Når du tilføjer en ny mutation, husk at kalde den rette reload-callback, ellers ser brugeren "didn't save".
+
+## Tre views
+
+| `view` | Komponent | Adgang | Formål |
+|---|---|---|---|
+| `me` | `LearnCard` | alle | Eget (eller en valgt employees) LEARN-kort: 12 aktivitetsrækker med step-cirkler |
+| `matrix` | `TrainingMatrix` | admin | Instruktører × steps gitter, klik-celle toggler bestået |
+| `editor` | `StepEditor` | admin | Dedikeret kursusflow-editor pr. aktivitet |
+
+**"Preview som crew":** Admin kan toggle `previewAsCrew` (TopBar). `App.tsx` bygger en `effectiveSession` hvor `isAdmin` strippes, så hele UI'et opfører sig som almindeligt crew uden logout. Regel: brug `effectiveSession` / `effectiveAdmin` til alle UI-beslutninger; brug kun det rå `session` / `realIsAdmin` til at vise selve preview-knappen.
+
+## Datamodel (MAIN Supabase — `ilbjytyukicbssqftmma`)
+
+**Delte tabeller** (ejet af andre projekter; LEARN læser, men omstrukturér dem ikke):
+- `activities` — kun de 12 officielle ID'er A1–A12 bruges, hentes via `ACTIVITY_ORDER` i `lib/types.ts` (Diverse + TeamWorld filtreres væk).
+- `employees` — `is_admin`, `status`, `role`, `color`, `location` (Øst/Vest). TrainingMatrix skjuler admins og `status === "inaktiv"`.
+
+**LEARN ejer `learn_*`:**
+- `learn_activity_steps` — ét step pr. (`activity_id`, `step_order`). Felter: `title`, `description`, `icon` (string-key, se `StepIcon.tsx`), `requirement_kind` / `requirement_value` / `requirement_text`.
+- `learn_step_modules` — læringsmoduler pr. step (`kind`: link/podcast/video/pdf/quiz/other), `module_order`.
+- `learn_progress` — **én række pr. (`employee_id`, `step_id`) der er bestået**. Unique constraint på (`employee_id`, `step_id`). `toggleProgress` (i `useLearn.ts`) upserter med `onConflict: "employee_id,step_id"` ved bestået, eller sletter rækken ved ikke-bestået.
+
+**Supabase Storage:** bucket `learn-modules` — fil-uploads (mp3/m4a/mp4/pdf, op til ~100 MB) for moduler; offentlig URL via `getPublicUrl` (se `ModuleEditor` i `LearnCard.tsx`).
+
+## step_order — kritisk invariant (kilde til en tidligere "didn't save"-bug)
+
+Nye steps får **altid** `step_order = max(eksisterende step_order) + 1` — **aldrig** slot-index. Tidligere brugtes slot-index, hvilket kolliderede når step_orders havde huller, så nye steps fik et duplikeret order og blev usynlige. Denne append-logik er **duplikeret to steder**:
+- `StepEditor.tsx` → `StepFormModal.save`
+- `LearnCard.tsx` → `AdminActionCard.save`
+
+Ændrer du append-logikken, gør det **begge steder**. Genrækkefølge (StepEditor's op/ned-pile) sker ved at **bytte `step_order`-værdier** mellem to nabosteps.
+
+Bemærk også: ved hvert step-save **slettes og genindsættes alle moduler** for step'et (destruktiv erstatning med ny `module_order`) — ikke en diff/upsert.
+
+## To indgange til at oprette/redigere steps
+
+Steps kan oprettes/redigeres både fra `StepEditor` (dedikeret admin-side) **og** inline i `LearnCard`'s `AdminActionCard` (klik på en step-cirkel som admin). Begge skriver til samme tabeller. `AdminActionCard` har ekstra: requirement-editor, fil-upload, og en progress-toggle for den viste employee. Hold de to save-flows konsistente.
+
+**Slot-model i LearnCard:** viser `max(DEFAULT_SLOTS=3, antal steps)` cirkler pr. aktivitet. Admin kan +/- tomme slots, men det er **kun client-side `extraSlots`-state** — ingen DB-skrivning før et step faktisk oprettes. En slot kan ikke fjernes hvis den indeholder et rigtigt step (admin må slette step'et inde i kortet først).
+
+## Design-system
+
+- Farve-tokens som `ed-*` i `tailwind.config.js` (`ed-orange` #d4640a, `ed-navy`, `ed-navy-2/3`, `ed-ink`, `ed-mute`, `ed-line`).
+- Genbrugs-klasser i `@layer components` i `index.css`: `ed-card`, `ed-btn`, `ed-btn-orange`, `ed-btn-ghost`, `ed-input`, `ed-label`. Brug disse frem for at style fra bunden.
+- **Aktivitets-ikoner** (`lib/activityIcons.tsx`, A1→Trophy osv.) spejler CREW's (CCC) mapping — hold synkroniseret hvis CREW ændrer ikoner. **Step-ikoner** er et separat sæt string-keys i `StepIcon.tsx` (key'en gemmes i DB'ens `icon`-felt).
+- `ActivityName` (i LearnCard) splitter "TeamX" → "TEAM" hvid + "X" orange.
+
+## Stack-noter der kan overraske
+
+React **19**, Tailwind **v3** (ikke v4), TypeScript **6**, Vite **8**. `react-router-dom` er en dependency, men appen bruger ikke routing — `view` styres af useState i App.tsx. `Intro.tsx` mountes ved siden af `<App />` i `main.tsx` (ikke inde i App), vises én gang pr. session via `sessionStorage` key `learn_intro_seen`.
