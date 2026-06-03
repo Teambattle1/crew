@@ -1,4 +1,5 @@
-import type { Session } from "./types";
+import type { Session, Employee } from "./types";
+import { supabase } from "./supabase";
 
 const KEY = "learn_session";
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -23,5 +24,70 @@ export function saveSession(s: Session) {
 }
 
 export function clearSession() {
+  clearSsoCookie();
   localStorage.removeItem(KEY);
+}
+
+// ── Delt cross-app SSO-cookie på .eventday.dk (samme nøglekort som MY/WORK) ──
+const SSO_COOKIE = "eventday_sso";
+const SSO_COOKIE_MAX_AGE = 12 * 60 * 60; // 12 timer
+
+function ssoCookieDomain(): string {
+  const h = typeof location !== "undefined" ? location.hostname : "";
+  return h.endsWith("eventday.dk") ? "; domain=.eventday.dk" : "";
+}
+export function writeSsoCookie(token: string) {
+  try {
+    const secure = location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `${SSO_COOKIE}=${encodeURIComponent(token)}${ssoCookieDomain()}; path=/; max-age=${SSO_COOKIE_MAX_AGE}; samesite=lax${secure}`;
+  } catch {}
+}
+function readSsoCookie(): string | null {
+  try {
+    const m = document.cookie.match(new RegExp("(?:^|; )" + SSO_COOKIE + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : null;
+  } catch {
+    return null;
+  }
+}
+function clearSsoCookie() {
+  try {
+    document.cookie = `${SSO_COOKIE}=${ssoCookieDomain()}; path=/; max-age=0; samesite=lax`;
+  } catch {}
+}
+
+interface SsoVerifyResponse {
+  valid: boolean;
+  name?: string;
+  role?: string;
+  employeeId?: string | null;
+}
+
+/** Auto-login fra det delte nøglekort, hvis der ikke er en lokal session. */
+export async function restoreSessionFromSso(): Promise<Session | null> {
+  const token = readSsoCookie();
+  if (!token) return null;
+  try {
+    const { data, error } = await supabase.functions.invoke<SsoVerifyResponse>("ef-verify-session", {
+      body: { token },
+    });
+    if (error || !data || !data.valid || !data.employeeId) return null;
+
+    const { data: emp } = await supabase
+      .from("employees")
+      .select("id, navn, is_admin, status, role, color, location")
+      .eq("id", data.employeeId)
+      .maybeSingle();
+    if (!emp) return null;
+
+    const session: Session = {
+      employee: emp as Employee,
+      isAdmin: !!(emp as Employee).is_admin,
+      loggedInAt: Date.now(),
+    };
+    saveSession(session);
+    return session;
+  } catch {
+    return null;
+  }
 }

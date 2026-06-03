@@ -4,7 +4,7 @@ import { TopBar } from "./components/TopBar";
 import { LearnCard } from "./components/LearnCard";
 import { TrainingMatrix } from "./components/TrainingMatrix";
 import { StepEditor } from "./components/StepEditor";
-import { clearSession, loadSession } from "./lib/session";
+import { clearSession, loadSession, restoreSessionFromSso } from "./lib/session";
 import { useActivities, useEmployees, useModules, useProgress, useSteps } from "./hooks/useLearn";
 import type { Employee, Session } from "./lib/types";
 
@@ -15,6 +15,27 @@ export default function App() {
   const [view, setView] = useState<View>("me");
   const [viewingEmployee, setViewingEmployee] = useState<Employee | null>(null);
   const [previewAsCrew, setPreviewAsCrew] = useState(false);
+  const [ssoChecking, setSsoChecking] = useState<boolean>(() => loadSession() == null);
+
+  // Ingen lokal session? Prøv auto-login via det delte SSO-nøglekort (.eventday.dk).
+  useEffect(() => {
+    if (session) {
+      setSsoChecking(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const restored = await restoreSessionFromSso();
+      if (!cancelled) {
+        if (restored) setSession(restored);
+        setSsoChecking(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { activities } = useActivities();
   const { employees, reload: reloadEmployees } = useEmployees();
@@ -42,6 +63,7 @@ export default function App() {
     if (previewAsCrew) setViewingEmployee(null);
   }, [previewAsCrew]);
 
+  if (!session && ssoChecking) return <div className="min-h-screen" />;
   if (!session || !effectiveSession) return <Login onLoggedIn={setSession} />;
 
   const targetEmployee: Employee = viewingEmployee || effectiveSession.employee;

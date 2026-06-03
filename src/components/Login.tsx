@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LogIn, Loader2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import { saveSession } from "../lib/session";
+import { saveSession, writeSsoCookie } from "../lib/session";
 import type { Employee, Session } from "../lib/types";
 
 type Props = { onLoggedIn: (s: Session) => void };
@@ -11,6 +11,7 @@ type VerifyResponse = {
   name?: string;
   role?: string;
   sites?: unknown[];
+  sessionToken?: string;
 };
 
 export function Login({ onLoggedIn }: Props) {
@@ -56,6 +57,7 @@ export function Login({ onLoggedIn }: Props) {
         loggedInAt: Date.now(),
       };
       saveSession(session);
+      if (data.sessionToken) writeSsoCookie(data.sessionToken);
       onLoggedIn(session);
     } catch {
       setError("Kunne ikke verificere kode. Prøv igen.");
