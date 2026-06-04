@@ -45,15 +45,14 @@ export async function loadSteps() {
 
 // De 6 knap-pladser for ét trin (til editoren — inkl. tomme).
 export async function fetchStepButtons(stepId) {
-  const empty = Array.from({ length: 6 }, (_, i) => ({ position: i + 1, title: "", image: null, body: "" }));
-  if (!hasSupabase) return empty;
+  const fallback = [{ position: 1, title: "", image: null, body: "" }];
+  if (!hasSupabase) return fallback;
   const { data } = await supabase
     .from("welcome_step_buttons")
     .select("position, title, image, body")
     .eq("step_id", stepId)
     .order("position");
-  if (!data) return empty;
-  return empty.map((e) => data.find((d) => d.position === e.position) || e);
+  return data && data.length ? data : fallback;
 }
 
 // Gem ét trins indhold + knapper — kun admin (edge function validerer SSO-token).

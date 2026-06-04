@@ -21,12 +21,12 @@ export default function StepButtons({ buttons = [] }) {
             tabIndex={0}
             onClick={(e) => { e.stopPropagation(); setActive(b); }}
             className="we-card-hover"
-            style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, cursor: "pointer", width: 96 }}
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 9, cursor: "pointer", width: 124 }}
           >
-            <span style={{ width: 74, height: 74, borderRadius: "50%", background: C.ember, display: "grid", placeItems: "center", overflow: "hidden", boxShadow: "0 8px 22px -8px rgba(218,100,51,.65)", flexShrink: 0 }}>
+            <span style={{ width: 104, height: 104, borderRadius: "50%", background: C.ember, display: "grid", placeItems: "center", overflow: "hidden", boxShadow: "0 10px 26px -8px rgba(218,100,51,.7)", flexShrink: 0 }}>
               {b.image
                 ? <img src={b.image} alt={b.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                : <span className="font-display" style={{ color: C.cream2, fontWeight: 700, fontSize: 26 }}>{(b.title || "?").charAt(0).toUpperCase()}</span>}
+                : <span className="font-display" style={{ color: C.cream2, fontWeight: 700, fontSize: 38 }}>{(b.title || "?").charAt(0).toUpperCase()}</span>}
             </span>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: C.ink, textAlign: "center", lineHeight: 1.2 }}>{b.title}</span>
           </span>
