@@ -3,6 +3,7 @@ import { Lock, Check, ChevronDown, Database, ExternalLink } from "lucide-react";
 import { C } from "../theme";
 import { ICONS } from "../data/steps";
 import { ACTIVITY_CONTENT } from "../data/activityContent";
+import Step2Buttons from "./Step2Buttons";
 
 export default function StepCard({ step, index, last, status, isCurrent, expanded, onToggle, onComplete, done, onActivityClick }) {
   const Icon = ICONS[step.id] || Database;
@@ -54,6 +55,7 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
               {step.body.map((p, k) => (
                 <p key={k} style={{ margin: "0 0 10px", fontSize: 15, lineHeight: 1.6, color: "#4f4a3e" }}>{p}</p>
               ))}
+              {step.id === "forventninger" && <Step2Buttons />}
               {step.pills && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "12px 0 4px" }}>
                   {step.pills.map((p) => {

@@ -3,6 +3,7 @@ import Header from "../components/Header";
 import StepCard from "../components/StepCard";
 import AdminDrawer from "../components/AdminDrawer";
 import ActivityModal from "../components/ActivityModal";
+import Step2Admin from "../components/Step2Admin";
 import { C } from "../theme";
 
 // Tidslinjen. Binder Header + StepCard-liste + AdminDrawer sammen.
@@ -17,6 +18,7 @@ export default function Journey({ steps, unlocked, done, onComplete, onToggleLoc
   const [expanded, setExpanded] = useState(currentIndex >= 0 ? currentIndex : null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [activity, setActivity] = useState(null); // valgt aktivitet til popup (trin 5)
+  const [step2Admin, setStep2Admin] = useState(false); // admin-editor for trin 2-knapper
 
   const statusOf = (i) => (done[i] ? "done" : unlocked[i] ? "open" : "locked");
 
@@ -48,10 +50,12 @@ export default function Journey({ steps, unlocked, done, onComplete, onToggleLoc
           unlocked={unlocked}
           onToggle={onToggleLock}
           onClose={() => setAdminOpen(false)}
+          onEditStep2={() => { setAdminOpen(false); setStep2Admin(true); }}
         />
       )}
 
       {activity && <ActivityModal name={activity} onClose={() => setActivity(null)} />}
+      {step2Admin && <Step2Admin onClose={() => setStep2Admin(false)} />}
     </div>
   );
 }
