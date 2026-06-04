@@ -1,29 +1,22 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { C } from "../theme";
-import { fetchButtons } from "../lib/step2buttons";
 
-// 6 runde orange knapper på trin 2. Klik → pop-up med billede + titel + tekst.
-// Indholdet redigeres af admin (se Step2Admin) og gemmes i welcome_step2_buttons.
-export default function Step2Buttons() {
-  const [buttons, setButtons] = useState([]);
+// Runde orange knapper for et trin (op til 6). Klik → pop-up med billede + titel + tekst.
+// Knapperne kommer fra welcome_step_buttons via loadSteps (sendt som prop).
+// Pop-up'en renderes via portal til <body>, så luk-knappen ikke nestes i StepCards kort-<button>.
+export default function StepButtons({ buttons = [] }) {
   const [active, setActive] = useState(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetchButtons().then((b) => { if (alive) setButtons(b); });
-    return () => { alive = false; };
-  }, []);
-
   const filled = buttons.filter((b) => b.title || b.image);
   if (!filled.length) return null;
 
   return (
     <>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16, margin: "18px 0 2px", justifyContent: "center" }}>
-        {filled.map((b) => (
+        {filled.map((b, i) => (
           <span
-            key={b.id}
+            key={i}
             role="button"
             tabIndex={0}
             onClick={(e) => { e.stopPropagation(); setActive(b); }}
@@ -40,11 +33,8 @@ export default function Step2Buttons() {
         ))}
       </div>
 
-      {active && (
-        <div
-          onClick={() => setActive(null)}
-          style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
-        >
+      {active && createPortal(
+        <div onClick={() => setActive(null)} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={(e) => e.stopPropagation()} className="we-rise" style={{ width: "min(460px, 94vw)", maxHeight: "88vh", overflowY: "auto", background: C.paper, borderRadius: 22, boxShadow: "0 40px 90px -30px rgba(0,0,0,.5)" }}>
             <div style={{ position: "relative", height: active.image ? 200 : 70, background: C.ember, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: "hidden" }}>
               {active.image && <img src={active.image} alt={active.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
@@ -57,7 +47,8 @@ export default function Step2Buttons() {
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#4f4a3e", whiteSpace: "pre-wrap" }}>{active.body}</p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

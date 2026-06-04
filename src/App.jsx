@@ -4,14 +4,15 @@ import Login from "./pages/Login";
 import Journey from "./pages/Journey";
 import LearnModal from "./components/LearnModal";
 import { STEPS } from "./data/steps";
-import { supabase, hasSupabase } from "./lib/supabase";
+import { hasSupabase } from "./lib/supabase";
 import { restoreSession, loginWithCode } from "./lib/auth";
+import { loadSteps } from "./lib/stepContent";
 
 export default function App() {
   const [phase, setPhase] = useState("boot"); // boot | intro | login | app
   const [user, setUser] = useState(null);
 
-  const [steps, setSteps] = useState(STEPS);
+  const [steps, setSteps] = useState(STEPS.map((s) => ({ ...s, buttons: [] })));
   const [unlocked, setUnlocked] = useState([true, true, false, false, false, false, false]);
   const [done, setDone] = useState([true, false, false, false, false, false, false]);
   const [showLearn, setShowLearn] = useState(false); // learn.eventday.dk-iframe ved "du er klar"
@@ -34,25 +35,10 @@ export default function App() {
     })();
   }, []);
 
-  // Hent ALLE aktiviteter til trin 5 (fallback: de statiske navne i steps.js).
-  // Aktiviteter er fælles koncepter, så vi henter uafhængigt af login.
-  useEffect(() => {
-    if (!hasSupabase) return;
-    (async () => {
-      const { data, error } = await supabase
-        .from("activities")
-        .select("id, name")
-        .neq("id", "DIVERSE"); // udelad samle-kategorien
-      if (error || !data?.length) return; // behold fallback ved fejl/RLS-blok
-      const names = data
-        .filter((a) => a.name && a.name !== "Diverse")
-        .sort((a, b) => parseInt(a.id.replace(/\D/g, ""), 10) - parseInt(b.id.replace(/\D/g, ""), 10))
-        .map((a) => a.name);
-      setSteps((prev) =>
-        prev.map((s) => (s.id === "aktiviteter" ? { ...s, pills: names } : s))
-      );
-    })();
-  }, []);
+  // Hent trin-indhold (title/sub/body) + knapper + aktivitets-pills fra DB
+  // (fallback: statisk steps.js). Genindlæses når admin har gemt et trin.
+  const reloadSteps = () => { loadSteps().then(setSteps); };
+  useEffect(() => { reloadSteps(); }, []);
 
   // Hent medarbejderens fremgang når logget ind
   useEffect(() => {
@@ -90,6 +76,7 @@ export default function App() {
         done={done}
         onComplete={complete}
         onToggleLock={toggleLock}
+        onReload={reloadSteps}
       />
       {showLearn && <LearnModal user={user} onClose={() => setShowLearn(false)} />}
     </>
