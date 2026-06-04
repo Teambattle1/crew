@@ -52,6 +52,11 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
 
           {expanded && (
             <div className="we-rise" style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${C.line}` }}>
+              {step.image && (
+                <div style={{ margin: "0 0 14px", borderRadius: 14, overflow: "hidden" }}>
+                  <img src={step.image} alt={step.title} style={{ width: "100%", display: "block", maxHeight: 220, objectFit: "cover" }} />
+                </div>
+              )}
               {step.body.map((p, k) => (
                 <p key={k} style={{ margin: "0 0 10px", fontSize: 15, lineHeight: 1.6, color: "#4f4a3e" }}>{p}</p>
               ))}

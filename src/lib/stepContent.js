@@ -10,7 +10,7 @@ export async function loadSteps() {
   if (!hasSupabase) return STEPS.map((s) => ({ ...s, buttons: [] }));
   try {
     const [stepsRes, buttonsRes, actsRes] = await Promise.all([
-      supabase.from("welcome_steps").select("id, title, sub, body"),
+      supabase.from("welcome_steps").select("id, title, sub, body, image"),
       supabase.from("welcome_step_buttons").select("step_id, position, title, image, body").order("position"),
       supabase.from("activities").select("id, name").neq("id", "DIVERSE"),
     ]);
@@ -33,6 +33,7 @@ export async function loadSteps() {
         title: db?.title || s.title,
         sub: db?.sub ?? s.sub,
         body: Array.isArray(db?.body) && db.body.length ? db.body : s.body,
+        image: db?.image ?? null,
         pills: s.id === "aktiviteter" && actNames.length ? actNames : s.pills,
         buttons: (buttonsByStep[s.id] || []).filter((b) => b.title || b.image),
       };

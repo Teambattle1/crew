@@ -1,38 +1,60 @@
-import React, { useState, useEffect } from "react";
-import { X, Upload, Loader2, Check } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { X, Upload, Loader2, Check, GripVertical, ImagePlus, Trash2 } from "lucide-react";
 import { C } from "../theme";
 import { fetchStepButtons, saveStep, compressImage } from "../lib/stepContent";
 
 const lbl = { display: "block", fontSize: 12.5, fontWeight: 600, color: "#7c766a", margin: "10px 0 4px" };
 const inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 8, border: `1px solid ${C.line}`, background: C.paper, fontSize: 14 };
 
-// Admin-editor for ÉT trin: titel + undertitel + brødtekst + op til 6 knapper.
-// Gemmes via welcome-step-save (kun admins — valideret server-side på SSO-token).
+// Admin-editor for ÉT trin: titel + undertitel + brødtekst + trin-billede + op til 6 knapper.
+// Knapperne kan trækkes for at ændre rækkefølge. Gemmes via welcome-step-save (admin-gated).
 export default function StepEditor({ step, onClose, onSaved }) {
   const [title, setTitle] = useState(step.title || "");
   const [sub, setSub] = useState(step.sub || "");
   const [bodyText, setBodyText] = useState((step.body || []).join("\n\n"));
+  const [stepImage, setStepImage] = useState(step.image || null);
   const [buttons, setButtons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [dragOver, setDragOver] = useState(null);
+  const dragFrom = useRef(null);
 
   useEffect(() => {
     fetchStepButtons(step.id).then((b) => { setButtons(b); setLoading(false); });
   }, [step.id]);
 
-  const updateBtn = (position, patch) => setButtons((prev) => prev.map((b) => (b.position === position ? { ...b, ...patch } : b)));
+  const updateBtn = (key, patch) => setButtons((prev) => prev.map((b) => (b.position === key ? { ...b, ...patch } : b)));
 
-  const onUpload = async (position, file) => {
+  const onUploadBtn = async (key, file) => {
     if (!file) return;
-    try { updateBtn(position, { image: await compressImage(file) }); } catch { setMsg("Kunne ikke læse billedet"); }
+    try { updateBtn(key, { image: await compressImage(file) }); } catch { setMsg("Kunne ikke læse billedet"); }
+  };
+
+  const onUploadStep = async (file) => {
+    if (!file) return;
+    try { setStepImage(await compressImage(file, 900)); } catch { setMsg("Kunne ikke læse billedet"); }
+  };
+
+  // Træk-og-slip omrokering af knapperne (rækkefølgen i listen = ny position ved gem)
+  const onDrop = (toIdx) => {
+    const from = dragFrom.current;
+    dragFrom.current = null;
+    setDragOver(null);
+    if (from === null || from === toIdx) return;
+    setButtons((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
   };
 
   const save = async () => {
     setSaving(true);
     setMsg("");
-    const content = { title, sub, body: bodyText.split(/\n\n+/).map((p) => p.trim()).filter(Boolean) };
-    const res = await saveStep(step.id, content, buttons);
+    const content = { title, sub, body: bodyText.split(/\n\n+/).map((p) => p.trim()).filter(Boolean), image: stepImage };
+    const res = await saveStep(step.id, content, buttons); // buttons sendes i listens rækkefølge
     setSaving(false);
     if (res.ok) { setMsg("Gemt ✓"); if (onSaved) onSaved(); }
     else if (res.error === "not-logged-in") setMsg("Log ind som admin først");
@@ -52,21 +74,45 @@ export default function StepEditor({ step, onClose, onSaved }) {
         <input value={title} onChange={(e) => setTitle(e.target.value)} style={inp} />
         <label style={lbl}>Undertitel</label>
         <input value={sub} onChange={(e) => setSub(e.target.value)} style={inp} />
+
+        <label style={lbl}>Billede på trinet</label>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <label style={{ width: 96, height: 60, borderRadius: 10, background: stepImage ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
+            {stepImage ? <img src={stepImage} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <ImagePlus size={20} color={C.cream2} />}
+            <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUploadStep(e.target.files?.[0])} />
+          </label>
+          {stepImage && (
+            <button onClick={() => setStepImage(null)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", color: "#b4452a", cursor: "pointer", fontSize: 13 }}>
+              <Trash2 size={15} /> Fjern
+            </button>
+          )}
+        </div>
+
         <label style={lbl}>Brødtekst (tom linje = nyt afsnit)</label>
         <textarea value={bodyText} onChange={(e) => setBodyText(e.target.value)} rows={5} style={{ ...inp, resize: "vertical", fontFamily: "inherit", lineHeight: 1.5 }} />
 
-        <p style={{ fontWeight: 700, fontSize: 13.5, color: C.ink, margin: "16px 0 4px" }}>Knapper (op til 6 — tomme vises ikke)</p>
+        <p style={{ fontWeight: 700, fontSize: 13.5, color: C.ink, margin: "16px 0 4px" }}>Knapper — træk for at ændre rækkefølge (tomme vises ikke)</p>
         {loading ? (
           <p style={{ color: "#7c766a" }}>Henter…</p>
         ) : (
-          buttons.map((b) => (
-            <div key={b.position} style={{ display: "flex", gap: 12, padding: "10px 0", borderBottom: `1px solid ${C.line}` }}>
-              <label style={{ width: 56, height: 56, borderRadius: "50%", background: b.image ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
-                {b.image ? <img src={b.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={18} color={C.cream2} />}
-                <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUpload(b.position, e.target.files?.[0])} />
+          buttons.map((b, i) => (
+            <div
+              key={b.position}
+              draggable
+              onDragStart={() => { dragFrom.current = i; }}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(i); }}
+              onDragLeave={() => setDragOver((d) => (d === i ? null : d))}
+              onDrop={() => onDrop(i)}
+              onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}
+              style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 6px", borderRadius: 10, borderBottom: `1px solid ${C.line}`, background: dragOver === i ? "rgba(218,100,51,.10)" : "transparent" }}
+            >
+              <span title="Træk" style={{ cursor: "grab", color: "#b3ab98", paddingTop: 18, flexShrink: 0 }}><GripVertical size={18} /></span>
+              <label style={{ width: 54, height: 54, borderRadius: "50%", background: b.image ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
+                {b.image ? <img src={b.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={17} color={C.cream2} />}
+                <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUploadBtn(b.position, e.target.files?.[0])} />
               </label>
               <div style={{ flex: 1 }}>
-                <input value={b.title} onChange={(e) => updateBtn(b.position, { title: e.target.value })} placeholder={`Knap ${b.position} titel`} style={{ ...inp, marginBottom: 6 }} />
+                <input value={b.title} onChange={(e) => updateBtn(b.position, { title: e.target.value })} placeholder={`Knap ${i + 1} titel`} style={{ ...inp, marginBottom: 6 }} />
                 <textarea value={b.body} onChange={(e) => updateBtn(b.position, { body: e.target.value })} placeholder="Beskrivelse" rows={2} style={{ ...inp, resize: "vertical", fontFamily: "inherit", fontSize: 13 }} />
               </div>
             </div>
