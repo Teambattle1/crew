@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Intro from "./pages/Intro";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Journey from "./pages/Journey";
 import LearnModal from "./components/LearnModal";
@@ -9,7 +10,7 @@ import { restoreSession, loginWithCode } from "./lib/auth";
 import { loadSteps } from "./lib/stepContent";
 
 export default function App() {
-  const [phase, setPhase] = useState("boot"); // boot | intro | login | app
+  const [phase, setPhase] = useState("boot"); // boot | intro | landing | login | app
   const [user, setUser] = useState(null);
 
   const [steps, setSteps] = useState(STEPS.map((s) => ({ ...s, buttons: [] })));
@@ -66,7 +67,8 @@ export default function App() {
   };
 
   if (phase === "boot") return null; // kort opstart mens vi tjekker for eksisterende login
-  if (phase === "intro") return <Intro onContinue={() => setPhase("login")} />;
+  if (phase === "intro") return <Intro onContinue={() => setPhase("landing")} />;
+  if (phase === "landing") return <Landing onContinue={() => setPhase("login")} />;
   if (phase === "login") return <Login onLogin={(u) => { setUser(u); setPhase("app"); }} />;
   return (
     <>
