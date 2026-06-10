@@ -1,20 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
-import { X, Upload, Loader2, Check, GripVertical, ImagePlus, Trash2, Plus } from "lucide-react";
+import { X, Upload, Loader2, Check, GripVertical, ImagePlus, Trash2, Plus, FolderPlus } from "lucide-react";
 import { C } from "../theme";
 import { fetchStepButtons, saveStep, compressImage } from "../lib/stepContent";
 
 const lbl = { display: "block", fontSize: 12.5, fontWeight: 600, color: "#7c766a", margin: "10px 0 4px" };
 const inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 8, border: `1px solid ${C.line}`, background: C.paper, fontSize: 14 };
-const MAX_BUTTONS = 20;
+const MAX_BUTTONS = 40;
 
-// Admin-editor for ÉT trin: titel + undertitel + brødtekst + trin-billede + knapper.
-// Knapper: tilføj/fjern frit (op til 20), træk for at omrokere. Gemmes via welcome-step-save.
 export default function StepEditor({ step, onClose, onSaved }) {
   const [title, setTitle] = useState(step.title || "");
   const [sub, setSub] = useState(step.sub || "");
   const [bodyText, setBodyText] = useState((step.body || []).join("\n\n"));
   const [stepImage, setStepImage] = useState(step.image || null);
-  const [buttons, setButtons] = useState([]);
+  const [items, setItems] = useState([]); // mixed: buttons + section markers
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -24,18 +22,26 @@ export default function StepEditor({ step, onClose, onSaved }) {
 
   useEffect(() => {
     fetchStepButtons(step.id).then((rows) => {
-      setButtons(rows.map((r) => ({ _k: keyCounter.current++, title: r.title || "", image: r.image || null, body: r.body || "" })));
+      setItems(rows.map((r) => {
+        if (r.body === "__section__") {
+          return { _k: keyCounter.current++, _section: true, title: r.title || "" };
+        }
+        return { _k: keyCounter.current++, title: r.title || "", image: r.image || null, body: r.body || "" };
+      }));
       setLoading(false);
     });
   }, [step.id]);
 
-  const updateBtn = (k, patch) => setButtons((prev) => prev.map((b) => (b._k === k ? { ...b, ...patch } : b)));
-  const removeBtn = (k) => setButtons((prev) => prev.filter((b) => b._k !== k));
-  const addBtn = () => setButtons((prev) => (prev.length >= MAX_BUTTONS ? prev : [...prev, { _k: keyCounter.current++, title: "", image: null, body: "" }]));
+  const updateItem = (k, patch) => setItems((prev) => prev.map((b) => (b._k === k ? { ...b, ...patch } : b)));
+  const removeItem = (k) => setItems((prev) => prev.filter((b) => b._k !== k));
+  const buttonCount = () => items.filter((b) => !b._section).length;
+
+  const addBtn = () => setItems((prev) => (buttonCount() >= MAX_BUTTONS ? prev : [...prev, { _k: keyCounter.current++, title: "", image: null, body: "" }]));
+  const addSection = () => setItems((prev) => [...prev, { _k: keyCounter.current++, _section: true, title: "" }]);
 
   const onUploadBtn = async (k, file) => {
     if (!file) return;
-    try { updateBtn(k, { image: await compressImage(file) }); } catch { setMsg("Kunne ikke læse billedet"); }
+    try { updateItem(k, { image: await compressImage(file) }); } catch { setMsg("Kunne ikke læse billedet"); }
   };
   const onUploadStep = async (file) => {
     if (!file) return;
@@ -47,14 +53,18 @@ export default function StepEditor({ step, onClose, onSaved }) {
     dragFrom.current = null;
     setDragOver(null);
     if (from === null || from === toIdx) return;
-    setButtons((prev) => { const next = [...prev]; const [m] = next.splice(from, 1); next.splice(toIdx, 0, m); return next; });
+    setItems((prev) => { const next = [...prev]; const [m] = next.splice(from, 1); next.splice(toIdx, 0, m); return next; });
   };
 
   const save = async () => {
     setSaving(true);
     setMsg("");
     const content = { title, sub, body: bodyText.split(/\n\n+/).map((p) => p.trim()).filter(Boolean), image: stepImage };
-    const payload = buttons.map((b) => ({ title: b.title, image: b.image, body: b.body })); // rækkefølge = position
+    const payload = items.map((b) =>
+      b._section
+        ? { title: b.title, image: null, body: "__section__" }
+        : { title: b.title, image: b.image, body: b.body }
+    );
     const res = await saveStep(step.id, content, payload);
     setSaving(false);
     if (res.ok) { setMsg("Gemt ✓"); if (onSaved) onSaved(); }
@@ -96,37 +106,69 @@ export default function StepEditor({ step, onClose, onSaved }) {
         {loading ? (
           <p style={{ color: "#7c766a" }}>Henter…</p>
         ) : (
-          buttons.map((b, i) => (
-            <div
-              key={b._k}
-              draggable
-              onDragStart={() => { dragFrom.current = i; }}
-              onDragOver={(e) => { e.preventDefault(); setDragOver(i); }}
-              onDragLeave={() => setDragOver((d) => (d === i ? null : d))}
-              onDrop={() => onDrop(i)}
-              onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}
-              style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 6px", borderRadius: 10, borderBottom: `1px solid ${C.line}`, background: dragOver === i ? "rgba(218,100,51,.10)" : "transparent" }}
-            >
-              <span title="Træk" style={{ cursor: "grab", color: "#b3ab98", paddingTop: 18, flexShrink: 0 }}><GripVertical size={18} /></span>
-              <label style={{ width: 54, height: 54, borderRadius: "50%", background: b.image ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
-                {b.image ? <img src={b.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={17} color={C.cream2} />}
-                <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUploadBtn(b._k, e.target.files?.[0])} />
-              </label>
-              <div style={{ flex: 1 }}>
-                <input value={b.title} onChange={(e) => updateBtn(b._k, { title: e.target.value })} placeholder={`Knap ${i + 1} titel`} style={{ ...inp, marginBottom: 6 }} />
-                <textarea value={b.body} onChange={(e) => updateBtn(b._k, { body: e.target.value })} placeholder="Beskrivelse" rows={2} style={{ ...inp, resize: "vertical", fontFamily: "inherit", fontSize: 13 }} />
+          items.map((b, i) =>
+            b._section ? (
+              <div
+                key={b._k}
+                draggable
+                onDragStart={() => { dragFrom.current = i; }}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(i); }}
+                onDragLeave={() => setDragOver((d) => (d === i ? null : d))}
+                onDrop={() => onDrop(i)}
+                onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}
+                style={{ display: "flex", gap: 8, alignItems: "center", padding: "7px 8px 7px 6px", borderRadius: 10, background: dragOver === i ? "rgba(218,100,51,.15)" : "rgba(218,100,51,.07)", border: `1.5px solid rgba(218,100,51,.35)`, margin: "8px 0 2px" }}
+              >
+                <span title="Træk" style={{ cursor: "grab", color: C.ember, flexShrink: 0 }}><GripVertical size={17} /></span>
+                <span style={{ fontSize: 10, fontWeight: 800, color: C.ember, letterSpacing: ".12em", flexShrink: 0, whiteSpace: "nowrap" }}>SEKTION</span>
+                <input
+                  value={b.title}
+                  onChange={(e) => updateItem(b._k, { title: e.target.value })}
+                  placeholder="Sektionsnavn"
+                  style={{ flex: 1, boxSizing: "border-box", padding: "5px 10px", borderRadius: 7, border: `1px solid rgba(218,100,51,.3)`, background: "transparent", fontSize: 14, fontWeight: 700, color: C.ink, outline: "none" }}
+                />
+                <button onClick={() => removeItem(b._k)} title="Fjern sektion" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#b4452a", padding: 4, flexShrink: 0 }}>
+                  <Trash2 size={15} />
+                </button>
               </div>
-              <button onClick={() => removeBtn(b._k)} title="Fjern knap" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#b4452a", padding: 4, paddingTop: 16, flexShrink: 0 }}>
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))
+            ) : (
+              <div
+                key={b._k}
+                draggable
+                onDragStart={() => { dragFrom.current = i; }}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(i); }}
+                onDragLeave={() => setDragOver((d) => (d === i ? null : d))}
+                onDrop={() => onDrop(i)}
+                onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}
+                style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 6px", borderRadius: 10, borderBottom: `1px solid ${C.line}`, background: dragOver === i ? "rgba(218,100,51,.10)" : "transparent" }}
+              >
+                <span title="Træk" style={{ cursor: "grab", color: "#b3ab98", paddingTop: 18, flexShrink: 0 }}><GripVertical size={18} /></span>
+                <label style={{ width: 54, height: 54, borderRadius: "50%", background: b.image ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
+                  {b.image ? <img src={b.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={17} color={C.cream2} />}
+                  <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUploadBtn(b._k, e.target.files?.[0])} />
+                </label>
+                <div style={{ flex: 1 }}>
+                  <input value={b.title} onChange={(e) => updateItem(b._k, { title: e.target.value })} placeholder="Knap titel" style={{ ...inp, marginBottom: 6 }} />
+                  <textarea value={b.body} onChange={(e) => updateItem(b._k, { body: e.target.value })} placeholder="Beskrivelse" rows={2} style={{ ...inp, resize: "vertical", fontFamily: "inherit", fontSize: 13 }} />
+                </div>
+                <button onClick={() => removeItem(b._k)} title="Fjern knap" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#b4452a", padding: 4, paddingTop: 16, flexShrink: 0 }}>
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            )
+          )
         )}
 
-        {!loading && buttons.length < MAX_BUTTONS && (
-          <button onClick={addBtn} style={{ marginTop: 12, display: "inline-flex", alignItems: "center", gap: 7, background: "transparent", border: `1.5px dashed ${C.ember}`, color: C.ember, padding: "9px 16px", borderRadius: 11, fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
-            <Plus size={16} /> Tilføj knap
-          </button>
+        {!loading && (
+          <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
+            {buttonCount() < MAX_BUTTONS && (
+              <button onClick={addBtn} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "transparent", border: `1.5px dashed ${C.ember}`, color: C.ember, padding: "9px 16px", borderRadius: 11, fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+                <Plus size={16} /> Tilføj knap
+              </button>
+            )}
+            <button onClick={addSection} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "transparent", border: `1.5px dashed rgba(218,100,51,.5)`, color: C.ember, padding: "9px 16px", borderRadius: 11, fontWeight: 600, fontSize: 14, cursor: "pointer", opacity: 0.8 }}>
+              <FolderPlus size={16} /> Opret sektion
+            </button>
+          </div>
         )}
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 18 }}>
