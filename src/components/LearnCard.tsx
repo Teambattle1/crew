@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check, Upload, Loader2, ArrowLeft, Eye, ShieldCheck } from "lucide-react";
+import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, Save, X, Check, Upload, Loader2, ArrowLeft, Eye, ShieldCheck, Monitor } from "lucide-react";
 import type { Activity, Employee, LearnModule, LearnProgress, LearnStep, ModuleKind, RequirementKind, Session } from "../lib/types";
 import { REQUIREMENT_KINDS, describeRequirement } from "../lib/types";
 import { ActivityIcon } from "../lib/activityIcons";
@@ -647,6 +647,8 @@ function RequirementEditor({
 }
 
 function ModuleRow({ m }: { m: LearnModule }) {
+  const [showPdf, setShowPdf] = useState(false);
+  const isPdf = m.kind === "pdf" && !!m.url;
   const Icon = m.kind === "video" ? Video : m.kind === "podcast" ? Headphones : m.kind === "pdf" ? FileText : Link2;
   const inner = (
     <div className="flex items-center gap-3 p-3 rounded-xl bg-ed-navy-2 border border-ed-line hover:border-ed-orange transition">
@@ -657,11 +659,93 @@ function ModuleRow({ m }: { m: LearnModule }) {
         <p className="font-semibold text-sm truncate">{m.title}</p>
         {m.note && <p className="text-xs text-ed-mute truncate">{m.note}</p>}
       </div>
-      {m.url && <ExternalLink className="w-4 h-4 text-ed-mute shrink-0" />}
+      {isPdf ? (
+        <span className="text-[10px] font-bold uppercase tracking-wider text-ed-orange shrink-0">ÅBN</span>
+      ) : (
+        m.url && <ExternalLink className="w-4 h-4 text-ed-mute shrink-0" />
+      )}
     </div>
   );
+  // PDF: vis embedded i et pop-up på desktop; på mobil tvinger pop-up'en
+  // brugeren over på en computer i stedet for at rendere en ulæselig inline-PDF.
+  if (isPdf) {
+    return (
+      <li>
+        <button type="button" onClick={() => setShowPdf(true)} className="w-full text-left">
+          {inner}
+        </button>
+        {showPdf && <PdfViewerModal url={m.url!} title={m.title} onClose={() => setShowPdf(false)} />}
+      </li>
+    );
+  }
   if (m.url) return <li><a href={m.url} target="_blank" rel="noreferrer">{inner}</a></li>;
   return <li>{inner}</li>;
+}
+
+// True på telefon-brede viewports — PDF'er embeddes på desktop, men ikke her.
+function useIsMobile() {
+  const query = "(max-width: 767px)";
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+  return isMobile;
+}
+
+function PdfViewerModal({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
+  const isMobile = useIsMobile();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  if (isMobile) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-6" onClick={onClose}>
+        <div className="ed-card w-full max-w-sm p-6 text-center" onClick={(e) => e.stopPropagation()}>
+          <div className="w-14 h-14 rounded-2xl bg-ed-orange/20 border border-ed-orange/40 flex items-center justify-center mx-auto mb-4">
+            <Monitor className="w-7 h-7 text-ed-orange" />
+          </div>
+          <h3 className="text-lg font-extrabold mb-2">Åbn på computer</h3>
+          <p className="text-sm text-ed-mute mb-5">
+            «{title}» skal læses på en computer. Log ind på LEARN fra en desktop for at åbne PDF'en.
+          </p>
+          <button onClick={onClose} className="ed-btn-orange w-full justify-center">Forstået</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-0 sm:p-6" onClick={onClose}>
+      <div className="ed-card w-full max-w-5xl h-[92vh] flex flex-col p-3 sm:p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between gap-3 mb-3 px-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <FileText className="w-5 h-5 text-ed-orange shrink-0" />
+            <h3 className="font-extrabold truncate">{title}</h3>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a href={url} target="_blank" rel="noreferrer" className="ed-btn-ghost text-sm">
+              <ExternalLink className="w-4 h-4" /> Ny fane
+            </a>
+            <button onClick={onClose} className="ed-btn-ghost p-2"><X className="w-4 h-4" /></button>
+          </div>
+        </div>
+        <iframe
+          src={url}
+          title={title}
+          className="w-full flex-1 rounded-lg border border-ed-line bg-white"
+        />
+      </div>
+    </div>
+  );
 }
 
 const ACCEPT_BY_KIND: Record<ModuleKind, string> = {
