@@ -27,6 +27,7 @@ Dette er den vigtigste ting at forstå før man rører noget data-relateret:
 
 - Login sker via edge function **`ef-verify-code`** med en 4-cifret kode (samme kode som `app.eventday.dk`). Funktionen returnerer et navn; derefter slås employee'en op i `employees`-tabellen på `navn` (se `Login.tsx`).
 - Supabase-klienten kører med **`persistSession: false`** (`lib/supabase.ts`) — der er bevidst ingen Supabase-auth-session. Egen session gemmes i `localStorage` under `learn_session` med 30-dages TTL (`lib/session.ts`).
+- **Cross-domain SSO (delt nøglekort med MY/WORK):** ved login skriver `Login.tsx` `data.sessionToken` til en cookie `eventday_sso` på `.eventday.dk` (`writeSsoCookie`, 30-dages max-age). Ved opstart, hvis der ikke er en lokal `learn_session`, kalder `App.tsx` → `restoreSessionFromSso()`, som verificerer cookie-token via edge function **`ef-verify-session`** og auto-logger ind. `clearSession()` (logout) sletter både localStorage og SSO-cookien. To edge functions er altså i spil: `ef-verify-code` (kode-login) og `ef-verify-session` (SSO-token). Cookie-domænet sættes kun når `location.hostname` ender på `eventday.dk` — på localhost skrives cookien uden domain-attribut, så SSO test kræver et rigtigt eventday.dk-domæne.
 - Admin-status = `is_admin`-kolonnen på employee-rækken.
 - **Al adgangskontrol er client-side.** Anon-key'en bruges direkte mod tabellerne, og der er ingen RLS-baseret rolleadskillelse i appen. Antag ikke at "matrix/editor kun for admin" håndhæves server-side.
 
