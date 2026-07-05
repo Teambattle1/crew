@@ -10,6 +10,8 @@ type VerifyResponse = {
   type?: string;
   name?: string;
   role?: string;
+  userType?: string;
+  userId?: string;
   sites?: unknown[];
   sessionToken?: string;
 };
@@ -39,11 +41,15 @@ export function Login({ onLoggedIn }: Props) {
         return;
       }
 
-      const { data: emp } = await supabase
+      // Slå medarbejderen op på det unikke id fra verify-code (userId) — navne
+      // kan kollidere, hvilket får .maybeSingle() til at fejle ved to ens navne.
+      const empQuery = supabase
         .from("employees")
-        .select("id, navn, is_admin, status, role, color, location")
-        .eq("navn", data.name)
-        .maybeSingle();
+        .select("id, navn, is_admin, status, role, color, location");
+      const { data: emp } =
+        data.userType === "employee" && data.userId
+          ? await empQuery.eq("id", data.userId).maybeSingle()
+          : await empQuery.eq("navn", data.name).maybeSingle();
 
       if (!emp) {
         setError(`Bruger "${data.name}" ikke fundet i employees-tabellen`);
