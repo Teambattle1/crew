@@ -86,3 +86,21 @@ Steps kan oprettes/redigeres både fra `StepEditor` (dedikeret admin-side) **og*
 ## Stack-noter der kan overraske
 
 React **19**, Tailwind **v3** (ikke v4), TypeScript **6**, Vite **8**. `react-router-dom` er en dependency, men appen bruger ikke routing — `view` styres af useState i App.tsx. `Intro.tsx` mountes ved siden af `<App />` i `main.tsx` (ikke inde i App), vises én gang pr. session via `sessionStorage` key `learn_intro_seen`.
+
+## URL-tilstand: nuqs som standard
+
+Brug **nuqs** som standardvalg til al "URL-værdig" tilstand i alle projekter
+(React + Vite / React Router). Wrap app'en i den rette NuqsAdapter.
+
+✅ BRUG nuqs til: filtre, faner, søgeord, paginering, valgt element, wizard-trin
+   → så links kan deles/bogmærkes, tilbage-knappen virker, og reload bevarer tilstanden.
+
+❌ BRUG IKKE nuqs til:
+   - Flygtig UI-tilstand (åben menu, hover, uafsendt formular) → lokal state (useState).
+   - Server-data (Supabase) → dataLaget/React Query, ikke URL.
+   - Følsomme data → ALDRIG i URL'en (logges/deles = privacy-fælde).
+   - Realtids/tunge data (fx GPS-spillets live-position, svar, billeder, videoklip)
+     → gentagne URL-opdateringer giver performance-problemer. Hold det ude af URL'en.
+
+Tommelfinger: skal tilstanden kunne deles via et link og overleve en reload?
+→ nuqs. Ellers ikke.
