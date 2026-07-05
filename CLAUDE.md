@@ -78,3 +78,21 @@ Gotchas:
 ## Styling
 
 Tailwind v3 is configured, but components style almost entirely with **inline `style={}` reading the `C` palette** from [`src/theme.js`](src/theme.js) (warm-earth eventday theme: `ink`, `cream`, `ember` accent, `sage` = done). Keep `theme.js` in sync with `tailwind.config.js`. Fonts: Fraunces (`font-display`) + DM Sans, loaded in `index.html`. Animation/utility classes `we-rise`, `we-grain`, `we-card-hover` live in [`src/index.css`](src/index.css). Per global rules: icons white, real SVG icons (lucide-react) only — no emoji as UI.
+
+## URL-tilstand: nuqs som standard
+
+Brug **nuqs** som standardvalg til al "URL-værdig" tilstand i alle projekter
+(React + Vite / React Router). Wrap app'en i den rette NuqsAdapter.
+
+✅ BRUG nuqs til: filtre, faner, søgeord, paginering, valgt element, wizard-trin
+   → så links kan deles/bogmærkes, tilbage-knappen virker, og reload bevarer tilstanden.
+
+❌ BRUG IKKE nuqs til:
+   - Flygtig UI-tilstand (åben menu, hover, uafsendt formular) → lokal state (useState).
+   - Server-data (Supabase) → dataLaget/React Query, ikke URL.
+   - Følsomme data → ALDRIG i URL'en (logges/deles = privacy-fælde).
+   - Realtids/tunge data (fx GPS-spillets live-position, svar, billeder, videoklip)
+     → gentagne URL-opdateringer giver performance-problemer. Hold det ude af URL'en.
+
+Tommelfinger: skal tilstanden kunne deles via et link og overleve en reload?
+→ nuqs. Ellers ikke.
