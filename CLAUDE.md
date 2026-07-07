@@ -60,7 +60,7 @@ Icons are never stored as components — the DB holds a name string that maps th
 
 ## Admin editor
 
-[`StepEditor`](src/components/StepEditor.jsx) edits one step (title/sub/body/image + up to `MAX_BUTTONS = 20` buttons, add/remove + drag-to-reorder). Images are compressed client-side to small JPEG data-URLs via `compressImage()` before saving. Save goes through the **`welcome-step-save`** edge function, which validates the SSO token **server-side** — the admin gate is the edge function, not the UI (the admin/pencil controls are shown to everyone). Edit order in the array = saved `position`.
+[`StepEditor`](src/components/StepEditor.jsx) edits one step (title/sub/body/image + up to `MAX_BUTTONS = 40` buttons, add/remove + drag-to-reorder). The `welcome-step-save` edge function enforces the same `MAX_BUTTONS = 40` cap server-side (v5+) — keep the two in sync, or buttons beyond the server cap are silently dropped and deleted on save. Images are compressed client-side to small JPEG data-URLs via `compressImage()` before saving. Save goes through the **`welcome-step-save`** edge function, which validates the SSO token **server-side** — the admin gate is the edge function, not the UI (the admin/pencil controls are shown to everyone). Edit order in the array = saved `position`.
 
 ## Schema drift — read before touching the DB
 
