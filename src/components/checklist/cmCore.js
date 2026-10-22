@@ -15,9 +15,20 @@ export const CM_KINDS = ['bug', 'text', 'design', 'idea']
 export const KIND_LABEL = { bug: 'Fejl', text: 'Tekst', design: 'Design', idea: 'Idé' }
 /** Åbn panelet (pakkerne) fra en knap hvor som helst i appen. */
 export const CM_PANEL_EVENT = 'cm:open-panel'
+// Kaldes knappen lige efter et login, er laget måske ikke monteret endnu — så huskes ønsket, til det er.
+let cmPanelPending = false
 export const openChecklistPanel = () => {
+  cmPanelPending = true
   window.dispatchEvent(new Event(CM_PANEL_EVENT))
 }
+/** Laget kalder denne, når det er klar: true = nogen bad om panelet, før laget lyttede. */
+export const takePendingPanelOpen = () => {
+  const p = cmPanelPending
+  cmPanelPending = false
+  return p
+}
+/** Kittets version — sammenlign med kopien i en app for at se, om den er bagud. */
+export const CM_KIT_VERSION = '1.1.0'
 /** Elementer med dette mærke (eller under et) hører til laget: aldrig et mål, aldrig på billedet. */
 export const CM_LAYER_ATTR = 'data-cm-layer'
 let config = {
@@ -318,10 +329,17 @@ export const isLive = (fixVersion, appVersion) => {
 }
 // ── Element ───────────────────────────────────────────────────────────
 const TEXT_MAX = 80
+export const visibleArea = () => {
+  const v = window.visualViewport
+  if (v) return { x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height, pageX: v.pageLeft, pageY: v.pageTop }
+  return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, pageX: window.scrollX, pageY: window.scrollY }
+}
 export const elementRectPct = (el, vp) => {
   const r = el.getBoundingClientRect()
   const pct = (v, of) => (of > 0 ? Math.round((v / of) * 1000) / 10 : 0)
-  return { x: pct(r.left, vp.w), y: pct(r.top, vp.h), w: pct(r.width, vp.w), h: pct(r.height, vp.h) }
+  const ox = vp.x || 0,
+    oy = vp.y || 0
+  return { x: pct(r.left - ox, vp.w), y: pct(r.top - oy, vp.h), w: pct(r.width, vp.w), h: pct(r.height, vp.h) }
 }
 const segmentOf = (el) => {
   const tag = el.tagName.toLowerCase()
@@ -474,9 +492,14 @@ export const resolveScreen = (el, doc) => {
       ...(def?.file ? { file: def.file } : base.file ? { file: base.file } : {}),
     }
   }
-  const dialog =
-    el?.closest('[role="dialog"],[role="alertdialog"]') ||
-    doc.querySelector('[role="dialog"]:not([data-cm-layer]),[role="alertdialog"]:not([data-cm-layer])')
+  // Kun SYNLIGE dialoger tæller — en skjult (display:none/hidden) må ikke blive skærmens tilstand.
+  const shown = (d) => !!d && d.getClientRects().length > 0
+  const near = el?.closest('[role="dialog"],[role="alertdialog"]')
+  const dialog = shown(near)
+    ? near
+    : Array.from(
+        doc.querySelectorAll('[role="dialog"]:not([data-cm-layer]),[role="alertdialog"]:not([data-cm-layer])'),
+      ).find(shown)
   if (dialog && !dialog.closest(`[${CM_LAYER_ATTR}]`)) {
     const title = collapse(
       dialog.getAttribute('aria-label') || dialog.querySelector('h1,h2,h3,[role="heading"]')?.textContent || '',

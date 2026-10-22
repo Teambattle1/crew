@@ -3,8 +3,10 @@ import { createPortal } from 'react-dom'
 import {
   CM_KINDS,
   CM_LAYER_ATTR,
+  visibleArea,
   CM_PANEL_EVENT,
   openChecklistPanel,
+  takePendingPanelOpen,
   KIND_LABEL,
   PHASE_LABEL,
   addCmItem,
@@ -92,12 +94,21 @@ const I = {
 // ── Diktat (Web Speech API) ───────────────────────────────────────────
 const speechCtor = () =>
   typeof window === 'undefined' ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null
+const micAllowed = () => {
+  try {
+    const pp = document.permissionsPolicy || document.featurePolicy
+    return pp && typeof pp.allowsFeature === 'function' ? !!pp.allowsFeature('microphone') : true
+  } catch {
+    return true
+  }
+}
 const useDictation = (onText) => {
   const [listening, setListening] = useState(false)
   const rec = useRef(null)
   const want = useRef(false)
   const base = useRef('')
-  const supported = !!speechCtor()
+  // Appens Permissions-Policy kan forbyde mikrofonen (fx SMS: `microphone=()`) — så ingen død knap.
+  const supported = !!speechCtor() && micAllowed()
   const stop = useCallback(() => {
     want.current = false
     try {
@@ -168,12 +179,27 @@ const useDictation = (onText) => {
   )
   return { supported, listening, start, stop }
 }
-/** Laget følger den VISUELLE viewport, så arket står over tastaturet på en telefon. */
 const useVisualViewport = () => {
-  const [vv, setVv] = useState(() => ({ top: 0, height: typeof window === 'undefined' ? 0 : window.innerHeight }))
+  const read = () => {
+    const v = typeof window === 'undefined' ? null : window.visualViewport
+    if (v) return { top: v.offsetTop, left: v.offsetLeft, width: v.width, height: v.height }
+    return {
+      top: 0,
+      left: 0,
+      width: typeof window === 'undefined' ? 0 : window.innerWidth,
+      height: typeof window === 'undefined' ? 0 : window.innerHeight,
+    }
+  }
+  const [vv, setVv] = useState(() => ({ ...read(), keyboard: false }))
   useEffect(() => {
     const v = window.visualViewport
-    const upd = () => setVv({ top: v ? v.offsetTop : 0, height: v ? v.height : window.innerHeight })
+    // Tastaturet = den synlige højde er faldet markant i forhold til den højeste, vi har set ved samme bredde.
+    let base = { width: 0, height: 0 }
+    const upd = () => {
+      const r = read()
+      if (Math.abs(r.width - base.width) > 1 || r.height > base.height) base = { width: r.width, height: r.height }
+      setVv({ ...r, keyboard: base.height - r.height > 120 })
+    }
     upd()
     v?.addEventListener('resize', upd)
     v?.addEventListener('scroll', upd)
@@ -186,13 +212,29 @@ const useVisualViewport = () => {
   }, [])
   return vv
 }
+const visibleW = () =>
+  typeof window === 'undefined'
+    ? 0
+    : Math.round(window.visualViewport?.width || document.documentElement.clientWidth || window.innerWidth)
+const visibleH = () =>
+  typeof window === 'undefined'
+    ? 0
+    : Math.round(window.visualViewport?.height || document.documentElement.clientHeight || window.innerHeight)
 // ── Knappen ───────────────────────────────────────────────────────────
 const Fab = ({ count, aiming, pos, onTap, onPanel }) => {
   const drag = useRef(null)
   const [live, setLive] = useState(null)
   const p = live || pos
   return (
-    <div {...layer} style={{ position: 'fixed', left: `${p.x}%`, top: `${p.y}%`, zIndex: 2147483610 }}>
+    <div
+      {...layer}
+      style={{
+        position: 'fixed',
+        left: `min(${p.x}%, calc(${visibleW()}px - 44px))`,
+        top: `min(${p.y}%, calc(${visibleH()}px - 52px))`,
+        zIndex: 2147483610,
+      }}
+    >
       <button
         type="button"
         className="cm-btn cm-fab"
@@ -213,7 +255,7 @@ const Fab = ({ count, aiming, pos, onTap, onPanel }) => {
           if (!d) return
           if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8) return
           d.moved = true
-          setLive({ x: (e.clientX / window.innerWidth) * 100, y: (e.clientY / window.innerHeight) * 100 })
+          setLive({ x: (e.clientX / visibleW()) * 100, y: (e.clientY / visibleH()) * 100 })
         }}
         onPointerUp={() => {
           const d = drag.current
@@ -333,7 +375,7 @@ const Sheet = ({ draft, onSave, onCancel }) => {
   const dict = useDictation(setText)
   const vv = useVisualViewport()
   const downOnBackdrop = useRef(false)
-  const keyboard = typeof window !== 'undefined' && vv.height < window.innerHeight - 120
+  const keyboard = vv.keyboard
   useEffect(() => {
     const t = setTimeout(() => area.current?.focus(), 50)
     return () => clearTimeout(t)
@@ -353,7 +395,7 @@ const Sheet = ({ draft, onSave, onCancel }) => {
     <div
       {...layer}
       className="cm-backdrop"
-      style={{ top: vv.top, height: vv.height }}
+      style={{ top: vv.top, height: vv.height, left: vv.left, width: vv.width, right: 'auto' }}
       onPointerDown={(e) => {
         downOnBackdrop.current = e.target === e.currentTarget
       }}
@@ -577,6 +619,8 @@ const Panel = ({ onClose }) => {
     await refreshStatuses()
     setCloud(await fetchCloudPackages())
   }, [])
+  // Hent skyen én gang, når panelet åbner (react-hooks v7 klager over setState i effekten — bevidst).
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
     void reload()
   }, [reload])
@@ -1010,8 +1054,13 @@ const ChecklistMode = ({ app, appName, version = '', isAdmin, supabase, screens 
     if (!isAdmin && getCmState().enabled) setCmEnabled(false)
   }, [isAdmin])
   useEffect(() => {
-    const open = () => setPanel(true)
+    const open = () => {
+      takePendingPanelOpen()
+      setPanel(true)
+    }
     window.addEventListener(CM_PANEL_EVENT, open)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (takePendingPanelOpen()) setPanel(true)
     return () => window.removeEventListener(CM_PANEL_EVENT, open)
   }, [])
   useEffect(() => {
@@ -1050,7 +1099,7 @@ const ChecklistMode = ({ app, appName, version = '', isAdmin, supabase, screens 
     setAiming(false)
     const pkg = ensureCmPackage()
     const n = nextSeq(pkg)
-    const element = el ? describeElement(el, { w: window.innerWidth, h: window.innerHeight }) : null
+    const element = el ? describeElement(el, visibleArea()) : null
     const picked = resolveScreen(el, document)
     setDraft({ n, screen: picked, element, shot: null, shotState: 'taking' })
     // Billedet tages NU — før arket maler (laget er ignoreret uanset).
