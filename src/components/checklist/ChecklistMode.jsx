@@ -619,11 +619,20 @@ const Panel = ({ onClose }) => {
     await refreshStatuses()
     setCloud(await fetchCloudPackages())
   }, [])
-  // Hent skyen én gang, når panelet åbner (react-hooks v7 klager over setState i effekten — bevidst).
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+  // Hent skyen én gang, når panelet åbner. setState sker først efter await (ikke synkront
+  // i effekten), så react-hooks v7 er tilfreds uden eslint-undtagelse — virker i alle apps.
   useEffect(() => {
-    void reload()
-  }, [reload])
+    let alive = true
+    void (async () => {
+      await syncCm()
+      await refreshStatuses()
+      const c = await fetchCloudPackages()
+      if (alive) setCloud(c)
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape' && !zoom) onClose()
@@ -1094,12 +1103,15 @@ const ChecklistMode = ({ app, appName, version = '', isAdmin, supabase, screens 
     if (toastTimer.current) clearTimeout(toastTimer.current)
     toastTimer.current = setTimeout(() => setToast(null), 2600)
   }, [])
+  // Kvittering når laget lige er tændt. Udskudt ét tick, så toasten ikke sættes synkront
+  // i effekten (react-hooks v7); flaget nulstilles først i timeren, så StrictMode ikke taber den.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (active && justOnRef.current) {
+    if (!active || !justOnRef.current) return
+    const t = setTimeout(() => {
       justOnRef.current = false
       showToast('Checklist mode er tændt — tryk på den lilla knap og peg på det, der skal rettes')
-    }
+    }, 0)
+    return () => clearTimeout(t)
   }, [active, showToast])
   // Sektionen lukkes af sig selv ved skærmskift — sig det, når den havde fund.
   useEffect(() => {
