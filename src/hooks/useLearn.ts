@@ -35,25 +35,42 @@ export function useActivities() {
   return { activities, loading };
 }
 
+async function fetchEmployees(): Promise<Employee[]> {
+  const { data } = await supabase
+    .from("employees")
+    .select("id, navn, is_admin, status, role, color, location")
+    .order("navn");
+  return (data as Employee[]) || [];
+}
+
 export function useEmployees() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("employees")
-      .select("id, navn, is_admin, status, role, color, location")
-      .order("navn");
-    setEmployees((data as Employee[]) || []);
+    setEmployees(await fetchEmployees());
     setLoading(false);
   }, []);
 
+  // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
   useEffect(() => {
-    reload();
-  }, [reload]);
+    fetchEmployees().then((rows) => {
+      setEmployees(rows);
+      setLoading(false);
+    });
+  }, []);
 
   return { employees, loading, reload };
+}
+
+async function fetchSteps(): Promise<LearnStep[]> {
+  const { data } = await supabase
+    .from("learn_activity_steps")
+    .select("*")
+    .order("activity_id")
+    .order("step_order");
+  return (data as LearnStep[]) || [];
 }
 
 export function useSteps() {
@@ -62,20 +79,28 @@ export function useSteps() {
 
   const reload = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("learn_activity_steps")
-      .select("*")
-      .order("activity_id")
-      .order("step_order");
-    setSteps((data as LearnStep[]) || []);
+    setSteps(await fetchSteps());
     setLoading(false);
   }, []);
 
+  // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
   useEffect(() => {
-    reload();
-  }, [reload]);
+    fetchSteps().then((rows) => {
+      setSteps(rows);
+      setLoading(false);
+    });
+  }, []);
 
   return { steps, loading, reload };
+}
+
+async function fetchModules(): Promise<LearnModule[]> {
+  const { data } = await supabase
+    .from("learn_step_modules")
+    .select("*")
+    .order("step_id")
+    .order("module_order");
+  return (data as LearnModule[]) || [];
 }
 
 export function useModules() {
@@ -84,20 +109,26 @@ export function useModules() {
 
   const reload = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("learn_step_modules")
-      .select("*")
-      .order("step_id")
-      .order("module_order");
-    setModules((data as LearnModule[]) || []);
+    setModules(await fetchModules());
     setLoading(false);
   }, []);
 
+  // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
   useEffect(() => {
-    reload();
-  }, [reload]);
+    fetchModules().then((rows) => {
+      setModules(rows);
+      setLoading(false);
+    });
+  }, []);
 
   return { modules, loading, reload };
+}
+
+async function fetchProgress(): Promise<LearnProgress[]> {
+  const { data } = await supabase
+    .from("learn_progress")
+    .select("*");
+  return (data as LearnProgress[]) || [];
 }
 
 export function useProgress() {
@@ -106,16 +137,17 @@ export function useProgress() {
 
   const reload = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("learn_progress")
-      .select("*");
-    setProgress((data as LearnProgress[]) || []);
+    setProgress(await fetchProgress());
     setLoading(false);
   }, []);
 
+  // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
   useEffect(() => {
-    reload();
-  }, [reload]);
+    fetchProgress().then((rows) => {
+      setProgress(rows);
+      setLoading(false);
+    });
+  }, []);
 
   return { progress, loading, reload };
 }

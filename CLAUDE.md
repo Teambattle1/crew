@@ -104,7 +104,7 @@ Mutations-mønster: komponenterne skriver direkte mod Supabase, og kalder dereft
 - `employees` — `is_admin`, `status`, `role`, `color`, `location` (Øst/Vest). TrainingMatrix skjuler admins og `status === "inaktiv"`.
 
 **LEARN ejer `learn_*`:**
-- `learn_activity_steps` — ét step pr. (`activity_id`, `step_order`). Felter: `title`, `description`, `icon` (string-key, se `StepIcon.tsx`), `requirement_kind` / `requirement_value` / `requirement_text`.
+- `learn_activity_steps` — ét step pr. (`activity_id`, `step_order`). Felter: `title`, `description`, `icon` (string-key, se `lib/stepIcons.ts`), `requirement_kind` / `requirement_value` / `requirement_text`.
 - `learn_step_modules` — læringsmoduler pr. step (`kind`: link/podcast/video/pdf/quiz/other), `module_order`.
 - `learn_progress` — **én række pr. (`employee_id`, `step_id`) der er bestået**. Unique constraint på (`employee_id`, `step_id`). `toggleProgress` (i `useLearn.ts`) upserter med `onConflict: "employee_id,step_id"` ved bestået, eller sletter rækken ved ikke-bestået.
 
@@ -130,7 +130,7 @@ Steps kan oprettes/redigeres både fra `StepEditor` (dedikeret admin-side) **og*
 
 - Farve-tokens som `ed-*` i `tailwind.config.js` (`ed-orange` #d4640a, `ed-navy`, `ed-navy-2/3`, `ed-ink`, `ed-mute`, `ed-line`).
 - Genbrugs-klasser i `@layer components` i `index.css`: `ed-card`, `ed-btn`, `ed-btn-orange`, `ed-btn-ghost`, `ed-input`, `ed-label`. Brug disse frem for at style fra bunden.
-- **Aktivitets-ikoner** (`lib/activityIcons.tsx`, A1→Trophy osv.) spejler CREW's (CCC) mapping — hold synkroniseret hvis CREW ændrer ikoner. **Step-ikoner** er et separat sæt string-keys i `StepIcon.tsx` (key'en gemmes i DB'ens `icon`-felt).
+- **Aktivitets-ikoner** (`lib/activityIcons.tsx`, A1→Trophy osv.) spejler CREW's (CCC) mapping — hold synkroniseret hvis CREW ændrer ikoner. **Step-ikoner** er et separat sæt string-keys i `lib/stepIcons.ts`, renderet af `StepIcon.tsx` (key'en gemmes i DB'ens `icon`-felt).
 - `ActivityName` (i LearnCard) splitter "TeamX" → "TEAM" hvid + "X" orange.
 
 ## Stack-noter der kan overraske

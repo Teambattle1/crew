@@ -33,7 +33,9 @@ export default function Intro() {
     completedRef.current = true;
     try {
       sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {}
+    } catch {
+      // sessionStorage kan være blokeret (fx privat browsing) — introen lukkes alligevel.
+    }
     setRemoved(true);
   };
 

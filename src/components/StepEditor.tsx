@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, Edit3, X, ChevronUp, ChevronDown, Link2, Save } from "lucide-react";
 import type { Activity, LearnModule, LearnStep, ModuleKind } from "../lib/types";
 import { supabase } from "../lib/supabase";
-import { STEP_ICON_KEYS, StepIcon } from "./StepIcon";
+import { StepIcon } from "./StepIcon";
+import { STEP_ICON_KEYS } from "../lib/stepIcons";
 
 type Props = {
   activities: Activity[];
@@ -14,9 +15,8 @@ type Props = {
 export function StepEditor({ activities, steps, modules, onChanged }: Props) {
   const [activeId, setActiveId] = useState<string>(activities[0]?.id || "");
 
-  useEffect(() => {
-    if (!activeId && activities[0]) setActiveId(activities[0].id);
-  }, [activities, activeId]);
+  // Aktiviteterne hentes asynkront: vælg den første, så snart de er kommet (justeres under render).
+  if (!activeId && activities[0]) setActiveId(activities[0].id);
 
   const activity = activities.find((a) => a.id === activeId);
   const activitySteps = useMemo(
@@ -155,7 +155,8 @@ function StepFormModal({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!step) { setStepModules([]); return; }
+    // Nyt step: stepModules starter som [] — intet at hente.
+    if (!step) return;
     (async () => {
       const { data } = await supabase
         .from("learn_step_modules")

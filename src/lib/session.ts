@@ -40,7 +40,9 @@ export function writeSsoCookie(token: string) {
   try {
     const secure = location.protocol === "https:" ? "; secure" : "";
     document.cookie = `${SSO_COOKIE}=${encodeURIComponent(token)}${ssoCookieDomain()}; path=/; max-age=${SSO_COOKIE_MAX_AGE}; samesite=lax${secure}`;
-  } catch {}
+  } catch {
+    // Cookies kan være blokeret — SSO er kun en bekvemmelighed, så vi ignorerer fejlen.
+  }
 }
 function readSsoCookie(): string | null {
   try {
@@ -53,7 +55,9 @@ function readSsoCookie(): string | null {
 function clearSsoCookie() {
   try {
     document.cookie = `${SSO_COOKIE}=${ssoCookieDomain()}; path=/; max-age=0; samesite=lax`;
-  } catch {}
+  } catch {
+    // Cookies kan være blokeret — intet at rydde.
+  }
 }
 
 interface SsoVerifyResponse {

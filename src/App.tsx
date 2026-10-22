@@ -16,14 +16,13 @@ export default function App() {
   const [view, setView] = useState<View>("me");
   const [viewingEmployee, setViewingEmployee] = useState<Employee | null>(null);
   const [previewAsCrew, setPreviewAsCrew] = useState(false);
-  const [ssoChecking, setSsoChecking] = useState<boolean>(() => loadSession() == null);
+  // Udledt af samme session-værdi som ovenfor (ikke et ekstra loadSession()-kald), så de to altid stemmer overens.
+  const [ssoChecking, setSsoChecking] = useState<boolean>(session == null);
 
   // Ingen lokal session? Prøv auto-login via det delte SSO-nøglekort (.eventday.dk).
   useEffect(() => {
-    if (session) {
-      setSsoChecking(false);
-      return;
-    }
+    // Har vi allerede en session, er ssoChecking false fra start — intet at gøre.
+    if (session) return;
     let cancelled = false;
     (async () => {
       const restored = await restoreSessionFromSso();
@@ -50,19 +49,20 @@ export default function App() {
     : null;
   const effectiveAdmin = !!effectiveSession?.isAdmin;
 
-  useEffect(() => {
-    if (effectiveSession && !effectiveAdmin && view !== "me") setView("me");
-  }, [effectiveSession, effectiveAdmin, view]);
+  // Ikke-admin (eller preview som crew) må kun se "me" — justeres under render i stedet for i en effekt.
+  if (effectiveSession && !effectiveAdmin && view !== "me") setView("me");
 
   // When leaving "me" view, reset back to own LEARN card
-  useEffect(() => {
-    if (view !== "me") setViewingEmployee(null);
-  }, [view]);
+  const changeView = (v: View) => {
+    setView(v);
+    if (v !== "me") setViewingEmployee(null);
+  };
 
   // Previewing as crew = always see own card
-  useEffect(() => {
-    if (previewAsCrew) setViewingEmployee(null);
-  }, [previewAsCrew]);
+  const togglePreview = () => {
+    if (!previewAsCrew) setViewingEmployee(null);
+    setPreviewAsCrew(!previewAsCrew);
+  };
 
   // Checklist mode (kun admin) — med i ALLE grene, så laget slukker sig selv ved log ud.
   const checklist = <LearnChecklist session={session} view={view} />;
@@ -79,9 +79,9 @@ export default function App() {
         session={effectiveSession}
         realIsAdmin={!!session.isAdmin}
         previewAsCrew={previewAsCrew}
-        onTogglePreview={() => setPreviewAsCrew((v) => !v)}
+        onTogglePreview={togglePreview}
         view={view}
-        onChangeView={setView}
+        onChangeView={changeView}
         onLogout={() => { clearSession(); setSession(null); }}
       />
       {previewAsCrew && (

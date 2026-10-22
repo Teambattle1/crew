@@ -3,7 +3,8 @@ import { ExternalLink, Headphones, Video, FileText, Link2, Plus, Minus, Trash2, 
 import type { Activity, Employee, LearnModule, LearnProgress, LearnStep, ModuleKind, RequirementKind, Session } from "../lib/types";
 import { REQUIREMENT_KINDS, describeRequirement } from "../lib/types";
 import { ActivityIcon } from "../lib/activityIcons";
-import { StepIcon, STEP_ICON_KEYS } from "./StepIcon";
+import { StepIcon } from "./StepIcon";
+import { STEP_ICON_KEYS } from "../lib/stepIcons";
 import { supabase } from "../lib/supabase";
 import { toggleProgress } from "../hooks/useLearn";
 
@@ -364,6 +365,7 @@ function AdminActionCard({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- formularen nulstilles bevidst til det gemte step, hver gang step/moduler genindlæses efter en gemning; en omskrivning (key/remount) ville også nulstille saving m.m.
     setTitle(step?.title || "");
     setDescription(step?.description || "");
     setIcon(step?.icon || "check");

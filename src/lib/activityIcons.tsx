@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 
 // Mirrors CREW (CCC/App.tsx) activity → Lucide icon mapping.
-export const ACTIVITY_ICONS: Record<string, LucideIcon> = {
+const ACTIVITY_ICONS: Record<string, LucideIcon> = {
   A1:  Trophy,     // TeamChallenge
   A2:  Zap,        // TeamLazer
   A3:  Target,     // TeamRobin
