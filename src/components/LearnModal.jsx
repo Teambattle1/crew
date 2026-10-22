@@ -10,7 +10,7 @@ export default function LearnModal({ user, onClose }) {
   const src = "https://learn.eventday.dk/";
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 60, background: C.ink, display: "flex", flexDirection: "column" }}>
+    <div data-screen="learn" style={{ position: "fixed", inset: 0, zIndex: 60, background: C.ink, display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 18px", background: C.ink, borderBottom: "1px solid rgba(255,255,255,.12)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span className="font-display" style={{ color: C.cream2, fontWeight: 600, fontSize: 16 }}>Dit træningsmodul</span>

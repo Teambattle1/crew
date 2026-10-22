@@ -4,6 +4,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Journey from "./pages/Journey";
 import LearnModal from "./components/LearnModal";
+import WelcomeChecklist from "./components/checklist/WelcomeChecklist";
 import { STEPS } from "./data/steps";
 import { hasSupabase } from "./lib/supabase";
 import { restoreSession, loginWithCode } from "./lib/auth";
@@ -79,8 +80,10 @@ export default function App() {
         onComplete={complete}
         onToggleLock={toggleLock}
         onReload={reloadSteps}
+        isAdmin={!!user?.isAdmin}
       />
       {showLearn && <LearnModal user={user} onClose={() => setShowLearn(false)} />}
+      <WelcomeChecklist user={user} />
     </>
   );
 }

@@ -102,7 +102,7 @@ export default function StepButtons({ buttons = [] }) {
       ))}
 
       {active && createPortal(
-        <div onClick={() => setActive(null)} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+        <div data-screen="step-button" onClick={() => setActive(null)} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={(e) => e.stopPropagation()} className="we-rise" style={{ width: "min(460px, 94vw)", maxHeight: "88vh", overflowY: "auto", background: C.paper, borderRadius: 22, boxShadow: "0 40px 90px -30px rgba(0,0,0,.5)" }}>
             <div style={{ position: "relative", height: active.image ? 200 : 70, background: C.ember, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: "hidden", display: "grid", placeItems: "center" }}>
               {active.image

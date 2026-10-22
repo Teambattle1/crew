@@ -5,10 +5,11 @@ import AdminDrawer from "../components/AdminDrawer";
 import ActivityModal from "../components/ActivityModal";
 import StepEditor from "../components/StepEditor";
 import { C } from "../theme";
+import { openChecklistPanel } from "../components/checklist/cmCore";
 
 // Tidslinjen. Binder Header + StepCard-liste + AdminDrawer sammen.
 // Status pr. trin udledes af unlocked/done-arrays fra App.
-export default function Journey({ steps, unlocked, done, onComplete, onToggleLock, onReload }) {
+export default function Journey({ steps, unlocked, done, onComplete, onToggleLock, onReload, isAdmin }) {
   const total = steps.length;
   const doneCount = done.filter(Boolean).length;
 
@@ -51,6 +52,7 @@ export default function Journey({ steps, unlocked, done, onComplete, onToggleLoc
           onToggle={onToggleLock}
           onClose={() => setAdminOpen(false)}
           onEditStep={(s) => { setAdminOpen(false); setEditStep(s); }}
+          onChecklist={isAdmin ? () => { setAdminOpen(false); openChecklistPanel(); } : undefined}
         />
       )}
 

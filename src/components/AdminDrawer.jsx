@@ -1,10 +1,10 @@
 import React from "react";
-import { ShieldCheck, X, Database, Pencil } from "lucide-react";
+import { ShieldCheck, X, Database, Pencil, ClipboardCheck } from "lucide-react";
 import { C } from "../theme";
 
-export default function AdminDrawer({ steps, unlocked, onToggle, onClose, onEditStep }) {
+export default function AdminDrawer({ steps, unlocked, onToggle, onClose, onEditStep, onChecklist }) {
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 40, background: "rgba(22,32,28,.45)", backdropFilter: "blur(3px)", display: "flex", justifyContent: "flex-end" }}>
+    <div data-screen="admin-drawer" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 40, background: "rgba(22,32,28,.45)", backdropFilter: "blur(3px)", display: "flex", justifyContent: "flex-end" }}>
       <div onClick={(e) => e.stopPropagation()} className="we-rise" style={{ width: "min(380px, 92vw)", height: "100%", background: C.cream2, padding: "24px 22px", overflowY: "auto", boxShadow: "-20px 0 60px -20px rgba(0,0,0,.4)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
@@ -29,6 +29,19 @@ export default function AdminDrawer({ steps, unlocked, onToggle, onClose, onEdit
             </button>
           </div>
         ))}
+
+        {/* Checklist mode — kun for admin-login (onChecklist sættes kun for admin) */}
+        {onChecklist && (
+          <button
+            onClick={onChecklist}
+            data-testid="cm-open"
+            style={{ marginTop: 18, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "13px 14px", borderRadius: 13, border: `1.5px solid ${C.line}`, background: C.paper, cursor: "pointer", fontSize: 14.5, fontWeight: 600, color: C.ink, textAlign: "left" }}
+          >
+            <ClipboardCheck size={18} color={C.sageDeep} style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1 }}>Checklist mode</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#8a8273" }}>Peg på fejl</span>
+          </button>
+        )}
 
         <div style={{ marginTop: 18, padding: "13px 14px", borderRadius: 13, background: "rgba(110,144,121,.12)", fontSize: 12.5, color: C.sageDeep, display: "flex", gap: 8 }}>
           <Database size={15} style={{ flexShrink: 0, marginTop: 1 }} />

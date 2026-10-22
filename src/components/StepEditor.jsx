@@ -74,7 +74,7 @@ export default function StepEditor({ step, onClose, onSaved }) {
   };
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: 20, overflowY: "auto" }}>
+    <div data-screen="step-editor" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: 20, overflowY: "auto" }}>
       <div onClick={(e) => e.stopPropagation()} className="we-rise" style={{ width: "min(580px, 96vw)", background: C.cream2, borderRadius: 20, padding: "24px 22px", margin: "16px 0", boxShadow: "0 40px 90px -30px rgba(0,0,0,.5)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <h3 className="font-display" style={{ margin: 0, fontSize: 20, fontWeight: 600, color: C.ink }}>Rediger trin</h3>

@@ -12,6 +12,7 @@ export default function ActivityModal({ name, onClose }) {
 
   return (
     <div
+      data-screen="activity"
       onClick={onClose}
       style={{
         position: "fixed",

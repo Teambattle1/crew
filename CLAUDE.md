@@ -129,6 +129,15 @@ Gotchas:
 
 Tailwind v3 is configured, but components style almost entirely with **inline `style={}` reading the `C` palette** from [`src/theme.js`](src/theme.js) (warm-earth eventday theme: `ink`, `cream`, `ember` accent, `sage` = done). Keep `theme.js` in sync with `tailwind.config.js`. Fonts: Fraunces (`font-display`) + DM Sans, loaded in `index.html`. Animation/utility classes `we-rise`, `we-grain`, `we-card-hover` live in [`src/index.css`](src/index.css). Per global rules: icons white, real SVG icons (lucide-react) only — no emoji as UI.
 
+## Checklist mode (admin-lag → pakke → Claude Code, fra Checklist-kittet 2026-10-22)
+
+- Filer: `src/components/checklist/` — `ChecklistMode.jsx`, `cmCore.js`, `cmCloud.js`, `cmStyles.js` er KOPIER fra `teambattle-workspace/checklist-kit` (JS-udgaven) og rettes ALDRIG her (ret i kittet og kopiér ud til alle apps). Egne filer: `WelcomeChecklist.jsx` (indgang, mountet i `App.jsx` i fasen «app») og `cmScreens.js` (skærm → fil).
+- Kun admin: `user.isAdmin` (rolle `admin` fra `ef-verify-session`). Crew ser hverken laget eller knappen.
+- Kontakten: skjold-knappen øverst til højre → Instruktør-styring → «Checklist mode» (`data-testid="cm-open"`, vises kun for admin), eller `?checklist=1`.
+- App-nøgle `app='welcome'` i Supabase MAIN `cm_packages`/`cm_items` via appens egen klient (`src/lib/supabase.js`; i statisk demo-tilstand er klienten `null`, men dér er ingen admin).
+- Ingen router: grundskærmen er altid `journey`; overlays (admin-skuffen, trin-editoren, trin-knap-popup, aktivitet, LEARN) har `data-screen="<nøgle>"` på deres rod. Nyt overlay = én række i `WELCOME_SCREENS` + `data-screen`.
+- Fund rettes med `/checklist dd/mm-A` (`.claude/skills/checklist/SKILL.md`). Afhængighed: `html2canvas-pro@2.5.2` (hentes først ved første skærmbillede).
+
 ## URL-tilstand: nuqs som standard
 
 Brug **nuqs** som standardvalg til al "URL-værdig" tilstand i alle projekter
