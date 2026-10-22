@@ -137,6 +137,10 @@ Steps kan oprettes/redigeres både fra `StepEditor` (dedikeret admin-side) **og*
 
 React **19**, Tailwind **v3** (ikke v4), TypeScript **6**, Vite **8**. `react-router-dom` er en dependency, men appen bruger ikke routing — `view` styres af useState i App.tsx. `Intro.tsx` mountes ved siden af `<App />` i `main.tsx` (ikke inde i App), vises én gang pr. session via `sessionStorage` key `learn_intro_seen`.
 
+## Checklist mode (admin-lag → pakke → Claude Code)
+
+Fra Checklist-kittet (`teambattle-workspace/checklist-kit`) — samme modul som i FLOW, CREW og EventDay. Filerne ligger i `src/components/checklist/`; `cmCore`/`cmCloud`/`cmStyles`/`ChecklistMode` er kopier af kittet og må ALDRIG rettes her (ret i kittet og kopiér ud). `LearnChecklist.tsx` mountes i alle grene af `App.tsx` og gater på den RIGTIGE `session.isAdmin` (så det også virker i «Preview som crew»). Kontakten er knappen med tavle-ikonet i `TopBar` (kun admin) eller `?checklist=1`. App-nøgle `app='learn'` i Supabase MAIN `cm_packages`/`cm_items`. Skærmnøglen er `view`-staten (ingen router) → `cmScreens.ts` (ny visning = én række). Claude retter en pakke med `/checklist dd/mm-A` (`.claude/skills/checklist/SKILL.md`). ESLint-reglen `react-hooks/set-state-in-effect` er slået fra for kit-mappen.
+
 ## URL-tilstand: nuqs som standard
 
 Brug **nuqs** som standardvalg til al "URL-værdig" tilstand i alle projekter

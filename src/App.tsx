@@ -4,6 +4,7 @@ import { TopBar } from "./components/TopBar";
 import { LearnCard } from "./components/LearnCard";
 import { TrainingMatrix } from "./components/TrainingMatrix";
 import { StepEditor } from "./components/StepEditor";
+import LearnChecklist from "./components/checklist/LearnChecklist";
 import { clearSession, loadSession, restoreSessionFromSso } from "./lib/session";
 import { useActivities, useEmployees, useModules, useProgress, useSteps } from "./hooks/useLearn";
 import type { Employee, Session } from "./lib/types";
@@ -63,13 +64,17 @@ export default function App() {
     if (previewAsCrew) setViewingEmployee(null);
   }, [previewAsCrew]);
 
-  if (!session && ssoChecking) return <div className="min-h-screen" />;
-  if (!session || !effectiveSession) return <Login onLoggedIn={setSession} />;
+  // Checklist mode (kun admin) — med i ALLE grene, så laget slukker sig selv ved log ud.
+  const checklist = <LearnChecklist session={session} view={view} />;
+
+  if (!session && ssoChecking) return <div className="min-h-screen">{checklist}</div>;
+  if (!session || !effectiveSession) return <>{checklist}<Login onLoggedIn={setSession} /></>;
 
   const targetEmployee: Employee = viewingEmployee || effectiveSession.employee;
 
   return (
     <div className="min-h-screen">
+      {checklist}
       <TopBar
         session={effectiveSession}
         realIsAdmin={!!session.isAdmin}

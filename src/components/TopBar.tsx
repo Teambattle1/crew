@@ -1,4 +1,5 @@
-import { LogOut, GraduationCap, LayoutGrid, BookOpen, Eye, EyeOff } from "lucide-react";
+import { LogOut, GraduationCap, LayoutGrid, BookOpen, Eye, EyeOff, ClipboardCheck } from "lucide-react";
+import { openChecklistPanel } from "./checklist/cmCore";
 import type { Session } from "../lib/types";
 
 type View = "me" | "matrix" | "editor";
@@ -39,13 +40,25 @@ export function TopBar({ session, realIsAdmin, previewAsCrew, onTogglePreview, v
             <button
               onClick={onTogglePreview}
               title={previewAsCrew ? "Afslut crew-preview" : "Forhåndsvis appen som crew"}
-              className={`ed-btn px-3 py-2 text-sm ${previewAsCrew ? "bg-ed-orange text-white" : "bg-transparent border border-ed-line hover:bg-ed-navy-2"}`}
+              className={`ed-btn px-2 sm:px-3 py-2 text-sm ${previewAsCrew ? "bg-ed-orange text-white" : "bg-transparent border border-ed-line hover:bg-ed-navy-2"}`}
             >
               {previewAsCrew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               <span className="hidden sm:inline">{previewAsCrew ? "Afslut preview" : "Preview som crew"}</span>
             </button>
           )}
-          <button onClick={onLogout} className="ed-btn-ghost px-3 py-2 text-sm" title="Log ud">
+          {realIsAdmin && (
+            <button
+              onClick={openChecklistPanel}
+              title="Checklist mode"
+              aria-label="Checklist mode"
+              data-testid="cm-open"
+              className="ed-btn px-2 sm:px-3 py-2 text-sm bg-transparent border border-ed-line hover:bg-ed-navy-2"
+            >
+              <ClipboardCheck className="w-4 h-4" />
+              <span className="hidden lg:inline">Checklist mode</span>
+            </button>
+          )}
+          <button onClick={onLogout} className="ed-btn-ghost px-2 sm:px-3 py-2 text-sm" title="Log ud">
             <LogOut className="w-4 h-4" />
           </button>
         </nav>
@@ -58,7 +71,7 @@ function NavButton({ active, onClick, icon, label }: { active: boolean; onClick:
   return (
     <button
       onClick={onClick}
-      className={`ed-btn px-3 py-2 text-sm ${active ? "bg-ed-orange text-white" : "bg-transparent border border-ed-line hover:bg-ed-navy-2"}`}
+      className={`ed-btn px-2 sm:px-3 py-2 text-sm ${active ? "bg-ed-orange text-white" : "bg-transparent border border-ed-line hover:bg-ed-navy-2"}`}
     >
       {icon}
       <span className="hidden sm:inline">{label}</span>

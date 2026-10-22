@@ -19,4 +19,9 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Checklist mode-kittet kopieres uændret ind (teambattle-workspace/checklist-kit) — ret ikke i filerne her.
+    files: ['src/components/checklist/**/*.{ts,tsx}'],
+    rules: { 'react-hooks/set-state-in-effect': 'off' },
+  },
 ])
