@@ -56,6 +56,17 @@ const toDataUrl = (canvas, maxW, q) => {
   ctx.drawImage(canvas, 0, 0, c.width, c.height)
   return c.toDataURL('image/jpeg', q)
 }
+// Sidens egen baggrundsfarve. JPEG har ingen gennemsigtighed: med
+// `backgroundColor: null` blev alt uden egen baggrund SORT, så mørk tekst i
+// lyst tema forsvandt helt (kun farvede ikoner og rammen kom med).
+const pageBackground = () => {
+  const isSolid = (c) => !!c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)
+  for (const el of [document.body, document.documentElement]) {
+    const c = getComputedStyle(el).backgroundColor
+    if (isSolid(c)) return c
+  }
+  return '#ffffff'
+}
 /** Skærmen, som den ser ud NU (laget selv er ikke med), med ramme om elementet. `null` = intet billede. */
 export const captureMarked = async (rect, n) => {
   try {
@@ -77,7 +88,7 @@ export const captureMarked = async (rect, n) => {
         scale,
         useCORS: true,
         logging: false,
-        backgroundColor: null,
+        backgroundColor: pageBackground(),
         ignoreElements: (el) => el.hasAttribute?.(CM_LAYER_ATTR) || el.hasAttribute?.('data-bug-ignore'),
         // Kopien genstarter CSS-animationer fra 0 % — en fade-in fra usynlig gav et næsten tomt billede.
         onclone: (doc) => {

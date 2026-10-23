@@ -28,7 +28,7 @@ export const takePendingPanelOpen = () => {
   return p
 }
 /** Kittets version — sammenlign med kopien i en app for at se, om den er bagud. */
-export const CM_KIT_VERSION = '1.2.1'
+export const CM_KIT_VERSION = '1.2.2'
 /** Elementer med dette mærke (eller under et) hører til laget: aldrig et mål, aldrig på billedet. */
 export const CM_LAYER_ATTR = 'data-cm-layer'
 let config = {
