@@ -611,6 +611,8 @@ const Panel = ({ onClose }) => {
   const { version, appName } = getCmConfig()
   const [cloud, setCloud] = useState(null)
   const [zoom, setZoom] = useState(null)
+  // Bekræft-boks i lagets eget design (browserens confirm() kan ikke screendumpes)
+  const [ask, setAsk] = useState(null)
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
   const pending = pendingCount()
@@ -635,11 +637,13 @@ const Panel = ({ onClose }) => {
   }, [])
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape' && !zoom) onClose()
+      if (e.key !== 'Escape') return
+      if (ask) setAsk(null)
+      else if (!zoom) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, zoom])
+  }, [onClose, zoom, ask])
   const flash = (t) => {
     setMsg(t)
     setTimeout(() => setMsg(null), 2200)
@@ -663,13 +667,16 @@ const Panel = ({ onClose }) => {
   const doCopy = async (p) => {
     flash((await copyText(packageToMarkdown(p))) ? 'Pakken er kopieret som tekst' : 'Kunne ikke kopiere')
   }
-  const doDelete = async (p) => {
-    if (!window.confirm(`Slet pakke ${p.title} med ${p.items.length} fund? Det kan ikke fortrydes.`)) return
-    if (p.cloud) await deleteCloudPackage(p.id)
-    await deleteShots(p.items.map((i) => i.id))
-    removeCmPackage(p.id)
-    void reload()
-  }
+  const doDelete = (p) =>
+    setAsk({
+      text: `Slet pakke ${p.title} med ${p.items.length} fund? Det kan ikke fortrydes.`,
+      run: async () => {
+        if (p.cloud) await deleteCloudPackage(p.id)
+        await deleteShots(p.items.map((i) => i.id))
+        removeCmPackage(p.id)
+        void reload()
+      },
+    })
   return (
     <div
       {...layer}
@@ -783,7 +790,7 @@ const Panel = ({ onClose }) => {
                           type="button"
                           className="cm-btn cm-chipbtn cm-danger"
                           data-testid="cm-delete"
-                          onClick={() => void doDelete(p)}
+                          onClick={() => doDelete(p)}
                         >
                           <Svg d={I.trash} size={14} /> Slet
                         </button>
@@ -791,7 +798,7 @@ const Panel = ({ onClose }) => {
                     )}
                     {p.items.length === 0 && p.status !== 'open' && (
                       <div className="cm-actions">
-                        <button type="button" className="cm-btn cm-chipbtn cm-danger" onClick={() => void doDelete(p)}>
+                        <button type="button" className="cm-btn cm-chipbtn cm-danger" onClick={() => doDelete(p)}>
                           Slet tom pakke
                         </button>
                       </div>
@@ -919,12 +926,15 @@ const Panel = ({ onClose }) => {
                         type="button"
                         className="cm-btn cm-chipbtn cm-danger"
                         data-testid="cm-cloud-delete"
-                        onClick={async () => {
-                          if (window.confirm(`Slet pakke ${c.title}?`)) {
-                            await deleteCloudPackage(c.id)
-                            void reload()
-                          }
-                        }}
+                        onClick={() =>
+                          setAsk({
+                            text: `Slet pakke ${c.title}?`,
+                            run: async () => {
+                              await deleteCloudPackage(c.id)
+                              void reload()
+                            },
+                          })
+                        }
                       >
                         Slet
                       </button>
@@ -963,6 +973,41 @@ const Panel = ({ onClose }) => {
       {zoom && (
         <div className="cm-zoom" onClick={() => setZoom(null)}>
           <img src={zoom} alt="Skærmbillede" />
+        </div>
+      )}
+      {ask && (
+        <div
+          className="cm-confirm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAsk(null)
+          }}
+        >
+          <div className="cm-confirm-box" role="alertdialog" aria-modal="true" data-testid="cm-confirm">
+            <p>{ask.text}</p>
+            <div className="cm-actions">
+              <button
+                type="button"
+                className="cm-btn cm-chipbtn cm-ghost"
+                data-testid="cm-confirm-no"
+                onClick={() => setAsk(null)}
+              >
+                Annullér
+              </button>
+              <button
+                type="button"
+                className="cm-btn cm-chipbtn cm-danger"
+                data-testid="cm-confirm-yes"
+                autoFocus
+                onClick={() => {
+                  const run = ask.run
+                  setAsk(null)
+                  void run()
+                }}
+              >
+                Slet
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
