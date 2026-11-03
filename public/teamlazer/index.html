@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeamLazer Crewmanual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: feltmanual – kompakte sektioner i et 2-kolonne grid, lerdue-orange som eneste accent, laser-rød kun til sikkerhed */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#18231D; --muted:#5B6A61; --line:#D8DED9;
+  --clay:#E2621B; --clay-soft:#FCE7DA; --laser:#C8202F; --laser-soft:#FBE3E5;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay)}
+
+/* Sikkerhed */
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--laser);line-height:1;grid-row:span 2}
+.alert h3{color:var(--laser)}
+.alert .script{grid-column:1/-1;margin:6px 0 0;padding:12px 16px;background:var(--surface);border-left:3px solid var(--laser);border-radius:0 4px 4px 0;font-size:.95rem;font-style:italic;max-width:80ch}
+.alert .script b{font-style:normal;color:var(--laser)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+
+/* Videoer */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--ink);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--clay)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--bg);opacity:.7}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta .vn{font-family:var(--mono);font-weight:500;font-size:.72rem;color:var(--clay);margin-right:6px}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.video.pending .thumb{background:var(--line)}
+.video.pending .thumb::before{background:var(--muted)}
+.video.pending .meta span{color:var(--laser)}
+.video:hover .thumb::before{transform:scale(1.08)}
+.video:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+
+.video{cursor:pointer;font:inherit;text-align:left;padding:0}
+.video .thumb{background-size:cover;background-position:center}
+.video .thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video.playing .thumb::before,.video.playing .thumb::after,.video.playing .thumb small{display:none}
+.video.pending{cursor:default}
+.video.pending .thumb::after{display:none}
+.video .yt-out{font-family:var(--mono);font-size:.68rem;color:var(--clay);text-decoration:none}
+.video.playlist{width:100%;max-width:640px}
+@media (max-width:820px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Bane */
+.lane svg{width:100%;height:auto;display:block}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Runder */
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.round{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.round .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.round h3{font-size:1.6rem;text-transform:uppercase}
+.round .duer{font-family:var(--mono);font-size:.8rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.round p{font-size:.92rem}
+.round .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+
+/* Point */
+.podium{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;max-width:420px}
+.podium div{background:var(--ink);color:var(--bg);text-align:center;border-radius:4px 4px 0 0;font-family:var(--display);font-weight:800;font-size:1.6rem;padding-top:6px}
+.podium small{display:block;font-family:var(--mono);font-size:.62rem;font-weight:500;opacity:.75;padding-bottom:6px}
+.podium div:nth-child(1){height:110px;background:var(--clay)}.podium div:nth-child(2){height:92px}.podium div:nth-child(3){height:76px}.podium div:nth-child(4){height:60px}.podium div:nth-child(5){height:46px}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.links a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500}
+.links a span{font-family:var(--mono);font-size:.72rem;color:var(--clay)}
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid,.rounds,.links{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .card,.round,.alert{break-inside:avoid}
+  .reset{display:none}
+  .pb{break-before:page}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition juli 2026</div>
+    <h1>Team<span>Lazer</span><br>Crewmanual</h1>
+    <p class="lead">Lerdueskydning med rigtige rifler, hvor mekanikken er skiftet ud med laser. Ingen krudt, ingen rekyl. Op til 5 skytter skyder samtidig på samme due, og alle følger livescoren på det store display.</p>
+  </div>
+  <div class="facts num">
+    <div><b>75–90</b><small>minutter i alt</small></div>
+    <div><b>4</b><small>spilrunder</small></div>
+    <div><b>3–5</b><small>pr. team (helst 4)</small></div>
+    <div><b>5</b><small>skytter pr. runde</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="alert">
+  <div class="big">114</div>
+  <h3>Ring til Politiet ved ankomst</h3>
+  <p>Udstyret er ufarligt, men ligner våben. Ring altid på offentlige arealer eller private arealer med offentlig indsigt. Det er ikke en vurderingssag. Hav dit CPR-nr. klar. <a href="#video-3">Se video</a></p>
+  <blockquote class="script">"Jeg ringer for at anmelde et planlagt teambuilding-arrangement. Jeg står på <b>[ADRESSE]</b> og afvikler aktiviteten TeamLazer, digital lerdueskydning. Vi bruger ombyggede rifler, der kun skyder med laser. Der bruges intet krudt eller projektiler, og aktiviteten er helt ufarlig. Det kan dog ligne rigtige våben på afstand. Vi er færdige og væk inden for 2 timer, og vi ødelægger eller sviner ikke noget."</blockquote>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>5 geværer</b>, alle testet før afgang</span></label></li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>24 genopladelige batterier</b>, ikke i geværerne under kørsel</span></label></li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t"><b>Kaster</b>, tjekket på on/off-knappen</span></label></li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Tårn til duer</b> + 3 vingemøtrikker (ikke monteret under kørsel)</span></label></li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>Duekassen</b>: 80–100 duer, pløkker, knæpude, fjeder (hvis ikke på kasteren)</span></label></li>
+      <li class="sub">Mindst ét fyldt rør à 60 duer + ekstra. Mangler der, så skriv det i TeamBattle-appen.</li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>Display</b>, testet på den gule TEST-knap bagpå</span></label></li>
+      <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>Gearkassen</b> (sort, orange håndtag)</span></label></li>
+      <li class="sub">3 blå kabelruller: controller, kabel til kaster, 12V bilstik · ekstra lader · 2 højtalere · scoreboard i blåt clipboard · pointskemaer + kuglepen</li>
+      <li><label><input type="checkbox" id="u8"><span class="box"></span><span class="t"><b>5 nummermåtter</b> + højt cafébord</span></label></li>
+      <li><label><input type="checkbox" id="u9"><span class="box"></span><span class="t"><b>JBL Extreme</b> fra reolen, parret med tlf/tablet. Obligatorisk!</span></label></li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-1">1 den store kasse</a> · <a href="#video-2">2 alt det andet gear</a></p>
+    <p class="eyebrow" style="margin-top:4px">Overvej: telt + jernklodser · afspærring · beachflag · koblingssæt til 2 setup · natduer og lygter</p>
+  </div>
+
+  <div class="card">
+    <h3>Geværer og batterier</h3>
+    <ul>
+      <li>Kun <b>genopladelige</b> batterier, 4 pr. gevær. Almindelige er for lange og ødelægger fjedren.</li>
+      <li>Lad batterierne glide roligt ned i løbet. Aldrig "slippe" dem.</li>
+      <li>Batterierne sættes først i på lokationen. Aldrig under transport.</li>
+      <li>Tænd alt, og tjek at hvert gevær står på rigtig kanal på displayet.</li>
+      <li>Testskyd i luften. Rødt i begge skud = OK, grønt = fejl.</li>
+      <li><b>"Winner gun":</b> rammer et gevær alt i testen, er det fejlkalibreret. Læg det væk med det samme, og omgruppér til færre skytter.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-19">19 lad gevær</a> · <a href="#video-20">20 batterier</a> · <a href="#video-7">7 pointtavle</a> · <a href="#video-12">12 hurtigt setup</a></p>
+    <h3 style="margin-top:6px">Musik</h3>
+    <ul>
+      <li>Spiller når gæsterne kommer, så der er et lydtæppe.</li>
+      <li>Sluk under velkomst. Tænd igen når de skyder.</li>
+      <li>Tænd efter kåringen, mens der stadig er gæster.</li>
+    </ul>
+    <p class="eyebrow">Playliste: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a> (QR i låget på pointblokken)</p>
+  </div>
+
+  <div class="card full lane">
+    <h3>Banesetup</h3>
+    <div class="scroll">
+    <svg viewBox="0 0 900 250" role="img" aria-label="Banediagram: 5 måtter på række, scoreboard 5-7 meter foran, kaster cirka 20 meter til venstre for scoreboardet">
+      <!-- dueflugt -->
+      <path d="M150 70 C 330 10, 560 20, 820 95" fill="none" stroke="var(--clay)" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <circle cx="820" cy="95" r="7" fill="var(--clay)"/>
+      <text x="610" y="22">duens flugt</text>
+      <!-- kaster -->
+      <rect x="110" y="70" width="80" height="40" rx="5" fill="var(--ink)"/>
+      <text x="150" y="95" text-anchor="middle" style="fill:var(--bg);font-weight:600">KASTER</text>
+      <!-- scoreboard -->
+      <rect x="470" y="78" width="160" height="26" rx="4" fill="var(--clay)"/>
+      <text x="550" y="96" text-anchor="middle" style="fill:#fff;font-weight:600">SCOREBOARD</text>
+      <!-- afstand kaster-scoreboard -->
+      <line x1="190" y1="135" x2="470" y2="135" stroke="var(--muted)" stroke-width="1"/>
+      <text class="m" x="330" y="128" text-anchor="middle">ca. 20 m</text>
+      <!-- måtter -->
+      <g>
+        <rect x="430" y="190" width="40" height="40" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="450" y="216" text-anchor="middle" style="font-weight:700">1</text>
+        <rect x="480" y="190" width="40" height="40" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="500" y="216" text-anchor="middle" style="font-weight:700">2</text>
+        <rect x="530" y="190" width="40" height="40" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="550" y="216" text-anchor="middle" style="font-weight:700">3</text>
+        <rect x="580" y="190" width="40" height="40" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="600" y="216" text-anchor="middle" style="font-weight:700">4</text>
+        <rect x="630" y="190" width="40" height="40" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="650" y="216" text-anchor="middle" style="font-weight:700">5</text>
+      </g>
+      <line x1="700" y1="104" x2="700" y2="190" stroke="var(--muted)" stroke-width="1"/>
+      <text class="m" x="710" y="152">5–7 m</text>
+      <text class="m" x="690" y="245" text-anchor="end">50–60 cm mellem måtter</text>
+      <text class="m" x="300" y="215" text-anchor="end">Ingen må gå foran kasteren</text>
+    </svg>
+    </div>
+    <ul>
+      <li>Geværerne lægges skråt oven på kasserne foran måtterne.</li>
+      <li>Indstil kasteren, så duen krydser synsfeltet foran scoreboardet.</li>
+      <li><b>Sikkerhedszone:</b> lav en zone foran kasteren, hvor ingen må gå.</li>
+      <li><b>Fjederen</b> spændes, så gevindstangen flugter med den sorte skrueknap.</li>
+    </ul>
+    <p style="color:var(--laser);font-weight:600">Livsfarlig mekanik: sluk altid kasteren og træk stikket ud, før du fisker duer fri. Pas på fingrene ved montering af fjeder og tårn.</p>
+    <p class="eyebrow">Video: <a href="#video-21">21 banesetup</a> · <a href="#video-4">4 ledning controller</a> · <a href="#video-5">5 ledning kaster + board</a> · <a href="#video-8">8 forbind kaster og tavle</a> · <a href="#video-14">14 duer i kasteren</a> · <a href="#video-15">15 fjeder</a> · <a href="#video-16">16 testskud</a> · <a href="#video-18">18 prøveskud og knapper</a> (QR sidder også på kasteren)</p>
+  </div>
+</div>
+
+<div class="card full">
+  <h3>Kobling af flere systemer (2 setup)</h3>
+  <p>Ved store hold kan to eller flere anlæg kobles sammen, så flere displays og kastere kører samtidig. Husk koblingssættet på pakkelisten.</p>
+  <p class="eyebrow">Video: <a href="#video-26">26 sammenkobling af displays</a> · <a href="#video-28">28 sammenkobling af 2 kastere</a> · <a href="#video-27">27 pointgivning ved flere displays</a></p>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:5">Velkomst</div>
+    <div class="b" style="flex:18">Gear-intro + træning</div>
+    <div class="c" style="flex:55">4 runder</div>
+    <div class="a" style="flex:5">Kåring</div>
+  </div>
+  <div class="tl-legend num" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div><b>0–5 MIN</b>Velkomst, holddeling og intro til TeamBattle</div>
+    <div><b>15–20 MIN</b>Gear-intro og træningsrunde (8–15 duer pr. skytte)</div>
+    <div><b>50–60 MIN</b>De fire konkurrencerunder</div>
+    <div><b>5 MIN</b>Sammenregning, kåring og afsked</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Det skal du sige ved velkomsten</h3>
+    <ul>
+      <li>Vi skyder efter lerduer med laser. Det er helt ufarligt.</li>
+      <li>Duerne er af komposit, falder ned og genbruges.</li>
+      <li>4 runder med forskellige regler. Reglerne forklares før hver runde.</li>
+      <li>Vi kårer et samlet vinderteam til sidst.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Gevær-intro og øverunde</h3>
+    <ul>
+      <li>Instruér aktivt i skydestilling. Find dominerende øje, og lær dem at sigte.</li>
+      <li>Alle skyder samtidig på samme due.</li>
+      <li>Der skiftes <b>ikke</b> skytte, før du siger til.</li>
+      <li>Lær dem at følge livescoren på displayet.</li>
+      <li>Hold knappen på controlleren nede, til duen er landet. Ellers registreres skuddet ikke.</li>
+      <li>Gør indsamling af duer til en holdsport. Sig at det bliver en del af konkurrencen. Fyld kasteren.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-6">6 sigte-guide</a> · <a href="#video-10">10 håndcontroller</a></p>
+  </div>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">De 4 spilrunder</h2><span class="eyebrow"><a href="#video-13">13 vælg spil</a> · <a href="#video-11">11 point i spillene</a></span></div>
+<div class="rounds">
+  <div class="round">
+    <span class="no">RUNDE 1</span><h3>Lazersport</h3><span class="duer num">10 duer / skytte</span>
+    <p><b>2 point</b> for træf på 1. skud, <b>1 point</b> på 2. skud.</p>
+    <p class="rule">Max 2 point pr. due. Rammer 1. skud, tæller 2. skud ikke.</p>
+  </div>
+  <div class="round">
+    <span class="no">RUNDE 2</span><h3>Speedshot</h3><span class="duer num">10 duer / skytte</span>
+    <p>Kun den skytte, der rammer duen <b>først</b>, får 2 point.</p>
+    <p class="rule">De andre må gerne ramme, men får intet.</p>
+  </div>
+  <div class="round">
+    <span class="no">RUNDE 3</span><h3>Skillshot</h3><span class="duer num">5×3 = 15 duer / skytte</span>
+    <p>2 point for 1. skud <b>og</b> 1 point for 2. skud. Max 3 point pr. due.</p>
+    <p class="rule">Ryk én plads til højre efter hver 3. due (5 → 1). Scoren følger teamnummeret på geværet. Running score: <b>nulstil ikke displayet</b>. Næste skytte skyder videre på holdets score.</p>
+  </div>
+  <div class="round">
+    <span class="no">RUNDE 4</span><h3>Rapidfire</h3><span class="duer num">20–25 duer / skytte</span>
+    <p>De første 5 træf på duen giver <b>5-4-3-2-1</b> point.</p>
+    <p class="rule">Begge skud kan tælle: max 9 point pr. due (1.+2. plads). Ryk plads efter hver 4. due (5. ved få skytter).</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Placeringspoint efter hver runde</h3>
+    <div class="podium num" aria-label="Placeringspoint: 1. plads 5 point, 2. plads 4, 3. plads 3, 4. plads 2, 5. plads 1">
+      <div>5<small>1.</small></div><div>4<small>2.</small></div><div>3<small>3.</small></div><div>2<small>4.</small></div><div>1<small>5.</small></div>
+    </div>
+    <ul>
+      <li>Skriv displayets score ned på pointskemaet, og fordel 5-4-3-2-1. Også selv om der kun er fx 4 hold.</li>
+      <li><b>Pointlighed:</b> samme point til begge, og bunden løftes ét point.</li>
+      <li>Mens du noterer, samler de 1–3 midterste hold duer ind.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-22">22 sådan giver du point</a> · <a href="#video-11">11 point i spillene</a> · <a href="#video-9">9 knapperne bagpå</a> · <a href="#video-7">7 autosave / have a go</a></p>
+  </div>
+  <div class="card">
+    <h3>Pointskema</h3>
+    <div class="scroll">
+    <table class="num">
+      <thead><tr><th>Runde</th><th>Noteres</th><th>Placering</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 Lazer</b></td><td>Score pr. skytte (2/1)</td><td>5–1</td></tr>
+        <tr><td><b>2 Speed</b></td><td>Score pr. skytte (2)</td><td>5–1</td></tr>
+        <tr><td><b>3 Skill</b></td><td>Holdets total (running score)</td><td>5–1</td></tr>
+        <tr><td><b>4 Rapid</b></td><td>Score pr. skytte (5-4-3-2-1)</td><td>5–1</td></tr>
+        <tr><td><b>Total</b></td><td colspan="2">Sum af placeringspoint = samlet plads</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:.9rem"><b>Uafgjort til sidst?</b> Tie-breaker med 5 skud på spil 3 (Skillshot), som sudden death eller total score. Holdet vælger selv sin bedste skytte.</p>
+    <p style="font-size:.9rem"><b>God tid tilbage?</b> Gentag et eller flere spil som revanche, evt. med én ny udvalgt skytte pr. spil.</p>
+  </div>
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Afslutning på stedet</h3>
+    <ul>
+      <li>Regn de 4 rundescorer sammen, mens runde 4's duer samles ind.</li>
+      <li>Kår vinderteamet. Sig tak, og nævn hvor godt de ramte, og at de har grint og set nye sider af hinanden.</li>
+      <li>Tænd musikken igen.</li>
+    </ul>
+    <h3 style="margin-top:6px">Gear-standard</h3>
+    <p>Næste instruktør skal have gear, der virker 110 %. Er noget beskidt eller vådt, ordnes det før du forlader lageret.</p>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Batterier</b> ud af geværerne og til ladning</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Display, kaster og JBL</b> til ladning. Tjek at de lader!</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Duekasse og gearkasse</b> komplette, tårn + 3 møtrikker</span></label></li>
+      <li><label><input type="checkbox" id="h8"><span class="box"></span><span class="t"><b>Blå kabelruller</b> rullet korrekt op (<a href="#video-4">se video</a>)</span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Brugte pointskemaer</b> smidt ud, nye i clipboard</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>Nummermåtter</b> tørret af for græs og jord</span></label></li>
+      <li><label><input type="checkbox" id="h6"><span class="box"></span><span class="t"><b>Bilen</b> tom, ryddelig og min. ½ tank</span></label></li>
+      <li><label><input type="checkbox" id="h7"><span class="box"></span><span class="t"><b>Fejl & mangler</b> skrevet i TeamBattle-appen</span></label></li>
+    </ul>
+    <div style="border-top:1px dashed var(--line);padding-top:8px">
+      <p style="font-weight:600;color:var(--laser)">Har det regnet?</p>
+      <ul class="checks" data-list="regn">
+        <li><label><input type="checkbox" id="r1"><span class="box"></span><span class="t">Geværer knækkes, tørres og står til tørre i åbne kasser</span></label></li>
+        <li><label><input type="checkbox" id="r2"><span class="box"></span><span class="t">Duer tømmes ud og lufttørres</span></label></li>
+        <li><label><input type="checkbox" id="r3"><span class="box"></span><span class="t">Våde kabler, stik og controller hænges op og tørres med viskestykke</span></label></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Fejlfinding</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Problem</th><th>Gør dette</th></tr></thead>
+      <tbody>
+        <tr><td><b>Grøn LED / ingen markering</b></td><td>Tjek batterier og kanalindstilling</td></tr>
+        <tr><td><b>Display-svigt</b></td><td>Tjek controller-stik og alle kabelforbindelser</td></tr>
+        <tr><td><b>Kasteren stopper</b></td><td>Sluk alt, træk stikket ud, fjern fastklemte duer, tjek fjederen</td></tr>
+        <tr><td><b>Skud registreres ikke</b></td><td>Hold controller-knappen nede, til duen er landet</td></tr>
+        <tr><td><b>Periodiske udfald</b></td><td>Kabelruller med knæk. Rul korrekt op, og meld fejlen i appen</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="eyebrow">Video: <a href="#video-17">17 fejlsøgning på kaster</a></p>
+  </div>
+  <div class="card">
+    <h3>Gode råd fra erfarne instruktører</h3>
+    <div class="tip"><b class="n">01</b><span>Fugtige duer klistrer sammen i tårnet og giver falske affyringer. Lufttør dem altid efter regn.</span></div>
+    <div class="tip"><b class="n">02</b><span>Et "winner gun" ødelægger pointgivningen for alle. Tag det ud med det samme.</span></div>
+    <div class="tip"><b class="n">03</b><span>Ved rotation i runde 3 og 4: mind skytterne om, at de beholder deres holdnummer på displayet, uanset hvilken måtte de står på.</span></div>
+    <div class="tip"><b class="n">04</b><span>Efter fugt: geværkasser står åbne på lageret, og geværerne forbliver knækkede, så elektronikken får luft.</span></div>
+    <div class="tip"><b class="n">05</b><span>Bekræft 125 %, at display og kaster lader, før du går fra lageret.</span></div>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>Tekniske spørgsmål om skydegearet: <b class="num">21 34 85 84</b> (Kim)</span><span>Så kan vi nå at lave en plan B.</span></div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">Tryk for at afspille</span></div>
+  <button type="button" class="video playlist" id="video-playlist"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/pOsJ_rodiGw/hqdefault.jpg)"><small>HELE PLAYLISTEN</small></div><div class="meta"><b>Alle TeamLazer-videoer</b><span>Tryk for at afspille hele playlisten</span></div></button>
+  <div class="videos" id="videos"></div>
+  <p class="eyebrow">Musik-playliste: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a></p>
+</div>
+
+<footer>Komprimeret udgave af Instruktørmanual TeamLazer (Edition juli 2026), pakkeliste ved afgang, tjekliste ved hjemkomst og pointskema 2024.</footer>
+</div>
+
+
+<script>
+/* Videoer: ret kun i denne liste. Tomt yt-felt = "video kommer". */
+var VIDEOS=[
+  {n:1, title:"Den STORE kasse",                         yt:"pOsJ_rodiGw"},
+  {n:2, title:"Alt det andet gear",                      yt:"dalnbwOlJO8"},
+  {n:3, title:"Ring til 114!",                           yt:"iHMM-FXC8-A"},
+  {n:4, title:"Ledning (controller)",                    yt:"ZO2JOMWh8gs"},
+  {n:5, title:"Ledning (kaster + board)",                yt:"3f0C8yVU_SI"},
+  {n:6, title:"Hvordan sigter man gevær?",               yt:"jVE5vBdI1E8"},
+  {n:7, title:"Pointtavle 1: autosave / have a go",      yt:"1q5JWbH5rZI"},
+  {n:8, title:"Pointtavle 2: forbind kaster og pointtavle", yt:"hq0xYjxq5og"},
+  {n:9, title:"Pointtavle 3: knapperne bagpå",           yt:"201727Wpyus"},
+  {n:10,title:"Pointtavle 4: håndcontroller",            yt:"_K9h3bedhaM"},
+  {n:11,title:"Pointtavle 5: point i de forskellige spil", yt:"GPOqXkKUEzY"},
+  {n:12,title:"Pointtavle 6: setup, hurtig gennemgang",  yt:"ihIr5N4UI3g"},
+  {n:13,title:"Pointtavle 7: vælg mellem de forskellige spil", yt:"-YAG6p08YDI"},
+  {n:14,title:"Kaster: duerne i kasteren", yt:"sDFeBTqDkAw"},
+  {n:15,title:"Kaster 1: fjeder spændes op",             yt:"ZGvd3sUnQVM"},
+  {n:16,title:"Kaster 2: ledning og testskud", yt:"mJRvmv9ZC7M"},
+  {n:17,title:"Kaster 3: fejlsøgning!", yt:"qJsJV5s276s"},
+  {n:18,title:"Kaster 4: prøveskud og øvrige knapper",   yt:"2YDZaMZH6g8"},
+  {n:19,title:"Gevær 1: hvordan lader man det", yt:"zrJdg5G37sU"},
+  {n:20,title:"Gevær 4: batterier i gevær korrekt",      yt:"rsIGrw_BVt8"},
+  {n:21,title:"Opsætning af bane før opgave",            yt:"Ni_Wo12sIfQ"},
+  {n:22,title:"Point: sådan giver du point", yt:"T6IQdecgLTo"},
+  {n:26,title:"Sammenkobling af 2 eller flere displays", yt:"tlmhZMYoS9k"},
+  {n:27,title:"Pointgivning ved flere displays", yt:"OnrQldP-L9c"},
+  {n:28,title:"Sammenkobling af 2 kastere", yt:"5zZNLFMIVqk"}
+];
+(function(){
+  var box=document.getElementById('videos'); if(!box) return;
+  VIDEOS.forEach(function(v){
+    var el=document.createElement(v.yt?'button':'div');
+    el.className='video'+(v.yt?'':' pending'); el.id='video-'+v.n;
+    if(v.yt) el.type='button';
+    el.innerHTML='<div class="thumb"'+(v.yt?' style="background-image:url(https://i.ytimg.com/vi/'+v.yt+'/hqdefault.jpg)"':'')+'><small>'+(v.yt?'YOUTUBE':'KOMMER SNART')+'</small></div>'+
+      '<div class="meta"><b><span class="vn">'+v.n+'</span>'+(v.title||'Video '+v.n)+'</b><span>'+(v.yt?'Tryk for at afspille':'Video kommer snart')+'</span></div>';
+    if(v.yt) el.addEventListener('click',function(){
+      if(el.classList.contains('playing')) return;
+      el.classList.add('playing');
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+v.yt+'?autoplay=1&rel=0';
+      f.title=v.title; f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen=true;
+      el.querySelector('.thumb').appendChild(f);
+    });
+    box.appendChild(el);
+  });
+  var pl=document.getElementById('video-playlist');
+  if(pl) pl.addEventListener('click',function(){
+    if(pl.classList.contains('playing')) return;
+    pl.classList.add('playing');
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/videoseries?list=PLq4wXYwkH9QbWM9SurCo-EWPJlCO03-vk&autoplay=1&rel=0';
+    f.title='Alle TeamLazer-videoer'; f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen=true;
+    pl.querySelector('.thumb').appendChild(f);
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='teamlazer-checks';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var boxes=document.querySelectorAll('.checks input[type=checkbox]');
+  boxes.forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var lists=btn.dataset.reset==='hjem'?['hjem','regn']:[btn.dataset.reset];
+      lists.forEach(function(l){
+        document.querySelectorAll('[data-list="'+l+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      });
+      try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
