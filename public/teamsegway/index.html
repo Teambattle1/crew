@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeamSegway Crewmanual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: samme feltmanual-design som TeamLazer – orange accent, rød kun til sikkerhed */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#18231D; --muted:#5B6A61; --line:#D8DED9;
+  --clay:#E2621B; --clay-soft:#FCE7DA; --laser:#C8202F; --laser-soft:#FBE3E5;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1.5px solid var(--clay);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay)}
+
+/* Sikkerhed */
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--laser);line-height:1;grid-row:span 2}
+.alert h3{color:var(--laser)}
+.alert .script{grid-column:1/-1;margin:6px 0 0;padding:12px 16px;background:var(--surface);border-left:3px solid var(--laser);border-radius:0 4px 4px 0;font-size:.95rem;font-style:italic;max-width:none}
+.alert .script b{font-style:normal;color:var(--laser)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+
+/* Videoer */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--ink);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--clay)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--bg);opacity:.7}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta .vn{font-family:var(--mono);font-weight:500;font-size:.72rem;color:var(--clay);margin-right:6px}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.video.pending .thumb{background:var(--line)}
+.video.pending .thumb::before{background:var(--muted)}
+.video.pending .meta span{color:var(--laser)}
+.video:hover .thumb::before{transform:scale(1.08)}
+.video:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+
+.video{cursor:pointer;font:inherit;text-align:left;padding:0}
+.video .thumb{background-size:cover;background-position:center}
+.video .thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video.playing .thumb::before,.video.playing .thumb::after,.video.playing .thumb small{display:none}
+.video.pending{cursor:default}
+.video.pending .thumb::after{display:none}
+.video .yt-out{font-family:var(--mono);font-size:.68rem;color:var(--clay);text-decoration:none}
+.video.playlist{width:100%;max-width:640px}
+
+
+.vthumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+.vthumb{display:flex;flex-direction:column;gap:4px;width:132px;text-decoration:none;color:var(--ink)}
+.vthumb .vt-img{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:4px;overflow:hidden;background:var(--ink) center/cover no-repeat;display:grid;place-items:center}
+.vthumb .vt-img::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--clay);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.vthumb .vt-img::after{content:"";position:absolute;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff;margin-left:3px}
+.vthumb .vt-n{position:absolute;left:5px;top:4px;font-family:var(--mono);font-size:.62rem;color:#fff;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:3px}
+.vthumb .vt-t{font-size:.78rem;line-height:1.25;font-weight:600}
+.vthumb:hover .vt-img::before{transform:scale(1.1)}
+.vthumb:focus-visible{outline:2px solid var(--clay);outline-offset:2px;border-radius:4px}
+.vthumb .ps-thumb{background-color:#fff;background-size:cover;background-position:top left;border:1px solid var(--line)}
+.vthumb .ps-thumb::after{display:none}
+.vthumb .ps-thumb::before{content:"⤢";width:28px;height:28px;display:grid;place-items:center;color:#fff;font-size:.9rem}
+.vthumb .ps-anim::before{content:"▶"}
+.vthumb .ps-pdf::before{content:"⎙"}
+.vthumbs-note{font-size:.75rem;color:var(--muted);width:100%}
+@media (max-width:560px){.vthumb{width:calc(50% - 5px)}}
+.vmodal[hidden]{display:none}
+.vmodal{position:fixed;inset:0;z-index:1000;background:rgba(5,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.vm-bar{width:min(100%,calc((100vh - 90px)*16/9));display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;font-family:var(--display);font-size:1.2rem;font-weight:700}
+.vm-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vm-close{flex:none;font:600 .9rem var(--body);color:#fff;background:var(--clay);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+#vm-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vm-frame{width:min(100%,calc((100vh - 90px)*16/9));aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.vm-frame.vm-free{aspect-ratio:auto;width:min(100%,1100px);background:transparent;overflow:visible;max-height:calc(100vh - 90px);display:flex}
+.vm-frame iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:820px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Bane */
+.lane svg{width:100%;height:auto;display:block}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Runder */
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.round{background:var(--surface);border:1.5px solid var(--clay);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.round .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.round h3{font-size:1.6rem;text-transform:uppercase}
+.round .duer{font-family:var(--mono);font-size:.8rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.round p{font-size:.92rem}
+.round .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+
+/* Point */
+.podium{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;max-width:420px}
+.podium div{background:var(--ink);color:var(--bg);text-align:center;border-radius:4px 4px 0 0;font-family:var(--display);font-weight:800;font-size:1.6rem;padding-top:6px}
+.podium small{display:block;font-family:var(--mono);font-size:.62rem;font-weight:500;opacity:.75;padding-bottom:6px}
+.podium div:nth-child(1){height:110px;background:var(--clay)}.podium div:nth-child(2){height:92px}.podium div:nth-child(3){height:76px}.podium div:nth-child(4){height:60px}.podium div:nth-child(5){height:46px}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.links a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500}
+.links a span{font-family:var(--mono);font-size:.72rem;color:var(--clay)}
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid,.rounds,.links{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+.print-btn{position:absolute;top:0;right:0;display:inline-flex;align-items:center;gap:8px;font:600 .9rem var(--body);color:#fff;background:var(--ink);border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.print-btn:hover{background:var(--clay)}
+.print-btn:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.print-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+header{position:relative}
+.phase .vthumbs{margin-left:auto}
+.print-only{display:none}
+@media (max-width:560px){.print-btn{position:static;justify-self:start;margin-bottom:8px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--bg:#fff;--surface:#fff;--ink:#18231D;--muted:#5B6A61;--line:#D8DED9;--clay:#E2621B;--clay-soft:#FCE7DA;--laser:#C8202F;--laser-soft:#FBE3E5;color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:10.5pt;padding:0}
+  .wrap{gap:14px;max-width:none}
+  .card,.round,.alert,.phase,table,tr,.vthumb{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .reset,.print-btn,.vmodal,.videos,#video-playlist,.screen-only{display:none!important}
+  .pb{break-before:page}
+  .grid{grid-template-columns:1fr 1fr}
+  .rounds{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vthumbs{gap:4px 14px}
+  .vthumb{width:auto;flex-direction:row}
+  .vthumb .vt-img{display:none}
+  .vthumb::before{content:"▶ " attr(data-n);color:var(--clay);font-family:var(--mono);font-size:.7rem;margin-right:4px;color:var(--clay);font-family:var(--mono);font-size:.7rem}
+  .print-only{display:block}
+  a{color:var(--ink);text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.vm-frame.vm-img{aspect-ratio:auto;width:min(100%,1400px);max-height:calc(100vh - 90px);background:#fff;overflow:auto}
+.vm-frame.vm-img img{display:block;width:100%;height:auto}
+.video .thumb.ig{background-color:#fff}
+.video .thumb.ig::after{display:none}
+.video .thumb.ig::before{content:"⤢";display:grid;place-items:center;color:#fff;font-size:1.2rem}
+@media (max-width:560px){.rounds{grid-template-columns:1fr!important}}
+@media (max-width:820px) and (min-width:561px){.rounds{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* TeamSegway-tilføjelser */
+.bane-imgs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bane{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;cursor:zoom-in;display:flex;flex-direction:column;text-align:left}
+.bane img{width:100%;height:auto;display:block}
+.bane span{background:var(--surface);padding:8px 12px;font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bane span small{font-family:var(--mono);font-size:.68rem;font-weight:500;color:var(--clay);text-transform:none}
+.bane:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.obst{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.obst div{background:var(--clay-soft);border-radius:4px;padding:6px 8px;font-size:.82rem;font-weight:600;line-height:1.15}
+.obst b{display:block;font-family:var(--display);font-size:1.4rem;font-weight:800;color:var(--clay);line-height:1}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.roles div{border:1px solid var(--line);border-top:3px solid var(--clay);border-radius:4px;padding:8px 10px;font-size:.85rem;line-height:1.3}
+.roles b{display:block;font-family:var(--display);font-size:1.2rem;font-weight:800;text-transform:uppercase}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.formula span{background:var(--ink);color:var(--bg);border-radius:4px;padding:6px 10px;font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;line-height:1.1}
+.formula span.res{background:var(--clay);color:#fff}
+.formula i{font-style:normal;font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--clay)}
+@media (max-width:820px){.obst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.bane-imgs,.roles{grid-template-columns:1fr}.obst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.obst{grid-template-columns:repeat(7,minmax(0,1fr))}.roles{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <button type="button" class="print-btn" id="print-btn"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / gem som PDF</button>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition marts 2026</div>
+    <h1>Team<span>Segway</span><br>Crewmanual</h1>
+    <p class="lead">Teknisk udfordrende stafet på Segway. Samarbejde og koordination på teamet er altafgørende, hastighed er sekundært. Efter individuel optræning kører holdene et Qualifying-heat og den store Finale.</p>
+  </div>
+  <div class="facts num">
+    <div><b>90–120</b><small>minutter</small></div>
+    <div><b>2</b><small>heats + testrunde</small></div>
+    <div><b>3–4</b><small>pr. team (maks. 5)</small></div>
+    <div><b>5</b><small>teams maks. pr. bane</small></div>
+  </div>
+</header>
+
+<div class="grid screen-only">
+  <div class="card">
+    <h3>Se videoguiden</h3>
+    <p>Alle 6 TeamSegway-videoer i rækkefølge: dæktryk, batteri, banerne, introduktion og pointgivning. Se dem, før du skal ud første gang.</p>
+    <button type="button" class="video playlist" id="video-event" style="max-width:none"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/DK66Gc_YNuY/hqdefault.jpg)"><small>VIDEOGUIDE</small></div><div class="meta"><b>TeamSegway: hele videoguiden</b><span>Tryk for at afspille</span></div></button>
+  </div>
+  <div class="card">
+    <h3>Hurtigguide</h3>
+    <p>Fra opsætning til vinderkåring på én side. Tryk for at se den i fuld størrelse.</p>
+    <button type="button" class="video playlist" id="infografik" style="max-width:none"><div class="thumb ig" style="background-image:url(infografik.jpg)"><small>HURTIGGUIDE</small></div><div class="meta"><b>Bane, sikkerhed, roller og point</b><span>Tryk for at forstørre</span></div></button>
+  </div>
+</div>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="alert">
+  <div class="big">!</div>
+  <h3>Hjelm på alle. Altid.</h3>
+  <p>Ingen står på en Segway uden hjelm. Glemmer en deltager det, træder vedkommende <b>straks ned</b> og først op igen med hjelmen på. Hjelmen viser også, at der kun er 3 fra hvert hold på banen ad gangen.</p>
+  <blockquote class="script">Ved op- og nedstigning <b>holder en holdkammerat styret</b> fra modsat side, uden at sætte foden på Segwayen. Hold afstand, så hjulene aldrig rammer hinanden. <b>Ingen kører baglæns</b>, og ingen crazy race, når konkurrencen er slut.</blockquote>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>X stk. Segway</b> jf. appen. Tjek model: <b>I2 eller X2</b>. Tag en reserve med, hvis ledig</span></label></li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>Alle kan starte</b>, og der er batteri i nøglerne på styret</span></label></li>
+      <li class="sub">Starter en maskine ikke, er det som regel batteriet i nøglen (ca. hver 3. måned). Ellers giv besked.</li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t"><b>Dæktryk</b>, især på I2. Kun hvis de føles flade, når du kører dem ud</span></label></li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Hjelmkasser</b>, én farve pr. hold</span></label></li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>Rødt lukket clipboard</b> med pointskemaer (fyld op) og kuglepen</span></label></li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>Keglesæt</b></span></label></li>
+      <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>5 laminerede A5-kort</b> med "The Sequence"</span></label></li>
+      <li><label><input type="checkbox" id="u8"><span class="box"></span><span class="t"><b>Højt cafébord</b> til point</span></label></li>
+      <li><label><input type="checkbox" id="u9"><span class="box"></span><span class="t"><b>Musikafspiller</b>, parret med tablet eller din telefon</span></label></li>
+    </ul>
+    <p class="eyebrow" style="margin-top:4px">Ved regn: 1 telt.</p>
+    <p class="eyebrow">Video: <a href="#video-2">skift batteri i nøglen</a> · <a href="#video-1">tjek dæktryk</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Ankomst på lokationen</h3>
+    <ul>
+      <li>Find konference-crew eller firma-kontaktperson. Tjek i appen, hvad der er aftalt af placering. Følg crewets anvisninger, de har altid ret.</li>
+      <li>Send en SMS til kunden om, at du er ankommet, og hvor de finder dig.</li>
+      <li>Tænd musikken svagt som det første, og gå i gang med banen.</li>
+    </ul>
+    <h3 style="margin-top:6px">Musik</h3>
+    <ul>
+      <li>Spiller når gæsterne kommer, så der er et godt lydtæppe.</li>
+      <li>Sluk under velkomsten. Tænd igen under testrunde og heats.</li>
+      <li>Tænd altid efter kåringen, mens gæsterne stadig er der.</li>
+      <li>Er I flere instruktører, har én ansvaret for musikken.</li>
+    </ul>
+    <p class="eyebrow">Playliste: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a> · QR-kode i låget på pointblokken</p>
+  </div>
+
+  <div class="card full lane">
+    <h3>Banesetup</h3>
+    <div class="bane-imgs screen-only">
+      <button type="button" class="bane" data-img="bane-qualifying.png" data-title="Banelayout · Heat 1 Qualifying"><img src="bane-qualifying.png" alt="Banelayout Qualifying: 1 smal slalom, 2 The Square, 3 3-toppene, 4 PAC-MAN, 5 stor-slalom, 6 regnbuen, 7 8-tallet"><span>Qualifying <small>Tryk for at forstørre</small></span></button>
+      <button type="button" class="bane" data-img="bane-finale.png" data-title="Banelayout · Finale"><img src="bane-finale.png" alt="Banelayout Finale: 1 lille-slalom, 2 The Square, 3 3-top, 5 stor-slalom, 6 The Sequence"><span>Finale <small>Tryk for at forstørre</small></span></button>
+    </div>
+    <img class="print-only" src="bane-qualifying.png" alt="" style="width:60%">
+    <div class="obst num">
+      <div><b>1</b>Smal slalom</div><div><b>2</b>The Square</div><div><b>3</b>3-toppene</div><div><b>4</b>PAC-MAN</div><div><b>5</b>Stor-slalom</div><div><b>6</b>Regnbuen</div><div><b>7</b>8-tallet</div>
+    </div>
+    <ul>
+      <li>Opstil keglerne i de <b>samme farver</b> som på tegningen. Start/slut er til venstre for de 2 orange kegler.</li>
+      <li>Giv god plads mellem forhindringerne. Hellere for meget end for lidt.</li>
+      <li><b>Pitzone</b> bag de orange kegler: her starter og skifter alle hold.</li>
+      <li><b>Finalebanen:</b> Regnbuen og 8-tallet erstattes af <b>The Sequence</b> (3–5 m afstand). 3-top: 30–70 cm afstand, start mod midten.</li>
+      <li>Banen kan gøres lettere eller sværere, og afstandene længere.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-3">bane 1</a> · <a href="#video-4">bane 2 og 3</a></p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:10">Velkomst</div>
+    <div class="b" style="flex:18">Optræning</div>
+    <div class="b" style="flex:22">Bane + test</div>
+    <div class="c" style="flex:20">Qualifying</div>
+    <div class="c" style="flex:20">Finale</div>
+    <div class="a" style="flex:7">Kåring</div>
+  </div>
+  <div class="tl-legend num" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+    <div><b>10 MIN</b>Velkomst, holddeling, sikkerhed og hjelme på</div>
+    <div><b>15–20 MIN</b>Individuel optræning af alle</div>
+    <div><b>20–30 MIN</b>Banegennemgang og testrunde</div>
+    <div><b>15–25 MIN</b>Qualifying</div>
+    <div><b>20 MIN</b>Finale</div>
+    <div><b>7 MIN</b>Point, kåring, afslutning</div>
+  </div>
+  <p class="eyebrow">Opsætning af gear og bane før gæsterne kommer: ca. 10 min.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Det skal du sige ved velkomsten</h3>
+    <ul>
+      <li>Hvem du er, og en kort intro til TeamBattle.</li>
+      <li>Det er en <b>teknisk udfordrende</b> TeamBattle. Samarbejde og koordination vinder. Hastighed er sekundært.</li>
+      <li>"I bliver om lidt trænet op individuelt af mig. Kom over til <b>mig</b>, ikke jeres kollegaer, når I skal af og på."</li>
+      <li>Først en banegennemgang og et Qualifying-heat, så I vænner jer til det. Den endelige vinder findes i <b>Finalen</b>.</li>
+    </ul>
+    <p style="font-size:.9rem"><b>Holddeling:</b> 3–5 teams á 3–4 personer. Hellere 4, så der altid er én tilbage i pitzonen.</p>
+    <h3 style="margin-top:6px">Rollerne på teamet</h3>
+    <div class="roles">
+      <div><b>Driver</b>Kører banen. Skiftes efter hver runde.</div>
+      <div><b>Captain</b>Går med rundt, guider og er tæt på ved sikkerhed.</div>
+      <div><b>Counter</b>Tæller holdets fejl og nulstiller før hvert heat.</div>
+    </div>
+    <p style="font-size:.9rem">Alle uden funktion står <b>bag startlinjen</b>. Tilskuere går ellers i vejen for dem, der kører.</p>
+  </div>
+  <div class="card">
+    <h3>Optræning</h3>
+    <p class="eyebrow">Video: <a href="#video-5">introduktion til brug</a></p>
+    <ul>
+      <li>Vis og fortæl, hvordan man kører. Forklar reglerne ved passager: <b>hold afstand</b>.</li>
+      <li><b>Alle trænes individuelt</b> af forsikringsmæssige årsager, også dem der siger, de har prøvet før.</li>
+      <li>Tjek at de kan: stige op og ned med hjælp, køre lige, dreje og stoppe roligt.</li>
+      <li>Ca. 1–2 minutter pr. person. De skal kun blive <b>lidt</b> gode.</li>
+      <li>Bliver nogen for gode, så af maskinen igen. Det må gerne være lidt svært for alle, ellers bliver konkurrencen ulige.</li>
+      <li>Sørg for, at ingen kører rundt på banen og vælter opstillingen.</li>
+    </ul>
+    <h3 style="margin-top:6px">Banegennemgang</h3>
+    <ul>
+      <li>Kør banen og forklar, mens deltagerne går med rundt.</li>
+      <li>Giv dem et par minutter til selv at gå banen og tale om den.</li>
+      <li>Hvert hold udpeger en <b>Counter</b>. Fejl lægges til tiden.</li>
+      <li>Kun én Segway ad gangen på en forhindring. De andre venter.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase pb"><h2 style="font-size:1.5rem">Forløbet i 4 trin</h2><span class="eyebrow">Hele holdet går med på banen i testrunden</span></div>
+<div class="rounds">
+  <div class="round">
+    <span class="no">TRIN 1</span><h3>Optræning</h3><span class="duer num">1–2 min / person</span>
+    <p>Hver deltager trænes op individuelt af dig, inden konkurrencen starter.</p>
+    <p class="rule">Ingen kører rundt på egen hånd og vælter banen.</p>
+  </div>
+  <div class="round">
+    <span class="no">TRIN 2</span><h3>Testrunde</h3><span class="duer num">15–25 min</span>
+    <p>Alle på teamet prøver. <b>Hele holdet går med rundt</b>, så farten holdes nede, og alle lærer forhindringerne.</p>
+    <p class="rule">Det skal være en teamoplevelse: alle mand på banen.</p>
+  </div>
+  <div class="round">
+    <span class="no">HEAT 1</span><h3>Qualifying</h3><span class="duer num">1–2 runder / person</span>
+    <p>2 hold sendes afsted i hver sin retning. <b>30 sek.</b> efter sendes 2 hold mere. Noter, hvilke hold der skal have 30 sek. trukket fra.</p>
+    <p class="rule">Små hold (3 pers.) kører 2 runder, én hver vej, men aldrig to i træk.</p>
+  </div>
+  <div class="round">
+    <span class="no">HEAT 2</span><h3>Finale</h3><span class="duer num">2 runder / person</span>
+    <p>Banen ombygges til finalelayout. Køres <b>begge veje</b>. Holdene der startede først i Qualifying, starter nu som nr. 3 og 4.</p>
+    <p class="rule">Counter nulstiller. Fortæl før start, hvor mange runder alle skal køre, så det er ens.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Sådan findes vinderen</h3>
+    <div class="formula num" aria-label="Tid minus startforsinkelse plus fejl gange 3 sekunder er lig SUM. Laveste SUM vinder.">
+      <span>Tid over stregen</span><i>−</i><span>start&shy;forsinkelse</span><i>+</i><span>fejl × 3 sek.</span><i>=</i><span class="res">SUM</span>
+    </div>
+    <ul>
+      <li>Det første hold over målstregen får <b>0 sek</b>. De andre noteres med antal sekunder efter.</li>
+      <li>Hold der startede 30 sek. senere, får <b>30 sek. trukket fra</b>.</li>
+      <li>Indsaml antal fejl fra hver Counter, når <b>alle</b> hold er i mål. Hver fejl giver <b>+3 sek</b>.</li>
+      <li><b>Laveste SUM vinder.</b> Offentliggør placeringerne efter hvert heat.</li>
+      <li>Omkring 6. runde i Finalen: bed kaptajnerne melde, hvor mange runder de er oppe på, så du er klar ved mållinjen.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-6">pointgivning</a></p>
+  </div>
+  <div class="card">
+    <h3>Pointskema</h3>
+    <div class="vthumbs screen-only">
+      <a class="vthumb" href="#pointskema" data-ps="img"><span class="vt-img ps-thumb" style="background-image:url(pointskema.png)"></span><span class="vt-t">Tomt pointskema</span></a>
+      <a class="vthumb" href="#pointskema-eksempel" data-ps="anim"><span class="vt-img ps-thumb ps-anim" style="background-image:url(pointskema.png)"></span><span class="vt-t">Se hvordan det udfyldes</span></a>
+      <a class="vthumb" href="pointskema.pdf" target="_blank" rel="noopener"><span class="vt-img ps-thumb ps-pdf" style="background-image:url(pointskema.png)"></span><span class="vt-t">Print tomt skema (PDF)</span></a>
+    </div>
+    <div class="scroll">
+    <table class="num">
+      <thead><tr><th>Kolonne</th><th>Det skriver du</th></tr></thead>
+      <tbody>
+        <tr><td><b>Starttid</b></td><td>−30 for de hold, der blev sendt afsted 30 sek. senere</td></tr>
+        <tr><td><b>Difference</b></td><td>Sekunder efter første hold over stregen (første = 0)</td></tr>
+        <tr><td><b>Sum af tider</b></td><td>Difference + starttid</td></tr>
+        <tr><td><b>DriverFejl</b></td><td>Antal fejl fra holdets Counter</td></tr>
+        <tr><td><b>Sum af fejl</b></td><td>Fejl × 3 sek.</td></tr>
+        <tr><td><b>SUM / Placering</b></td><td>Tid + fejl. Laveste SUM = 1. plads</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:.9rem">Side 1 bruges til Qualifying, side 2 til Finalen.</p>
+    <p style="font-size:.9rem"><b>Knap tid?</b> Spring Qualifying over: testrunde + dobbelt finale.</p>
+  </div>
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Afslutning på stedet</h3>
+    <ul>
+      <li>Kår vinderen, og opsummér de 2 heats.</li>
+      <li>Sig tak. Nævn hvor godt de styrede Segwayen, at de grinede sammen og så nye sider af hinanden.</li>
+      <li>Tænd musikken igen.</li>
+      <li>Ingen crazy race på maskinerne, når konkurrencen er slut.</li>
+      <li>Tag banen ned og pak gearet, når deltagerne er gået.</li>
+    </ul>
+    <h3 style="margin-top:6px">Gear-standard</h3>
+    <p>Gearet skal virke og være klar til den næste, der skal bruge det.</p>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Segways</b> tørret af</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Alle Segways på opladning</b>, uanset brug. Lad dem altid blive på strøm</span></label></li>
+      <li class="sub">Begge dioder på basen lyser konstant grønt, eller blinker grønt (opladt). Blinker de rødt: giv besked.</li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Brugte pointskemaer</b> smidt ud, nye sat i</span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Hjelmspænder</b> sat sammen. Mangler nogen: giv besked</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>Indmad i hjelmene</b> desinficeret med hjelmspray (gult låg)</span></label></li>
+      <li><label><input type="checkbox" id="h6"><span class="box"></span><span class="t"><b>Låg til hjelmkasser</b> står åbne på lageret</span></label></li>
+      <li><label><input type="checkbox" id="h7"><span class="box"></span><span class="t"><b>Fejl & mangler</b> skrevet i evalueringen</span></label></li>
+    </ul>
+    <div style="border-top:1px dashed var(--line);padding-top:8px">
+      <p style="font-weight:600;color:var(--laser)">Har det regnet?</p>
+      <ul class="checks" data-list="regn">
+        <li><label><input type="checkbox" id="r1"><span class="box"></span><span class="t">Våde kegler bredes ud til tørre</span></label></li>
+        <li><label><input type="checkbox" id="r2"><span class="box"></span><span class="t">Segways tørres grundigt af, før de sættes til opladning</span></label></li>
+        <li><label><input type="checkbox" id="r3"><span class="box"></span><span class="t">Vådt telt hænges op</span></label></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Fejlfinding</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Problem</th><th>Gør dette</th></tr></thead>
+      <tbody>
+        <tr><td><b>Segway starter ikke</b></td><td>Skift batteriet i nøglen på styret (se video)</td></tr>
+        <tr><td><b>Kører "fladt" / tungt</b></td><td>Tjek dæktrykket, især på I2</td></tr>
+        <tr><td><b>Dioder blinker rødt på basen</b></td><td>Giv besked med det samme</td></tr>
+        <tr><td><b>Deltager uden hjelm</b></td><td>Ned fra Segwayen, op igen med hjelm på</td></tr>
+        <tr><td><b>Tilskuere går i vejen</b></td><td>Alle uden funktion bag startlinjen</td></tr>
+        <tr><td><b>Ulige antal på holdene</b></td><td>Én kører ekstra, men aldrig to runder i træk</td></tr>
+        <tr><td><b>Nogen er allerede for gode</b></td><td>Kort optræning, og hurtigt af maskinen igen</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="eyebrow">Video: <a href="#video-2">skift batteri</a> · <a href="#video-1">dæktryk</a></p>
+  </div>
+  <div class="card">
+    <h3>Gode råd fra erfarne instruktører</h3>
+    <div class="tip"><b class="n">01</b><span>Start alle maskiner på lageret. Det er næsten altid batteriet i nøglen, hvis én ikke vil.</span></div>
+    <div class="tip"><b class="n">02</b><span>Træn alle individuelt, også dem der "har prøvet før". Det er et forsikringskrav.</span></div>
+    <div class="tip"><b class="n">03</b><span>Lad hele holdet gå med i testrunden. Det holder farten nede og gør det til en teamoplevelse.</span></div>
+    <div class="tip"><b class="n">04</b><span>Skriv ned med det samme, hvilke hold der starter 30 sek. senere. Ellers er tiderne ikke til at regne på.</span></div>
+    <div class="tip"><b class="n">05</b><span>Mind holdene om, at fejl er dyre. Det er der, de fleste vinder eller taber Finalen.</span></div>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>Fejl og mangler på Segways eller hjelme: <b>Ring/SMS Maria</b></span><span>Så kan vi nå at fikse det inden næste opgave.</span></div>
+</div>
+
+<div class="card full pb" id="videoliste">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">Tryk for at afspille</span></div>
+  <button type="button" class="video playlist" id="video-playlist"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/WtybF2C4AVQ/hqdefault.jpg)"><small>HELE PLAYLISTEN</small></div><div class="meta"><b>Alle TeamSegway-videoer</b><span>Tryk for at afspille hele playlisten</span></div></button>
+  <div class="videos" id="videos"></div>
+  <ol class="print-only" id="print-videos" style="columns:2;font-size:.85rem;padding-left:20px;margin:0"></ol>
+  <p class="eyebrow">Musik-playliste: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a></p>
+</div>
+
+<footer>Komprimeret udgave af TeamSegway CrewGuide (Edition marts 2026), pakkeliste ved afgang, huskeliste ved hjemkomst, banelayout 2024 og pointskema.</footer>
+</div>
+
+
+<div id="vmodal" class="vmodal" hidden role="dialog" aria-modal="true" aria-labelledby="vm-title">
+  <div class="vm-bar"><span id="vm-title"></span><button type="button" id="vm-close" aria-label="Luk video">✕ Luk</button></div>
+  <div class="vm-frame" id="vm-frame"></div>
+</div>
+<script>
+/* Videoer: ret kun i denne liste. Tomt yt-felt = "video kommer". */
+
+/* Popup-afspiller */
+var vm=document.getElementById('vmodal'), vmFrame=document.getElementById('vm-frame'), vmTitle=document.getElementById('vm-title'), lastFocus=null;
+function openVideo(yt,title){
+  lastFocus=document.activeElement;
+  var src=yt?'https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=0'
+            :'https://www.youtube-nocookie.com/embed/videoseries?list=PLq4wXYwkH9QZE47RWiYV6XAy48RSt83mR&autoplay=1&rel=0';
+  vmFrame.innerHTML='<iframe src="'+src+'" title="'+title.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  vmFrame.classList.remove('vm-free','vm-img');
+  openModal(title);
+}
+function openModal(title){
+  lastFocus=lastFocus||document.activeElement;
+  vmTitle.textContent=title;
+  vm.hidden=false; document.body.style.overflow='hidden';
+  try{ if(vm.requestFullscreen) vm.requestFullscreen().catch(function(){}); else if(vm.webkitRequestFullscreen) vm.webkitRequestFullscreen(); }catch(e){}
+  document.getElementById('vm-close').focus();
+}
+function closeVideo(){
+  if(vm.hidden) return;
+  if(window.__psStop) window.__psStop();
+  vmFrame.innerHTML=''; vmFrame.classList.remove('vm-free','vm-img'); vm.hidden=true; document.body.style.overflow='';
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
+  if(lastFocus&&lastFocus.focus) lastFocus.focus(); lastFocus=null;
+}
+window.openModal=openModal;
+document.getElementById('vm-close').addEventListener('click',closeVideo);
+vm.addEventListener('click',function(e){ if(e.target===vm) closeVideo(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeVideo(); });
+document.addEventListener('fullscreenchange',function(){ if(!document.fullscreenElement && !vm.hidden) closeVideo(); });
+var VIDEOS=[
+  {n:1, title:"Dæktryk",                yt:"WtybF2C4AVQ"},
+  {n:2, title:"Skift batteri i nøglen", yt:"dNeiv5wnz6o"},
+  {n:3, title:"Bane 1",                 yt:"dtZHWgkytzY"},
+  {n:4, title:"Bane 2 og 3",            yt:"wysEILsgB-k"},
+  {n:5, title:"Introduktion til brug",  yt:"DK66Gc_YNuY"},
+  {n:6, title:"Pointgivning",           yt:"-m_Z_YUQwlg"}
+];
+(function(){
+  var box=document.getElementById('videos'); if(!box) return;
+  VIDEOS.forEach(function(v){
+    var el=document.createElement(v.yt?'button':'div');
+    el.className='video'+(v.yt?'':' pending'); el.id='video-'+v.n;
+    if(v.yt) el.type='button';
+    el.innerHTML='<div class="thumb"'+(v.yt?' style="background-image:url(https://i.ytimg.com/vi/'+v.yt+'/hqdefault.jpg)"':'')+'><small>'+(v.yt?'YOUTUBE':'KOMMER SNART')+'</small></div>'+
+      '<div class="meta"><b><span class="vn">'+v.n+'</span>'+(v.title||'Video '+v.n)+'</b><span>'+(v.yt?'Tryk for at afspille':'Video kommer snart')+'</span></div>';
+    if(v.yt) el.addEventListener('click',function(){ openVideo(v.yt,(v.n?v.n+' · ':'')+(v.title||'')); });
+    box.appendChild(el);
+  });
+
+  var ev=document.getElementById('video-event');
+  if(ev) ev.addEventListener('click',function(){ openVideo(null,'TeamSegway · hele videoguiden'); });
+  var ig=document.getElementById('infografik');
+  if(ig) ig.addEventListener('click',function(){ lastFocus=document.activeElement; vmFrame.innerHTML='<img src="infografik.jpg" alt="TeamSegway hurtigguide: bane, sikkerhed, roller og point">'; vmFrame.classList.add('vm-img'); openModal('TeamSegway · hurtigguide'); });
+  document.querySelectorAll('.bane[data-img]').forEach(function(b){ b.addEventListener('click',function(){ lastFocus=document.activeElement; var im=document.createElement('img'); im.src=b.getAttribute('data-img'); im.alt=b.querySelector('img').alt; vmFrame.innerHTML=''; vmFrame.appendChild(im); vmFrame.classList.add('vm-img'); openModal(b.getAttribute('data-title')); }); });
+  var pl=document.getElementById('video-playlist');
+  if(pl) pl.addEventListener('click',function(){ openVideo(null,'Alle TeamSegway-videoer'); });
+
+
+  var pv=document.getElementById('print-videos');
+  if(pv) VIDEOS.forEach(function(v){ if(!v.yt) return; var li=document.createElement('li'); li.value=v.n; li.textContent=v.title+' · youtu.be/'+v.yt; pv.appendChild(li); });
+  var pb=document.getElementById('print-btn'); if(pb) pb.addEventListener('click',function(){ window.print(); });
+  /* "Video: …"-linjer i sektionerne vises som små thumbnails */
+  document.querySelectorAll('.eyebrow').forEach(function(p){
+    var links=p.querySelectorAll('a[href^="#video-"]'); if(!links.length) return;
+    var wrap=document.createElement('div'); wrap.className='vthumbs';
+    links.forEach(function(a){
+      var n=parseInt(a.getAttribute('href').slice(7),10);
+      var v=VIDEOS.filter(function(x){return x.n===n;})[0]; if(!v||!v.yt) return;
+      var label=a.textContent.replace(/^\d+\s*/,''); label=label.charAt(0).toUpperCase()+label.slice(1);
+      var t=document.createElement('a'); t.className='vthumb'; t.href='#video-'+n; t.setAttribute('data-n',n);
+      t.innerHTML='<span class="vt-img" style="background-image:url(https://i.ytimg.com/vi/'+v.yt+'/mqdefault.jpg)"><span class="vt-n">'+n+'</span></span><span class="vt-t"></span>';
+      t.querySelector('.vt-t').textContent=label;
+      wrap.appendChild(t);
+    });
+    var rest=p.cloneNode(true); rest.querySelectorAll('a').forEach(function(a){a.remove();});
+    var note=rest.textContent.replace(/Video:|·/g,'').trim();
+    if(note){ var nn=document.createElement('span'); nn.className='vthumbs-note'; nn.textContent=note; wrap.appendChild(nn); }
+    p.replaceWith(wrap);
+  });
+  document.querySelectorAll('[data-ps]').forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); if(window.openPointskema) openPointskema(a.getAttribute('data-ps')); }); });
+  /* Links i manualen (#video-N) åbner popup i stedet for at hoppe til listen */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#video-"]'); if(!a) return;
+    var n=parseInt(a.getAttribute('href').slice(7),10);
+    var v=VIDEOS.filter(function(x){return x.n===n;})[0];
+    if(!v||!v.yt) return;
+    e.preventDefault(); openVideo(v.yt,v.n+' · '+v.title);
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='teamsegway-checks';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var boxes=document.querySelectorAll('.checks input[type=checkbox]');
+  boxes.forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var lists=btn.dataset.reset==='hjem'?['hjem','regn']:[btn.dataset.reset];
+      lists.forEach(function(l){
+        document.querySelectorAll('[data-list="'+l+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      });
+      try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    });
+  });
+})();
+</script>
+
+<script src="pointskema.js"></script>
+</body>
+</html>
