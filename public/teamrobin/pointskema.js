@@ -32,17 +32,17 @@
   function tl(arr) { return arr.map(function (v, t) { return 'Team ' + (t + 1) + ': ' + v; }).join(' · '); }
 
   var STEPS = [
-    { cap: '<b>Klar til start.</b> 4 hold med 3 skytter. Skytte 1 fra hvert hold skyder mod hinanden, så Skytte 2 osv. Team 5 bruges ikke.', fill: [] },
-    { cap: '<b>Battle 1 · trin 1.</b> Tæl skiven op efter 6 pile, og skriv skyttens score før skråstregen.', fill: ['r1s'] },
-    { cap: '<b>Battle 1 · trin 2.</b> Omregn hver skytte-runde til 5-4-3-2-1 efter skråstregen. Fx Skytte 1: Team 4 (33) får 5, Team 2 (28) får 4, Team 1 (24) får 3 og Team 3 (19) får 2.', fill: ['r1p'] },
-    { cap: '<b>Battle 1 · pointlighed.</b> Ved lige score får begge samme point, og bunden løftes. Fx Skytte 2: Team 2 og Team 4 skyder begge 22 og får begge 3.', fill: [] },
-    { cap: '<b>Battle 1 · trin 3.</b> Læg holdets placeringspoint sammen. ' + tl(S1) + '.', fill: ['s1'] },
-    { cap: '<b>Battle 2 · Akkumulation.</b> Ingen omregning undervejs: hver skyttes score skrives ned og lægges oven i holdets score.', fill: ['r2s'] },
-    { cap: '<b>Battle 2 · total.</b> Holdenes samlede score. ' + tl(T2) + '.', fill: ['t2'] },
-    { cap: '<b>Battle 2 · husk ×2.</b> Totalen omregnes til placeringspoint og ganges med 2: 10-8-6-4-2. ' + tl(S2) + '.', fill: ['s2'] },
-    { cap: '<b>Battle 3 · Elimination.</b> Skriv holdets slutplacering i finalen: det hold, der rammer gul sidst, er nr. 1.', fill: ['r3'] },
-    { cap: '<b>Battle 3 · husk ×3.</b> Laveste placering = højeste score: 15-12-9-6-3. ' + tl(S3) + '.', fill: ['s3'] },
-    { cap: '<b>Endelig score.</b> De 3 battles lægges sammen i det blå felt. ' + tl(SUM) + '.', fill: ['sum'] },
+    { cap: '4 hold med 3 skytter. Skytte 1 fra hvert hold skyder mod hinanden, så Skytte 2 osv. Team 5 bruges ikke.', fill: [], hl: ['head'] },
+    { cap: 'Tæl skiven op efter 6 pile, og skriv skyttens score før skråstregen.', fill: ['r1s'] },
+    { cap: 'Omregn hver skytte-runde til 5-4-3-2-1 efter skråstregen. Fx Skytte 1: Team 4 (33) får 5, Team 2 (28) får 4, Team 1 (24) får 3 og Team 3 (19) får 2.', fill: ['r1p'] },
+    { cap: 'Ved lige score får begge samme point, og bunden løftes. Fx Skytte 2: Team 2 og Team 4 skyder begge 22 og får begge 3.', fill: [], hl: ['tie'] },
+    { cap: 'Læg holdets placeringspoint sammen. ' + tl(S1) + '.', fill: ['s1'] },
+    { cap: 'Ingen omregning undervejs: hver skyttes score skrives ned og lægges oven i holdets score.', fill: ['r2s'] },
+    { cap: 'Holdenes samlede score. ' + tl(T2) + '.', fill: ['t2'] },
+    { cap: 'Totalen omregnes til placeringspoint og ganges med 2: 10-8-6-4-2. ' + tl(S2) + '.', fill: ['s2'] },
+    { cap: 'Skriv holdets slutplacering i finalen: det hold, der rammer gul sidst, er nr. 1.', fill: ['r3'] },
+    { cap: 'Laveste placering = højeste score: 15-12-9-6-3. ' + tl(S3) + '.', fill: ['s3'] },
+    { cap: 'De 3 battles lægges sammen i det blå felt. ' + tl(SUM) + '.', fill: ['sum'] },
     { cap: tie
         ? '<b>Uafgjort om 1. pladsen</b> (' + SUM[order[0]] + ' point). Afgøres med "bedst af 3 pile", hvor holdene selv vælger skytte.'
         : '<b>Vinder: Team ' + (order[0] + 1) + '</b> med ' + SUM[order[0]] + ' point. Pladsen skrives i det gule felt. Ved pointlighed: "bedst af 3 pile".', fill: ['plads'] }
@@ -78,7 +78,17 @@
     '.ps-dots{display:flex;gap:4px;margin-left:auto}' +
     '.ps-dots span{width:8px;height:8px;border-radius:50%;background:#55625a}.ps-dots span.on{background:var(--clay)}' +
     '.ps-img{max-width:100%;max-height:calc(100vh - 120px);display:block;margin:0 auto;border-radius:6px;background:#fff}' +
-    '@media (prefers-reduced-motion:reduce){.ps .v{transition:none}}';
+    '.ps.focus tbody td:not(.hl-cell):not(.g),.ps.focus thead th:not(.hl-cell):not(.g){opacity:.32}' +
+    '.ps td,.ps th{transition:opacity .35s ease,box-shadow .35s ease}' +
+    '.ps .hl-cell{opacity:1;box-shadow:inset 0 0 0 3px #E2621B,0 0 0 2px rgba(226,98,27,.35)}' +
+    '.ps .v.hl,.ps .sk.hl{background:rgba(255,206,0,.6);border-radius:4px;box-shadow:0 0 0 2px #E2621B;animation:ps-pulse 1.4s ease-in-out 2}' +
+    '.ps .v.hl{padding:0 3px}.ps .sk.hl{padding:1px 4px}' +
+    '@keyframes ps-pulse{50%{box-shadow:0 0 0 5px rgba(226,98,27,.45)}}' +
+    '.ps-count{color:#b9c2bc;font:500 .8rem var(--mono);margin-left:auto}' +
+    '.ps-ctrl .ps-dots{margin-left:8px}' +
+    '.ps-ctrl button:disabled{opacity:.35;cursor:default}' +
+    '.ps-ctrl button.big{font-size:1rem;padding:10px 20px}' +
+    '@media (prefers-reduced-motion:reduce){.ps .v{transition:none}.ps .v.hl,.ps .sk.hl{animation:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function cell(round, t, rows) {
@@ -89,7 +99,7 @@
     if (t >= TEAMS) return '';
     var h = '';
     for (var i = 0; i < data[t].length; i++) {
-      h += '<div class="sk"><i>Skytte ' + (i + 1) + '</i><span class="pair">' +
+      h += '<div class="sk" data-r="' + round + '" data-t="' + t + '" data-i="' + i + '"><i>Skytte ' + (i + 1) + '</i><span class="pair">' +
         '<span class="v" data-k="' + round + 's" style="transition-delay:' + (i * 0.2) + 's">' + data[t][i] + '</span>' +
         (hp ? '<span class="sl">/</span><span class="v pv" data-k="' + round + 'p" style="transition-delay:' + (i * 0.2) + 's">' + hp[t][i] + '</span>'
             : '<span class="sl">+</span>') +
@@ -103,7 +113,7 @@
 
   function build() {
     var h = '<table class="ps"><thead><tr><th class="g">GAME</th>', c;
-    for (c = 0; c < COLS; c++) h += '<th>Team ' + (c + 1) + '</th>';
+    for (c = 0; c < COLS; c++) h += '<th' + (c < TEAMS ? ' class="tm"' : '') + '>Team ' + (c + 1) + '</th>';
     h += '</tr></thead><tbody>';
     // Battle 1
     h += '<tr><td class="g r1" rowspan="2">BATTLE 1<br><span style="font-weight:500">Battle of Scores</span><em>6 pile · point pr. skytte</em></td>';
@@ -175,7 +185,7 @@
     if (!hasSynth || tok !== sayTok) { fin(); return; }
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text); u.lang = 'da-DK'; u.rate = 1.05;
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'da-DK'; u.rate = 0.95;
       u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
       setTimeout(fin, 2000 + text.length * 90); // Safari melder ikke altid onend
     } catch (e) { fin(); }
@@ -200,15 +210,31 @@
     var shown = {};
     for (var i = 0; i <= step; i++) STEPS[i].fill.forEach(function (k) { shown[k] = 1; });
     root.querySelectorAll('.ps .v').forEach(function (el) { el.classList.toggle('on', !!shown[el.getAttribute('data-k')]); });
-    root.querySelector('.ps-cap').innerHTML = (step + 1) + '/' + STEPS.length + ' · ' + STEPS[step].cap;
+    root.querySelector('.ps-cap').innerHTML = STEPS[step].cap;
+    root.querySelector('.ps-count').textContent = 'Trin ' + (step + 1) + ' af ' + STEPS.length;
+    // Fremhæv de felter, trinnet fortæller om (resten dæmpes)
+    var tbl = root.querySelector('.ps');
+    tbl.querySelectorAll('.hl,.hl-cell').forEach(function (el) { el.classList.remove('hl', 'hl-cell'); });
+    var keys = STEPS[step].hl || STEPS[step].fill, marks = [];
+    keys.forEach(function (k) {
+      var sel = k === 'head' ? 'thead th.tm' : k === 'tie' ? '.sk[data-r="r1"][data-i="1"][data-t="1"],.sk[data-r="r1"][data-i="1"][data-t="3"]' : '.v[data-k="' + k + '"]';
+      tbl.querySelectorAll(sel).forEach(function (el) { marks.push(el); });
+    });
+    marks.forEach(function (el) {
+      if (el.tagName !== 'TH') el.classList.add('hl');
+      var c = el.closest('td,th'); if (c) c.classList.add('hl-cell');
+    });
+    tbl.classList.toggle('focus', marks.length > 0);
     root.querySelectorAll('.ps-dots span').forEach(function (d, j) { d.classList.toggle('on', j === step); });
-    root.querySelector('[data-a="play"]').textContent = playing ? '❚❚ Pause' : '▶ Afspil';
+    root.querySelector('[data-a="play"]').textContent = playing ? '❚❚ Pause' : '▶ Afspil selv';
+    root.querySelector('[data-a="next"]').disabled = step >= STEPS.length - 1;
+    root.querySelector('[data-a="prev"]').disabled = step <= 0;
     var sb = root.querySelector('[data-a="sound"]');
     sb.textContent = sound ? '🔊 Lyd til' : '🔇 Lyd fra'; sb.setAttribute('aria-pressed', sound ? 'true' : 'false');
   }
   function go(n) { step = Math.max(0, Math.min(STEPS.length - 1, n)); render(); }
   function stop() { playing = false; if (timer) { clearTimeout(timer); timer = null; } hush(); }
-  // Læs det aktuelle trin op; videre til næste trin når oplæsningen er slut (uden lyd: efter 4,5 sek)
+  // Afspil selv: læs trinnet op og gå videre et stykke tid efter oplæsningen (uden lyd: efter 8 sek)
   function loop() {
     if (timer) { clearTimeout(timer); timer = null; }
     var s = step;
@@ -218,7 +244,7 @@
         timer = null; if (!playing) return;
         if (step >= STEPS.length - 1) { playing = false; render(); return; }
         go(step + 1); loop();
-      }, sound ? 900 : 4500);
+      }, sound ? 2600 : 8000);
     }
     if (sound) { say(speechText(s), next); if (s + 1 < STEPS.length) fetchTTS(speechText(s + 1)); }
     else { hush(); next(); }
@@ -241,11 +267,12 @@
     var w = document.createElement('div'); w.className = 'ps-wrap';
     var dots = ''; for (var i = 0; i < STEPS.length; i++) dots += '<span></span>';
     w.innerHTML = '<div class="ps-cap" aria-live="polite"></div><div class="ps-scroll">' + build() + '</div>' +
-      '<div class="ps-ctrl"><button type="button" data-a="prev">‹ Forrige</button><button type="button" class="pri" data-a="play"></button>' +
-      '<button type="button" data-a="next">Næste ›</button><button type="button" data-a="reset">↺ Forfra</button>' +
-      '<button type="button" data-a="sound" aria-pressed="true"></button><div class="ps-dots">' + dots + '</div></div>';
+      '<div class="ps-ctrl"><button type="button" data-a="prev">‹ Forrige</button>' +
+      '<button type="button" class="pri big" data-a="next">Næste trin ›</button><button type="button" data-a="reset">↺ Forfra</button>' +
+      '<button type="button" data-a="play"></button><button type="button" data-a="sound" aria-pressed="true"></button>' +
+      '<span class="ps-count"></span><div class="ps-dots">' + dots + '</div></div>';
     w.addEventListener('click', function (e) {
-      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a || e.target.disabled) return;
       if (a === 'play') play();
       else if (a === 'sound') toggleSound();
       else { stop(); if (a === 'prev') go(step - 1); if (a === 'next') go(step + 1); if (a === 'reset') go(0); if (sound) say(speechText(step)); }
@@ -253,6 +280,15 @@
     root = w; step = 0; render();
     return w;
   }
+  // Piletaster / mellemrum bladrer, mens animationen er åben
+  document.addEventListener('keydown', function (e) {
+    if (!root || !root.isConnected) return;
+    var n = e.key === 'ArrowRight' || e.key === ' ' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!n) return;
+    e.preventDefault(); stop();
+    var to = Math.max(0, Math.min(STEPS.length - 1, step + n));
+    if (to !== step) { go(to); if (sound) say(speechText(step)); } else render();
+  });
 
   // Åbn i den fælles fuldskærms-popup
   window.openPointskema = function (mode) {
@@ -268,7 +304,7 @@
       frame.classList.add('vm-free');
       frame.innerHTML = ''; frame.appendChild(animationNode());
       window.openModal('Sådan udfyldes pointskemaet');
-      setTimeout(play, 600);
+      if (sound) say(speechText(0)); // læs første trin op — instruktøren bladrer selv videre
     } else {
       frame.classList.add('vm-free');
       frame.innerHTML = '<img class="ps-img" src="pointskema.png" alt="Tomt TeamRobin pointskema (Bue 2027) med Battle 1-3 og Team 1-5">';
