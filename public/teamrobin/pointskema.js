@@ -3,7 +3,7 @@
 (function () {
   var TEAMS = 4, COLS = 5;
   // Skivescore pr. skytte (6 pile). R[hold][skytte]
-  var R1 = [[24, 31, 18], [28, 22, 26], [19, 27, 30], [33, 22, 21]];
+  var R1 = [[24, 31, 18], [28, 22, 26], [19, 18, 30], [33, 22, 21]];
   var R2 = [[26, 30, 22], [21, 25, 28], [32, 24, 27], [20, 29, 23]];
   var R3 = [3, 2, 1, 4]; // slutplacering i Elimination (1 = vinder)
 
@@ -34,8 +34,8 @@
   var STEPS = [
     { cap: 'I dette eksempel er der 4 hold med 3 skytter. Skytte 1 fra hvert hold skyder mod hinanden, så Skytte 2 osv. Team 5 bruges ikke i dette eksempel.', fill: [], hl: ['head'] },
     { cap: 'Tæl skiven op efter 6 pile, og skriv skyttens score før skråstregen.', fill: ['r1s'] },
-    { cap: 'Omregn hver skytte-runde til 5-4-3-2-1 efter skråstregen. Fx Skytte 1: Team 4 (33) får 5, Team 2 (28) får 4, Team 1 (24) får 3 og Team 3 (19) får 2.', fill: ['r1p'] },
-    { cap: 'Ved lige score får begge samme point, og bunden løftes. Fx Skytte 2: Team 2 og Team 4 skyder begge 22 og får begge 3.', fill: [], hl: ['tie'] },
+    { cap: 'Hver skytte-runde (række) omregnes for sig til 5-4-3-2-1 efter skråstregen. Fx Skytte 1: Team 4 (33) får 5, Team 2 (28) får 4, Team 1 (24) får 3 og Team 3 (19) får 2.', fill: ['r1p'], hl: ['row0'] },
+    { cap: 'Pointlighed: Ved samme score får holdene samme point. De næste hold fordeles stadig efter score, og bunden løftes, så det laveste point udgår. Fx Skytte 2: Team 1 (31) får 5, Team 2 og Team 4 skyder begge 22 og får begge 4, og Team 3 (18) får 3. Ingen får 2.', fill: [], hl: ['row1'] },
     { cap: 'Læg holdets placeringspoint sammen. ' + tl(S1) + '.', fill: ['s1'] },
     { cap: 'Ingen omregning undervejs: hver skyttes score skrives ned og lægges oven i holdets score.', fill: ['r2s'] },
     { cap: 'Holdenes samlede score. ' + tl(T2) + '.', fill: ['t2'] },
@@ -217,7 +217,7 @@
     tbl.querySelectorAll('.hl,.hl-cell').forEach(function (el) { el.classList.remove('hl', 'hl-cell'); });
     var keys = STEPS[step].hl || STEPS[step].fill, marks = [];
     keys.forEach(function (k) {
-      var sel = k === 'head' ? 'thead th.tm' : k === 'tie' ? '.sk[data-r="r1"][data-i="1"][data-t="1"],.sk[data-r="r1"][data-i="1"][data-t="3"]' : '.v[data-k="' + k + '"]';
+      var sel = k === 'head' ? 'thead th.tm' : /^row\d$/.test(k) ? '.sk[data-r="r1"][data-i="' + k.slice(3) + '"]' : '.v[data-k="' + k + '"]';
       tbl.querySelectorAll(sel).forEach(function (el) { marks.push(el); });
     });
     marks.forEach(function (el) {
