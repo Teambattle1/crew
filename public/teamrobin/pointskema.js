@@ -32,7 +32,7 @@
   function tl(arr) { return arr.map(function (v, t) { return 'Team ' + (t + 1) + ': ' + v; }).join(' · '); }
 
   var STEPS = [
-    { cap: '4 hold med 3 skytter. Skytte 1 fra hvert hold skyder mod hinanden, så Skytte 2 osv. Team 5 bruges ikke.', fill: [], hl: ['head'] },
+    { cap: 'I dette eksempel er der 4 hold med 3 skytter. Skytte 1 fra hvert hold skyder mod hinanden, så Skytte 2 osv. Team 5 bruges ikke i dette eksempel.', fill: [], hl: ['head'] },
     { cap: 'Tæl skiven op efter 6 pile, og skriv skyttens score før skråstregen.', fill: ['r1s'] },
     { cap: 'Omregn hver skytte-runde til 5-4-3-2-1 efter skråstregen. Fx Skytte 1: Team 4 (33) får 5, Team 2 (28) får 4, Team 1 (24) får 3 og Team 3 (19) får 2.', fill: ['r1p'] },
     { cap: 'Ved lige score får begge samme point, og bunden løftes. Fx Skytte 2: Team 2 og Team 4 skyder begge 22 og får begge 3.', fill: [], hl: ['tie'] },
