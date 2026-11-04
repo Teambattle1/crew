@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeamConstruct Crewmanual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: samme feltmanual-system som TeamLazer. Orange accent, rød kun til sikkerhed */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#18231D; --muted:#5B6A61; --line:#D8DED9;
+  --clay:#E2621B; --clay-soft:#FCE7DA; --laser:#C8202F; --laser-soft:#FBE3E5;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1.5px solid var(--clay);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay)}
+
+/* Sikkerhed */
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--laser);line-height:1;grid-row:span 2}
+.alert h3{color:var(--laser)}
+.alert .script{grid-column:1/-1;margin:6px 0 0;padding:12px 16px;background:var(--surface);border-left:3px solid var(--laser);border-radius:0 4px 4px 0;font-size:.95rem;font-style:italic;max-width:none}
+.alert .script b{font-style:normal;color:var(--laser)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+
+/* Videoer */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--ink);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--clay)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--bg);opacity:.7}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta .vn{font-family:var(--mono);font-weight:500;font-size:.72rem;color:var(--clay);margin-right:6px}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.video.pending .thumb{background:var(--line)}
+.video.pending .thumb::before{background:var(--muted)}
+.video.pending .meta span{color:var(--laser)}
+.video:hover .thumb::before{transform:scale(1.08)}
+.video:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+
+.video{cursor:pointer;font:inherit;text-align:left;padding:0}
+.video .thumb{background-size:cover;background-position:center}
+.video .thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video.playing .thumb::before,.video.playing .thumb::after,.video.playing .thumb small{display:none}
+.video.pending{cursor:default}
+.video.pending .thumb::after{display:none}
+.video .yt-out{font-family:var(--mono);font-size:.68rem;color:var(--clay);text-decoration:none}
+.video.playlist{width:100%;max-width:640px}
+
+
+.vthumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+.vthumb{display:flex;flex-direction:column;gap:4px;width:132px;text-decoration:none;color:var(--ink)}
+.vthumb .vt-img{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:4px;overflow:hidden;background:var(--ink) center/cover no-repeat;display:grid;place-items:center}
+.vthumb .vt-img::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--clay);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.vthumb .vt-img::after{content:"";position:absolute;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff;margin-left:3px}
+.vthumb .vt-n{position:absolute;left:5px;top:4px;font-family:var(--mono);font-size:.62rem;color:#fff;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:3px}
+.vthumb .vt-t{font-size:.78rem;line-height:1.25;font-weight:600}
+.vthumb:hover .vt-img::before{transform:scale(1.1)}
+.vthumb:focus-visible{outline:2px solid var(--clay);outline-offset:2px;border-radius:4px}
+.vthumb .ps-thumb{background-color:#fff;background-size:cover;background-position:top left;border:1px solid var(--line)}
+.vthumb .ps-thumb::after{display:none}
+.vthumb .ps-thumb::before{content:"⤢";width:28px;height:28px;display:grid;place-items:center;color:#fff;font-size:.9rem}
+.vthumb .ps-anim::before{content:"▶"}
+.vthumb .ps-pdf::before{content:"⎙"}
+.vthumbs-note{font-size:.75rem;color:var(--muted);width:100%}
+@media (max-width:560px){.vthumb{width:calc(50% - 5px)}}
+.vmodal[hidden]{display:none}
+.vmodal{position:fixed;inset:0;z-index:1000;background:rgba(5,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.vm-bar{width:min(100%,calc((100vh - 90px)*16/9));display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;font-family:var(--display);font-size:1.2rem;font-weight:700}
+.vm-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vm-close{flex:none;font:600 .9rem var(--body);color:#fff;background:var(--clay);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+#vm-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vm-frame{width:min(100%,calc((100vh - 90px)*16/9));aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.vm-frame.vm-free{aspect-ratio:auto;width:min(100%,1100px);background:transparent;overflow:visible;max-height:calc(100vh - 90px);display:flex}
+.vm-frame iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:820px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Bane */
+.lane svg{width:100%;height:auto;display:block}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Runder */
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.round{background:var(--surface);border:1.5px solid var(--clay);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.round .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.round h3{font-size:1.6rem;text-transform:uppercase}
+.round .duer{font-family:var(--mono);font-size:.8rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.round p{font-size:.92rem}
+.round .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+
+/* Point */
+.podium{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;max-width:420px}
+.podium div{background:var(--ink);color:var(--bg);text-align:center;border-radius:4px 4px 0 0;font-family:var(--display);font-weight:800;font-size:1.6rem;padding-top:6px}
+.podium small{display:block;font-family:var(--mono);font-size:.62rem;font-weight:500;opacity:.75;padding-bottom:6px}
+.podium div:nth-child(1){height:110px;background:var(--clay)}.podium div:nth-child(2){height:92px}.podium div:nth-child(3){height:76px}.podium div:nth-child(4){height:60px}.podium div:nth-child(5){height:46px}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.links a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500}
+.links a span{font-family:var(--mono);font-size:.72rem;color:var(--clay)}
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid,.rounds,.links{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+.print-btn{position:absolute;top:0;right:0;display:inline-flex;align-items:center;gap:8px;font:600 .9rem var(--body);color:#fff;background:var(--ink);border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.print-btn:hover{background:var(--clay)}
+.print-btn:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.print-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+header{position:relative}
+.phase .vthumbs{margin-left:auto}
+.print-only{display:none}
+@media (max-width:560px){.print-btn{position:static;justify-self:start;margin-bottom:8px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--bg:#fff;--surface:#fff;--ink:#18231D;--muted:#5B6A61;--line:#D8DED9;--clay:#E2621B;--clay-soft:#FCE7DA;--laser:#C8202F;--laser-soft:#FBE3E5;color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:10.5pt;padding:0}
+  .wrap{gap:14px;max-width:none}
+  .card,.round,.alert,.phase,table,tr,.vthumb{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .reset,.print-btn,.vmodal,.videos,#video-playlist,.screen-only{display:none!important}
+  .pb{break-before:page}
+  .grid{grid-template-columns:1fr 1fr}
+  .rounds{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vthumbs{gap:4px 14px}
+  .vthumb{width:auto;flex-direction:row}
+  .vthumb .vt-img{display:none}
+  .vthumb::before{content:"▶ " attr(data-n);color:var(--clay);font-family:var(--mono);font-size:.7rem;margin-right:4px;color:var(--clay);font-family:var(--mono);font-size:.7rem}
+  .print-only{display:block}
+  a{color:var(--ink);text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+<header>
+  <button type="button" class="print-btn" id="print-btn"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / gem som PDF</button>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition november 2026</div>
+    <h1>Team<span>Construct</span><br>Crewmanual</h1>
+    <p class="lead">"The Pipe": alle hold bygger et helt lukket rørsystem rundt om et trebenet stativ, med præcis de samme materialer. Midtvejs kommer et add-on, The Drop. Samme udgangspunkt, men resultatet bliver altid meget forskelligt.</p>
+  </div>
+  <div class="facts num">
+    <div><b>90–120</b><small>minutter i alt</small></div>
+    <div><b>3–4</b><small>deltagere pr. team</small></div>
+    <div><b>2</b><small>hele omgange rundt</small></div>
+    <div><b>31</b><small>point max pr. team</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="alert">
+  <div class="big">!</div>
+  <h3>Sav og kniv: skærehandsker SKAL bruges</h3>
+  <p>Hvert hold får en sav, en kniv og et skærebræt. Sig det tydeligt ved velkomsten, og hold øje undervejs. Ingen saver uden handsker. <a href="#video-2">Se video om sikkerhed</a></p>
+  <blockquote class="script">"Der er sav og kniv i jeres kasse. Når I skærer i paprørene, har I <b>skærehandsker på</b>, og I bruger skærebrættet. Og husk: I må <b>ikke skære i rundstokkene</b>."</blockquote>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>Paprør</b>: 2,5 stk. pr. hold (= 4 meter)</span></label></li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>Rundstokke</b>: 3 pr. hold</span></label></li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t"><b>Sort/gul Construct-kasse</b>, én pr. hold</span></label></li>
+      <li class="sub">Golfbold · skærebræt · sav · kniv · skærehandsker · målebånd · gaffatape · opgavekort DK/UK</li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Gul gearkasse</b> (instruktør)</span></label></li>
+      <li class="sub">Pointskemaer + kuglepen · ekstra golfbolde · ekstra gaffa · ekstra målebånd · ekstra skærehandsker · ADD-ON A5-kort (The Drop)</li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>Sorte foldeborde</b>, ét pr. hold</span></label></li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>JBL-højttaler</b>, parret med tlf/tablet. Obligatorisk!</span></label></li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-1">opsætning og indhold</a></p>
+    <p class="eyebrow" style="margin-top:4px">Online tjekliste: <a href="https://l.ead.me/TeamConstruct-Afgang">l.ead.me/TeamConstruct-Afgang</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Ankomst på location</h3>
+    <ul>
+      <li>Find konference-crew eller kontaktperson hos firmaet.</li>
+      <li>Tjek i app'en, hvad der er aftalt af placering. Se også <a href="https://teambattle.dk/map">teambattle.dk/map</a> og bogstaverne under noter.</li>
+      <li>Indenfor: tjek om vi allerede har et lokale. Ellers få et anvist, og fortæl det til konference-crewet.</li>
+      <li>Er pladsen for lille, så find en løsning, før kunden kommer. Vi har ikke krav på andre rum.</li>
+      <li>Send en SMS til kunden om, at du er ankommet, og hvor de finder dig.</li>
+    </ul>
+    <h3 style="margin-top:6px">Musik</h3>
+    <ul>
+      <li>Tænd svagt som det første, så der er et lydtæppe, når gæsterne kommer.</li>
+      <li>Sluk under velkomst og alle fælles-instruktioner.</li>
+      <li>Tænd igen, når holdene går i gang med at bygge.</li>
+      <li>Tænd når der pakkes sammen, og indtil alle er gået.</li>
+    </ul>
+    <p class="eyebrow">Playliste: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a> · QR i låget på gearkassen · <a href="https://www.teambattle.dk/crew">teambattle.dk/crew</a></p>
+  </div>
+
+  <div class="card full lane">
+    <h3>Opsætning af gear</h3>
+    <div class="scroll">
+    <svg viewBox="0 0 900 230" role="img" aria-label="Opsætning: ét sort foldebord pr. hold med mindst 5 meter imellem. På hvert bord: Construct-kasse, 3 rundstokke og 2,5 paprør">
+      <g font-weight="600">
+        <g transform="translate(60,70)">
+          <rect width="150" height="70" rx="5" fill="var(--ink)"/>
+          <rect x="14" y="14" width="52" height="30" rx="3" fill="#F2C230"/><text x="40" y="34" text-anchor="middle" style="fill:#18231D;font-size:10px">KASSE</text>
+          <rect x="78" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="92" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="106" y="10" width="8" height="52" rx="3" fill="#C9A06A"/>
+          <rect x="122" y="14" width="16" height="44" rx="8" fill="var(--clay)"/>
+          <text x="75" y="95" text-anchor="middle">Team 1</text>
+        </g>
+        <g transform="translate(270,70)">
+          <rect width="150" height="70" rx="5" fill="var(--ink)"/>
+          <rect x="14" y="14" width="52" height="30" rx="3" fill="#F2C230"/><text x="40" y="34" text-anchor="middle" style="fill:#18231D;font-size:10px">KASSE</text>
+          <rect x="78" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="92" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="106" y="10" width="8" height="52" rx="3" fill="#C9A06A"/>
+          <rect x="122" y="14" width="16" height="44" rx="8" fill="var(--clay)"/>
+          <text x="75" y="95" text-anchor="middle">Team 2</text>
+        </g>
+        <g transform="translate(480,70)">
+          <rect width="150" height="70" rx="5" fill="var(--ink)"/>
+          <rect x="14" y="14" width="52" height="30" rx="3" fill="#F2C230"/><text x="40" y="34" text-anchor="middle" style="fill:#18231D;font-size:10px">KASSE</text>
+          <rect x="78" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="92" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="106" y="10" width="8" height="52" rx="3" fill="#C9A06A"/>
+          <rect x="122" y="14" width="16" height="44" rx="8" fill="var(--clay)"/>
+          <text x="75" y="95" text-anchor="middle">Team 3</text>
+        </g>
+        <g transform="translate(690,70)">
+          <rect width="150" height="70" rx="5" fill="var(--ink)"/>
+          <rect x="14" y="14" width="52" height="30" rx="3" fill="#F2C230"/><text x="40" y="34" text-anchor="middle" style="fill:#18231D;font-size:10px">KASSE</text>
+          <rect x="78" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="92" y="10" width="8" height="52" rx="3" fill="#C9A06A"/><rect x="106" y="10" width="8" height="52" rx="3" fill="#C9A06A"/>
+          <rect x="122" y="14" width="16" height="44" rx="8" fill="var(--clay)"/>
+          <text x="75" y="95" text-anchor="middle">Team 4</text>
+        </g>
+      </g>
+      <line x1="210" y1="45" x2="270" y2="45" stroke="var(--muted)"/><text class="m" x="240" y="38" text-anchor="middle">min. 5 m</text>
+      <line x1="420" y1="45" x2="480" y2="45" stroke="var(--muted)"/><text class="m" x="450" y="38" text-anchor="middle">min. 5 m</text>
+      <line x1="630" y1="45" x2="690" y2="45" stroke="var(--muted)"/><text class="m" x="660" y="38" text-anchor="middle">min. 5 m</text>
+      <g transform="translate(60,200)">
+        <rect width="18" height="12" rx="2" fill="#F2C230"/><text class="m" x="24" y="10">Construct-kasse</text>
+        <rect x="150" width="18" height="12" rx="2" fill="#C9A06A"/><text class="m" x="174" y="10">3 rundstokke</text>
+        <rect x="290" width="18" height="12" rx="6" fill="var(--clay)"/><text class="m" x="314" y="10">2,5 paprør</text>
+        <text class="m" x="440" y="10">Ét sort foldebord pr. hold</text>
+      </g>
+    </svg>
+    </div>
+    <img src="setup.jpg" alt="Opsætning på stranden: sorte foldeborde med gul/sort kasse, rundstokke og paprør pr. hold" style="width:100%;max-height:340px;object-fit:cover;border-radius:6px;display:block" loading="lazy">
+    <ul>
+      <li>Hvert hold: ét sort foldebord, en Construct-kasse, 3 rundstokke og 2,5 paprør.</li>
+      <li>Lav <b>ca. 5 meter eller mere</b> mellem bordene, så holdene ikke kopierer hinanden.</li>
+      <li>Læg opgavekortet (DK/UK) i kassen. ADD-ON-kortet bliver i din gearkasse, til du deler det ud.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-1">opsætning og indhold</a></p>
+    <p class="eyebrow" style="margin-top:4px">Videoguide: <a href="https://l.ead.me/TeamConstruct-Video">l.ead.me/TeamConstruct-Video</a></p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:10">Ankomst</div>
+    <div class="b" style="flex:30">Opsætning</div>
+    <div class="a" style="flex:5">Velk.</div>
+    <div class="c" style="flex:62">Byggeri + add-on</div>
+    <div class="b" style="flex:15">Point + kåring</div>
+    <div class="a" style="flex:15">Oprydning</div>
+  </div>
+  <div class="tl-legend num">
+    <div><b>10 + 30 MIN</b>Ankomst og opsætning af gear</div>
+    <div><b>5 MIN</b>Velkomst og holddeling (3–4 pr. team)</div>
+    <div><b>60–65 MIN</b>Byggeri. The Drop deles ud midtvejs</div>
+    <div><b>15 MIN</b>Fælles runde med point og kåring</div>
+    <div><b>15 MIN</b>Oprydning og korrekt nedpakning</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Det skal du sige ved velkomsten</h3>
+    <ul>
+      <li>Hvem du er, og at du glæder dig til at udfordre dem med en konstruktionsopgave med lidt overraskelser undervejs.</li>
+      <li>Alle hold har 100 % de samme materialer og den samme opgave.</li>
+      <li>Opgavekortet ligger i kassen. Læs det grundigt, og hold øje med tiden.</li>
+      <li>Til sidst går vi rundt sammen, og holdene vurderer hinandens konstruktioner.</li>
+      <li>Sikkerhed: skærehandsker på, og der skæres ikke i rundstokkene.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-2">sikkerhed</a> · <a href="#video-3">sæt i gang</a></p>
+  </div>
+  <div class="card">
+    <h3>Dit job undervejs</h3>
+    <ul>
+      <li>Sig tydeligt, hvor lang tid holdene har, og meld tiden ud undervejs.</li>
+      <li>Hold øje med, at skærehandskerne bliver brugt.</li>
+      <li>Svar kun på det, der står på kortet. Hvordan de løser det, er op til holdet.</li>
+      <li>Del <b>ADD-ON-kortet (The Drop)</b> ud midtvejs til alle hold på én gang. Tiden forlænges ikke.</li>
+      <li>Tænd musikken, når de bygger.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase pb"><h2 style="font-size:1.5rem">Opgaven: The Pipe</h2><span class="eyebrow"><a href="#video-3">sæt i gang</a></span></div>
+<div class="rounds">
+  <div class="round">
+    <span class="no">OPGAVEN</span><h3>Lukket rørsystem</h3><span class="duer num">min. 2 hele omgange</span>
+    <p>Byg et <b>selvbærende, helt lukket rørsystem</b> rundt om et trebenet stativ. En golfbold skal kunne rulle hele vejen til bunden.</p>
+    <p class="rule">Ingen åbne ender, hjørner eller passager, undtagen start og slut.</p>
+  </div>
+  <div class="round">
+    <span class="no">BETINGELSER</span><h3>Højder</h3><span class="duer num">start 175–180 · slut 25–30 cm</span>
+    <p>Indgangen til golfbolden skal være <b>175–180 cm</b> over gulvet. Udgangen skal være <b>25–30 cm</b>.</p>
+    <p class="rule">Måles lodret fra gulvet med målebåndet.</p>
+  </div>
+  <div class="round">
+    <span class="no">ADD-ON · MIDTVEJS</span><h3>The Drop</h3><span class="duer num">præcis 15 cm</span>
+    <p>Inden for samme tid: lav et <b>åbent og målbart drop på præcis 15 cm</b>. Måles fra der, hvor bolden synligt slipper kanten, til den rammer bunden af næste rør.</p>
+    <p class="rule">Droppet må tidligst starte 50 cm lodret under start og skal slutte senest 50 cm lodret over slut.</p>
+  </div>
+  <div class="round">
+    <span class="no">SÅDAN VINDES</span><h3>Fælles test</h3><span class="duer num">op til 31 point</span>
+    <p>Til sidst vurderer instruktør og de andre hold, om alle krav er opfyldt. Bolden skal rulle igennem <b>2 gange</b>.</p>
+    <p class="rule">Materialer: 3 rundstokke (må ikke skæres), 4 m paprør, gaffa, sav, skærebræt, kniv, målebånd, golfbold, skærehandsker.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Pointgivning: sådan gør du</h3>
+    <ul>
+      <li>Alle fra alle hold går rundt sammen fra konstruktion til konstruktion.</li>
+      <li>Ét hold tjekker modstanderens konstruktion og måler efter. Du noterer pointene.</li>
+      <li>Hvert af de 7 krav giver <b>op til 3 point</b>.</li>
+      <li>Til sidst giver det tjekkende hold <b>kollegapoint (0–10)</b> for det samlede indtryk.</li>
+      <li>Læg sammen i TOTAL. Max er 7 × 3 + 10 = <b>31 point</b>.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-4">pointgivning</a></p>
+  </div>
+  <div class="card">
+    <h3>Pointskema</h3>
+    <div class="vthumbs screen-only">
+      <a class="vthumb" href="#pointskema" data-ps="img"><span class="vt-img ps-thumb" style="background-image:url(pointskema.png)"></span><span class="vt-t">Tomt pointskema</span></a>
+      <a class="vthumb" href="#pointskema-eksempel" data-ps="anim"><span class="vt-img ps-thumb ps-anim" style="background-image:url(pointskema.png)"></span><span class="vt-t">Se hvordan det udfyldes</span></a>
+      <a class="vthumb" href="pointskema.pdf" target="_blank" rel="noopener"><span class="vt-img ps-thumb ps-pdf" style="background-image:url(pointskema.png)"></span><span class="vt-t">Print tomt skema (PDF, DK + UK)</span></a>
+    </div>
+    <div class="scroll">
+    <table class="num">
+      <thead><tr><th>Krav</th><th>Sådan tjekkes det</th><th>Point</th></tr></thead>
+      <tbody>
+        <tr><td><b>Starthøjde</b></td><td>175–180 cm lodret fra gulv</td><td>0–3</td></tr>
+        <tr><td><b>Sluthøjde</b></td><td>25–30 cm lodret fra gulv</td><td>0–3</td></tr>
+        <tr><td><b>Lukket rørsystem</b></td><td>"Lufttæt" hele vejen, pånær start, slut og drop</td><td>0–3</td></tr>
+        <tr><td><b>Drop 15 cm</b></td><td>Fra slip-kant til bund af næste rør</td><td>0–3</td></tr>
+        <tr><td><b>Drop-placering</b></td><td>Efter 50 cm lodret fra start, senest 50 cm før slut</td><td>0–3</td></tr>
+        <tr><td><b>2 hele omgange</b></td><td>6 sider rundt om de 3 stokke</td><td>0–3</td></tr>
+        <tr><td><b>Dur den?</b></td><td>Rul golfbolden igennem 2 gange</td><td>0–3</td></tr>
+        <tr><td><b>Kollegapoint</b></td><td>Det tjekkende holds samlede vurdering</td><td>0–10</td></tr>
+        <tr><td><b>Total</b></td><td colspan="2">Max 31 point. Højeste total vinder</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:.9rem"><b>Uafgjort til sidst?</b> Lad bolden rulle igennem én gang til foran alle. Hurtigste fejlfri tur vinder.</p>
+  </div>
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Kåring og afslutning</h3>
+    <p style="font-weight:600">Afslutningen er det vigtigste for dig som instruktør. Følg den hver gang.</p>
+    <ul>
+      <li>Regn pointene sammen, mens holdene samles.</li>
+      <li>Kår vinderteamet. Nævn hvor forskellige løsningerne blev, selv om alle startede med præcis det samme.</li>
+      <li>Sig tak, og tænd musikken igen.</li>
+    </ul>
+    <h3 style="margin-top:6px">Gear-standard</h3>
+    <p>Gearet skal virke og være klar til den næste, der skal bruge det. Alt vådt gear ordnes med det samme ved retur på lageret.</p>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Brugte pointskemaer</b> smidt ud, nye sat i</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Brugt gaffatape, skrald og stumper</b> smidt ud</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Rør og brugbare afskæringer</b> gemt</span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Construct-kasser og gearkasse</b> ompakket og fyldt op (se pakkelisten)</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>JBL</b> sat til ladning</span></label></li>
+      <li><label><input type="checkbox" id="h6"><span class="box"></span><span class="t"><b>Fejl & mangler</b> skrevet i evalueringen</span></label></li>
+    </ul>
+    <div style="border-top:1px dashed var(--line);padding-top:8px">
+      <p style="font-weight:600;color:var(--laser)">Har det regnet?</p>
+      <ul class="checks" data-list="regn">
+        <li><label><input type="checkbox" id="r1"><span class="box"></span><span class="t">Våde paprør sorteres fra. De kan ikke bruges igen</span></label></li>
+        <li><label><input type="checkbox" id="r2"><span class="box"></span><span class="t">Kasser åbnes, og værktøj, handsker og målebånd tørres</span></label></li>
+      </ul>
+    </div>
+    <p class="eyebrow">Online tjekliste: <a href="https://l.ead.me/TeamConstruct-Hjemkomst">l.ead.me/TeamConstruct-Hjemkomst</a></p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Fejlfinding</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Problem</th><th>Gør dette</th></tr></thead>
+      <tbody>
+        <tr><td><b>Et hold mangler materialer</b></td><td>Tag fra din gearkasse: golfbold, gaffa, målebånd, handsker</td></tr>
+        <tr><td><b>Paprør er knækket eller våde</b></td><td>Byt med et ekstra rør, så alle har samme mængde</td></tr>
+        <tr><td><b>Uenighed om en måling</b></td><td>Du måler selv efter med målebåndet. Din måling gælder</td></tr>
+        <tr><td><b>Konstruktionen vælter</b></td><td>Den skal være selvbærende. Vis hvor den kan forstærkes, men byg ikke for dem</td></tr>
+        <tr><td><b>For lidt plads</b></td><td>Tal med konference-crewet, før kunden kommer</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Gode råd fra erfarne instruktører</h3>
+    <div class="tip"><b class="n">01</b><span>Hold ADD-ON-kortet skjult til midtvejs. Overraskelsen er en del af opgaven.</span></div>
+    <div class="tip"><b class="n">02</b><span>Mind holdene om at måle højderne undervejs, ikke kun til sidst.</span></div>
+    <div class="tip"><b class="n">03</b><span>Ved pointgivningen: lad holdene måle og rulle bolden selv. Du skriver og dømmer.</span></div>
+    <div class="tip"><b class="n">04</b><span>Tag et billede af hver konstruktion før oprydning. Det er godt til kåringen.</span></div>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>TeamBattle kontoret: <b class="num">40 27 40 27</b></span><span>Så kan vi nå at lave en plan B.</span></div>
+</div>
+
+<div class="card full pb" id="videoliste">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">Tryk for at afspille</span></div>
+  <button type="button" class="video playlist" id="video-playlist"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/SkSJEtK3Xzw/hqdefault.jpg)"><small>HELE PLAYLISTEN</small></div><div class="meta"><b>Alle TeamConstruct-videoer</b><span>Tryk for at afspille hele playlisten</span></div></button>
+  <div class="videos" id="videos"></div>
+  <ol class="print-only" id="print-videos" style="columns:2;font-size:.85rem;padding-left:20px;margin:0"></ol>
+  <p class="eyebrow">Musik-playliste: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a></p>
+</div>
+
+<footer>Komprimeret udgave af Instruktørguide TeamConstruct (juni 2024), pakkeliste ved afgang, huskeliste ved hjemkomst, opgavekort The Pipe + The Drop og vurderingsskema.</footer>
+</div>
+
+
+<div id="vmodal" class="vmodal" hidden role="dialog" aria-modal="true" aria-labelledby="vm-title">
+  <div class="vm-bar"><span id="vm-title"></span><button type="button" id="vm-close" aria-label="Luk video">✕ Luk</button></div>
+  <div class="vm-frame" id="vm-frame"></div>
+</div>
+<script>
+/* Videoer: ret kun i denne liste. Tomt yt-felt = "video kommer". */
+
+/* Popup-afspiller */
+var vm=document.getElementById('vmodal'), vmFrame=document.getElementById('vm-frame'), vmTitle=document.getElementById('vm-title'), lastFocus=null;
+function openVideo(yt,title){
+  lastFocus=document.activeElement;
+  var src=yt?'https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=0'
+            :'https://www.youtube-nocookie.com/embed/videoseries?list=PLq4wXYwkH9QaJWSzrKmj7NCWdPgJD0_zd&autoplay=1&rel=0';
+  vmFrame.innerHTML='<iframe src="'+src+'" title="'+title.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  vmFrame.classList.remove('vm-free');
+  openModal(title);
+}
+function openModal(title){
+  lastFocus=lastFocus||document.activeElement;
+  vmTitle.textContent=title;
+  vm.hidden=false; document.body.style.overflow='hidden';
+  try{ if(vm.requestFullscreen) vm.requestFullscreen().catch(function(){}); else if(vm.webkitRequestFullscreen) vm.webkitRequestFullscreen(); }catch(e){}
+  document.getElementById('vm-close').focus();
+}
+function closeVideo(){
+  if(vm.hidden) return;
+  if(window.__psStop) window.__psStop();
+  vmFrame.innerHTML=''; vmFrame.classList.remove('vm-free'); vm.hidden=true; document.body.style.overflow='';
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
+  if(lastFocus&&lastFocus.focus) lastFocus.focus(); lastFocus=null;
+}
+window.openModal=openModal;
+document.getElementById('vm-close').addEventListener('click',closeVideo);
+vm.addEventListener('click',function(e){ if(e.target===vm) closeVideo(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeVideo(); });
+document.addEventListener('fullscreenchange',function(){ if(!document.fullscreenElement && !vm.hidden) closeVideo(); });
+var VIDEOS=[
+  {n:1, title:"Opsætning og indhold", yt:"SkSJEtK3Xzw"},
+  {n:2, title:"Sikkerhed",            yt:"ky0qV2n04uo"},
+  {n:3, title:"Sæt i gang",           yt:"3v2fb-ITyrE"},
+  {n:4, title:"Pointgivning",         yt:"mJFBIUM_Mhc"}
+];
+(function(){
+  var box=document.getElementById('videos'); if(!box) return;
+  VIDEOS.forEach(function(v){
+    var el=document.createElement(v.yt?'button':'div');
+    el.className='video'+(v.yt?'':' pending'); el.id='video-'+v.n;
+    if(v.yt) el.type='button';
+    el.innerHTML='<div class="thumb"'+(v.yt?' style="background-image:url(https://i.ytimg.com/vi/'+v.yt+'/hqdefault.jpg)"':'')+'><small>'+(v.yt?'YOUTUBE':'KOMMER SNART')+'</small></div>'+
+      '<div class="meta"><b><span class="vn">'+v.n+'</span>'+(v.title||'Video '+v.n)+'</b><span>'+(v.yt?'Tryk for at afspille':'Video kommer snart')+'</span></div>';
+    if(v.yt) el.addEventListener('click',function(){ openVideo(v.yt,(v.n?v.n+' · ':'')+(v.title||'')); });
+    box.appendChild(el);
+  });
+  var pl=document.getElementById('video-playlist');
+  if(pl) pl.addEventListener('click',function(){ openVideo(null,'Alle TeamConstruct-videoer'); });
+
+
+  var pv=document.getElementById('print-videos');
+  if(pv) VIDEOS.forEach(function(v){ if(!v.yt) return; var li=document.createElement('li'); li.value=v.n; li.textContent=v.title+' · youtu.be/'+v.yt; pv.appendChild(li); });
+  var pb=document.getElementById('print-btn'); if(pb) pb.addEventListener('click',function(){ window.print(); });
+  /* "Video: …"-linjer i sektionerne vises som små thumbnails */
+  document.querySelectorAll('.eyebrow').forEach(function(p){
+    var links=p.querySelectorAll('a[href^="#video-"]'); if(!links.length) return;
+    var wrap=document.createElement('div'); wrap.className='vthumbs';
+    links.forEach(function(a){
+      var n=parseInt(a.getAttribute('href').slice(7),10);
+      var v=VIDEOS.filter(function(x){return x.n===n;})[0]; if(!v||!v.yt) return;
+      var label=a.textContent.replace(/^\d+\s*/,''); label=label.charAt(0).toUpperCase()+label.slice(1);
+      var t=document.createElement('a'); t.className='vthumb'; t.href='#video-'+n; t.setAttribute('data-n',n);
+      t.innerHTML='<span class="vt-img" style="background-image:url(https://i.ytimg.com/vi/'+v.yt+'/mqdefault.jpg)"><span class="vt-n">'+n+'</span></span><span class="vt-t"></span>';
+      t.querySelector('.vt-t').textContent=label;
+      wrap.appendChild(t);
+    });
+    var rest=p.cloneNode(true); rest.querySelectorAll('a').forEach(function(a){a.remove();});
+    var note=rest.textContent.replace(/Video:|·/g,'').trim();
+    if(note){ var nn=document.createElement('span'); nn.className='vthumbs-note'; nn.textContent=note; wrap.appendChild(nn); }
+    p.replaceWith(wrap);
+  });
+  document.querySelectorAll('[data-ps]').forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); if(window.openPointskema) openPointskema(a.getAttribute('data-ps')); }); });
+  /* Links i manualen (#video-N) åbner popup i stedet for at hoppe til listen */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#video-"]'); if(!a) return;
+    var n=parseInt(a.getAttribute('href').slice(7),10);
+    var v=VIDEOS.filter(function(x){return x.n===n;})[0];
+    if(!v||!v.yt) return;
+    e.preventDefault(); openVideo(v.yt,v.n+' · '+v.title);
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='teamconstruct-checks';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var boxes=document.querySelectorAll('.checks input[type=checkbox]');
+  boxes.forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var lists=btn.dataset.reset==='hjem'?['hjem','regn']:[btn.dataset.reset];
+      lists.forEach(function(l){
+        document.querySelectorAll('[data-list="'+l+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      });
+      try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    });
+  });
+})();
+</script>
+
+<script src="pointskema.js"></script>
+</body>
+</html>
