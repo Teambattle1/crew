@@ -37,7 +37,7 @@
     { cap: '<b>Runde 1 · trin 2.</b> Omregn hver skytte-runde til 5-4-3-2-1 efter skråstregen. Fx Skytte 1: Team 4 (16) får 5, Team 2 (14) får 4, Team 1 (12) får 3 og Team 3 (7) får 2.', fill: ['r1p'] },
     { cap: '<b>Runde 1 · trin 3.</b> Læg holdets placeringspoint sammen i bunden. ' + tl(S1) + '.', fill: ['s1'] },
     { cap: '<b>Runde 2 · Speed.</b> Samme metode: score fra displayet før skråstregen.', fill: ['r2s'] },
-    { cap: '<b>Runde 2 · pointlighed.</b> Ved lige score får begge samme point, og bunden løftes. Fx Skytte 2: Team 1 (8) får 5, Team 2 og Team 3 (6) får begge 4, Team 4 (4) får 3.', fill: ['r2p'] },
+    { cap: '<b>Runde 2 · pointlighed.</b> Ved lige score får begge hold samme point, og alle hold under dem løftes en tak op. Fx Skytte 2: Team 1 (8) får 5, Team 2 og Team 3 (6) får begge 4, Team 4 (4) får 3.', fill: ['r2p'] },
     { cap: '<b>Runde 2 · sum.</b> ' + tl(S2) + '.', fill: ['s2'] },
     { cap: '<b>Runde 3 · Skill.</b> Running score: displayet nulstilles ikke, så hvert hold får én samlet total.', fill: ['r3'] },
     { cap: '<b>Runde 3 · placering.</b> Totalen omregnes direkte til 5-4-3-2-1. ' + tl(S3) + '.', fill: ['s3'] },
@@ -126,23 +126,92 @@
     return h;
   }
 
-  var root, step = 0, timer = null;
+  // ---- Oplæsning: ElevenLabs (dansk) via ef-tts på Supabase MAIN, browserstemme som reserve ----
+  var TTS_URL = 'https://ilbjytyukicbssqftmma.supabase.co/functions/v1/ef-tts';
+  var TTS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsYmp5dHl1a2ljYnNzcWZ0bW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ4MzA0NjEsImV4cCI6MjA3MDQwNjQ2MX0.I_PWByMPcOYhWgeq9MxXgOo-NCZYfEuzYmo35XnBFAY';
+  var sound = true;
+  try { sound = localStorage.getItem('tl_ps_sound') !== '0'; } catch (e) { /* ingen storage */ }
+  var elevenOk = true, ttsCache = {}, audio = null, token = 0;
+
+  function spoken(i) {
+    var d = document.createElement('div'); d.innerHTML = STEPS[i].cap;
+    return d.textContent
+      .replace(/5-4-3-2-1/g, '5, 4, 3, 2, 1').replace(/\s\((\d+)\)/g, ' med $1')
+      .replace(/\bFx\b/g, 'For eksempel').replace(/\bpr\./g, 'per').replace(/\bosv\./g, 'og så videre')
+      .replace(/\s·\s/g, ', ').replace(/[()]/g, ',').replace(/…/g, '')
+      .replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim();
+  }
+  function fetchTts(text) {
+    if (!elevenOk) return Promise.resolve(null);
+    if (!ttsCache[text]) {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+      ttsCache[text] = fetch(TTS_URL, {
+        method: 'POST', signal: ctrl ? ctrl.signal : undefined,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TTS_KEY, apikey: TTS_KEY },
+        body: JSON.stringify({ text: text })
+      }).then(function (r) {
+        var ct = r.headers.get('content-type') || '';
+        if (!r.ok || ct.indexOf('json') > -1) { if (r.ok) elevenOk = false; return null; }
+        return r.blob();
+      }).then(function (b) { return b && b.size ? URL.createObjectURL(b) : null; })
+        .catch(function () { return null; })
+        .then(function (u) { clearTimeout(t); if (!u) delete ttsCache[text]; return u; });
+    }
+    return ttsCache[text];
+  }
+  function hush() {
+    token++;
+    if (audio) { try { audio.pause(); } catch (e) { /* */ } audio = null; }
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* */ }
+  }
+  // Læs trin i op; kald done() én gang, når oplæsningen er færdig
+  function speak(i, done) {
+    hush();
+    var my = token, finished = false;
+    function fin(ms) { setTimeout(function () { if (my === token && !finished) { finished = true; if (done) done(); } }, ms); }
+    if (!sound) { fin(4500); return; }
+    var text = spoken(i);
+    fetchTts(text).then(function (url) {
+      if (my !== token) return;
+      if (url) {
+        audio = new Audio(url);
+        audio.onended = function () { fin(700); };
+        audio.onerror = function () { fin(1500); };
+        audio.play().catch(function () { fin(4500); });
+        if (i + 1 < STEPS.length) fetchTts(spoken(i + 1)); // hent næste i forvejen
+      } else if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        var u = new SpeechSynthesisUtterance(text); u.lang = 'da-DK'; u.rate = 1;
+        u.onend = function () { fin(700); }; u.onerror = function () { fin(1500); };
+        speechSynthesis.speak(u);
+      } else fin(4500);
+    });
+  }
+
+  var root, step = 0, playing = false;
   function render() {
     var shown = {};
     for (var i = 0; i <= step; i++) STEPS[i].fill.forEach(function (k) { shown[k] = 1; });
     root.querySelectorAll('.ps .v').forEach(function (el) { el.classList.toggle('on', !!shown[el.getAttribute('data-k')]); });
     root.querySelector('.ps-cap').innerHTML = (step + 1) + '/' + STEPS.length + ' · ' + STEPS[step].cap;
     root.querySelectorAll('.ps-dots span').forEach(function (d, j) { d.classList.toggle('on', j === step); });
-    root.querySelector('[data-a="play"]').textContent = timer ? '❚❚ Pause' : '▶ Afspil';
+    root.querySelector('[data-a="play"]').textContent = playing ? '❚❚ Pause' : '▶ Afspil';
+    var sb = root.querySelector('[data-a="sound"]');
+    sb.textContent = sound ? '🔊 Lyd til' : '🔇 Lyd fra';
+    sb.setAttribute('aria-pressed', sound ? 'true' : 'false');
   }
   function go(n) { step = Math.max(0, Math.min(STEPS.length - 1, n)); render(); }
-  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function stop() { playing = false; hush(); }
+  function advance() {
+    if (!playing) return;
+    if (step >= STEPS.length - 1) { playing = false; render(); return; }
+    go(step + 1); speak(step, advance);
+  }
   function play() {
-    if (timer) { stop(); render(); return; }
-    if (step >= STEPS.length - 1) step = -1;
-    go(step + 1);
-    timer = setInterval(function () { if (step >= STEPS.length - 1) { stop(); render(); return; } go(step + 1); }, 4500);
-    render();
+    if (playing) { stop(); render(); return; }
+    playing = true;
+    if (step >= STEPS.length - 1) step = 0;
+    go(step); speak(step, advance);
   }
 
   function animationNode() {
@@ -150,11 +219,21 @@
     var dots = ''; for (var i = 0; i < STEPS.length; i++) dots += '<span></span>';
     w.innerHTML = '<div class="ps-cap" aria-live="polite"></div><div class="ps-scroll">' + build() + '</div>' +
       '<div class="ps-ctrl"><button type="button" data-a="prev">‹ Forrige</button><button type="button" class="pri" data-a="play"></button>' +
-      '<button type="button" data-a="next">Næste ›</button><button type="button" data-a="reset">↺ Forfra</button><div class="ps-dots">' + dots + '</div></div>';
+      '<button type="button" data-a="next">Næste ›</button><button type="button" data-a="reset">↺ Forfra</button><button type="button" data-a="sound"></button><div class="ps-dots">' + dots + '</div></div>';
     w.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
       if (a === 'play') play();
-      else { stop(); if (a === 'prev') go(step - 1); if (a === 'next') go(step + 1); if (a === 'reset') go(0); }
+      else if (a === 'sound') {
+        sound = !sound;
+        try { localStorage.setItem('tl_ps_sound', sound ? '1' : '0'); } catch (err) { /* */ }
+        if (!sound) hush();
+        if (playing) speak(step, advance);
+        render();
+      } else {
+        stop();
+        if (a === 'prev') go(step - 1); if (a === 'next') go(step + 1); if (a === 'reset') go(0);
+        if (sound) speak(step, null);
+      }
     });
     root = w; step = 0; render();
     return w;
