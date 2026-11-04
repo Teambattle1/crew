@@ -134,22 +134,106 @@
     return h;
   }
 
-  var root, step = 0, timer = null;
+  /* Oplæsning: ElevenLabs via Eventdays edge function ef-tts (samme som Eventday-appen),
+     browserens egen stemme som reserve. Lyd til/fra huskes i browseren. */
+  var TTS_URL = 'https://ilbjytyukicbssqftmma.supabase.co/functions/v1/ef-tts';
+  var TTS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsYmp5dHl1a2ljYnNzcWZ0bW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ4MzA0NjEsImV4cCI6MjA3MDQwNjQ2MX0.I_PWByMPcOYhWgeq9MxXgOo-NCZYfEuzYmo35XnBFAY';
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  var sound = true; try { sound = localStorage.getItem('ps-sound') !== '0'; } catch (e) {}
+  var ttsCache = {}, elevenOk = true, player = null, sayTok = 0;
+  var hasSynth = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+
+  function speechText(i) {
+    var d = document.createElement('div'); d.innerHTML = STEPS[i].cap;
+    return d.textContent.replace(/×\s*/g, ' gange ').replace(/\s·\s/g, '. ').replace(/(\d)-(?=\d)/g, '$1, ').replace(/"/g, '').replace(/\bFx\b/g, 'For eksempel').replace(/\bosv\./g, 'og så videre.').replace(/\s+/g, ' ').trim();
+  }
+  function fetchTTS(text) {
+    if (!elevenOk) return Promise.resolve(null);
+    if (ttsCache[text]) return ttsCache[text];
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    var pr = fetch(TTS_URL, {
+      method: 'POST', signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'Content-Type': 'application/json', apikey: TTS_KEY, Authorization: 'Bearer ' + TTS_KEY },
+      body: JSON.stringify({ text: text })
+    }).then(function (r) {
+      var ct = r.headers.get('content-type') || '';
+      if (!r.ok || ct.indexOf('json') > -1) {
+        return r.json().catch(function () { return {}; }).then(function (j) { if (j && j.error === 'not_configured') elevenOk = false; return null; });
+      }
+      return r.blob().then(function (b) { return URL.createObjectURL(b); });
+    }).catch(function () { return null; }).then(function (u) { clearTimeout(to); if (!u) delete ttsCache[text]; return u; });
+    ttsCache[text] = pr;
+    return pr;
+  }
+  function hush() {
+    sayTok++;
+    if (player) { try { player.onended = player.onerror = null; player.pause(); } catch (e) {} }
+    if (hasSynth) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function sayBrowser(text, fin, tok) {
+    if (!hasSynth || tok !== sayTok) { fin(); return; }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'da-DK'; u.rate = 1.05;
+      u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+      setTimeout(fin, 2000 + text.length * 90); // Safari melder ikke altid onend
+    } catch (e) { fin(); }
+  }
+  function say(text, done) {
+    hush();
+    var tok = sayTok, fired = false;
+    function fin() { if (fired || tok !== sayTok) return; fired = true; if (done) done(); }
+    fetchTTS(text).then(function (url) {
+      if (tok !== sayTok) return;
+      if (!url || !player) { sayBrowser(text, fin, tok); return; }
+      player.onended = fin;
+      player.onerror = function () { sayBrowser(text, fin, tok); };
+      player.src = url;
+      var pp = player.play();
+      if (pp && pp.catch) pp.catch(function () { sayBrowser(text, fin, tok); });
+    });
+  }
+
+  var root, step = 0, timer = null, playing = false;
   function render() {
     var shown = {};
     for (var i = 0; i <= step; i++) STEPS[i].fill.forEach(function (k) { shown[k] = 1; });
     root.querySelectorAll('.ps .v').forEach(function (el) { el.classList.toggle('on', !!shown[el.getAttribute('data-k')]); });
     root.querySelector('.ps-cap').innerHTML = (step + 1) + '/' + STEPS.length + ' · ' + STEPS[step].cap;
     root.querySelectorAll('.ps-dots span').forEach(function (d, j) { d.classList.toggle('on', j === step); });
-    root.querySelector('[data-a="play"]').textContent = timer ? '❚❚ Pause' : '▶ Afspil';
+    root.querySelector('[data-a="play"]').textContent = playing ? '❚❚ Pause' : '▶ Afspil';
+    var sb = root.querySelector('[data-a="sound"]');
+    sb.textContent = sound ? '🔊 Lyd til' : '🔇 Lyd fra'; sb.setAttribute('aria-pressed', sound ? 'true' : 'false');
   }
   function go(n) { step = Math.max(0, Math.min(STEPS.length - 1, n)); render(); }
-  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function stop() { playing = false; if (timer) { clearTimeout(timer); timer = null; } hush(); }
+  // Læs det aktuelle trin op; videre til næste trin når oplæsningen er slut (uden lyd: efter 4,5 sek)
+  function loop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    var s = step;
+    function next() {
+      if (!playing || step !== s) return;
+      timer = setTimeout(function () {
+        timer = null; if (!playing) return;
+        if (step >= STEPS.length - 1) { playing = false; render(); return; }
+        go(step + 1); loop();
+      }, sound ? 900 : 4500);
+    }
+    if (sound) { say(speechText(s), next); if (s + 1 < STEPS.length) fetchTTS(speechText(s + 1)); }
+    else { hush(); next(); }
+  }
   function play() {
-    if (timer) { stop(); render(); return; }
+    if (playing) { stop(); render(); return; }
     if (step >= STEPS.length - 1) step = -1;
+    playing = true;
     go(step + 1);
-    timer = setInterval(function () { if (step >= STEPS.length - 1) { stop(); render(); return; } go(step + 1); }, 4500);
+    loop();
+  }
+  function toggleSound() {
+    sound = !sound;
+    try { localStorage.setItem('ps-sound', sound ? '1' : '0'); } catch (e) {}
+    if (playing) loop(); else if (sound) say(speechText(step)); else hush();
     render();
   }
 
@@ -158,11 +242,13 @@
     var dots = ''; for (var i = 0; i < STEPS.length; i++) dots += '<span></span>';
     w.innerHTML = '<div class="ps-cap" aria-live="polite"></div><div class="ps-scroll">' + build() + '</div>' +
       '<div class="ps-ctrl"><button type="button" data-a="prev">‹ Forrige</button><button type="button" class="pri" data-a="play"></button>' +
-      '<button type="button" data-a="next">Næste ›</button><button type="button" data-a="reset">↺ Forfra</button><div class="ps-dots">' + dots + '</div></div>';
+      '<button type="button" data-a="next">Næste ›</button><button type="button" data-a="reset">↺ Forfra</button>' +
+      '<button type="button" data-a="sound" aria-pressed="true"></button><div class="ps-dots">' + dots + '</div></div>';
     w.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
       if (a === 'play') play();
-      else { stop(); if (a === 'prev') go(step - 1); if (a === 'next') go(step + 1); if (a === 'reset') go(0); }
+      else if (a === 'sound') toggleSound();
+      else { stop(); if (a === 'prev') go(step - 1); if (a === 'next') go(step + 1); if (a === 'reset') go(0); if (sound) say(speechText(step)); }
     });
     root = w; step = 0; render();
     return w;
@@ -175,6 +261,10 @@
     window.__psStop = stop;
     frame.classList.remove('vm-img');
     if (mode === 'anim') {
+      // Lås lyden op i selve klikket (kræves af iPhone/Safari før automatisk afspilning)
+      if (!player && window.Audio) player = new Audio();
+      if (player) { try { player.src = SILENT; var u = player.play(); if (u && u.catch) u.catch(function () {}); } catch (e) {} }
+      if (sound) fetchTTS(speechText(0));
       frame.classList.add('vm-free');
       frame.innerHTML = ''; frame.appendChild(animationNode());
       window.openModal('Sådan udfyldes pointskemaet');
