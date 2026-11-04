@@ -225,7 +225,7 @@ header{position:relative}
 .bane span small{font-family:var(--mono);font-size:.68rem;font-weight:500;color:var(--clay);text-transform:none}
 .bane:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
 .obst{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.obst div{background:var(--clay-soft);border-radius:4px;padding:6px 8px;font-size:.82rem;font-weight:600;line-height:1.15}
+.obst .st{background:var(--clay-soft);border-radius:4px;font-size:.82rem;font-weight:600;line-height:1.15}.obst summary{list-style:none;cursor:pointer;padding:6px 8px;position:relative}.obst summary::-webkit-details-marker{display:none}.obst summary::after{content:"+";position:absolute;top:6px;right:8px;color:var(--clay);font-weight:800}.obst .st[open]{grid-column:1/-1;outline:2px solid var(--clay)}.obst .st[open] summary::after{content:"\2212"}.obst summary:focus-visible{outline:2px solid var(--clay);outline-offset:2px}.obst .st p{padding:0 10px 10px;font-weight:500;font-size:.95rem;line-height:1.45}.obst-h{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.05rem;margin:4px 0 -4px}.obst-h small{font-family:var(--body);text-transform:none;font-weight:500;color:var(--muted);font-size:.8rem;margin-left:8px}
 .obst b{display:block;font-family:var(--display);font-size:1.4rem;font-weight:800;color:var(--clay);line-height:1}
 .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .roles div{border:1px solid var(--line);border-top:3px solid var(--clay);border-radius:4px;padding:8px 10px;font-size:.85rem;line-height:1.3}
@@ -236,7 +236,7 @@ header{position:relative}
 .formula i{font-style:normal;font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--clay)}
 @media (max-width:820px){.obst{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:560px){.bane-imgs,.roles{grid-template-columns:1fr}.obst{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.obst{grid-template-columns:repeat(7,minmax(0,1fr))}.roles{grid-template-columns:repeat(3,1fr)}}
+@media print{.obst .st{grid-column:auto!important}.obst .st p{display:block}.obst{grid-template-columns:repeat(7,minmax(0,1fr))}.roles{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -324,8 +324,13 @@ header{position:relative}
       <button type="button" class="bane" data-img="bane-finale.png" data-title="Banelayout · Finale"><img src="bane-finale.png" alt="Banelayout Finale: 1 lille-slalom, 2 The Square, 3 3-top, 5 stor-slalom, 6 The Sequence"><span>Finale <small>Tryk for at forstørre</small></span></button>
     </div>
     <img class="print-only" src="bane-qualifying.png" alt="" style="width:60%">
+    <p class="obst-h">Qualifying <small>Tryk på et felt for at se, hvordan det køres</small></p>
     <div class="obst num">
-      <div><b>1</b>Smal slalom</div><div><b>2</b>The Square</div><div><b>3</b>3-toppene</div><div><b>4</b>PAC-MAN</div><div><b>5</b>Stor-slalom</div><div><b>6</b>Regnbuen</div><div><b>7</b>8-tallet</div>
+      <details class="st"><summary><b>1</b>Smal slalom</summary><p>Kør slalom ind og ud mellem de 6 hvide og orange kegler. Lav fart og små drej – kig frem mod næste kegle, ikke ned på hjulene.</p></details><details class="st"><summary><b>2</b>The Square</summary><p>Kør ind i firkanten mellem de grønne og gule kegler. Drej 360° rundt om hver af de 2 lilla kegler i midten (pilene på tegningen), og kør ud i den anden ende. Drej tæt på keglen, ikke i stor bue.</p></details><details class="st"><summary><b>3</b>3-toppene</summary><p>4 grupper med 3 kegler. Kør hele vejen rundt om én gruppe ad gangen, før I tager den næste. Keglerne står tæt, så hold farten nede.</p></details><details class="st"><summary><b>4</b>PAC-MAN</summary><p>Følg den bugtede gang mellem de røde og hvide kegler fra top til bund, som en bane i PAC-MAN. Bliv inde i gangen hele vejen uden at ramme kegler.</p></details><details class="st"><summary><b>5</b>Stor-slalom</summary><p>Bred slalom skiftevis rundt om de hvide og de gule kegler. Her er der plads til store buer og lidt mere fart.</p></details><details class="st"><summary><b>6</b>Regnbuen</summary><p>10 kegler i hver sin farve i 2 rækker. Kør slalom gennem rækkerne uden at røre keglerne – farverne gør det let at se, hvor man er.</p></details><details class="st"><summary><b>7</b>8-tallet</summary><p>Kør et helt 8-tal rundt om de 2 mørkeblå kegler. Den gule kegle i midten er krydspunktet, hvor I skifter retning.</p></details>
+    </div>
+    <p class="obst-h">Finale</p>
+    <div class="obst num">
+      <details class="st"><summary><b>1</b>Lille-slalom</summary><p>Som smal slalom, men med 5 kegler. Slalom ind og ud mellem de hvide og orange kegler i roligt tempo.</p></details><details class="st"><summary><b>2</b>The Square</summary><p>Samme som i Qualifying: kør ind i firkanten, drej 360° rundt om hver lilla kegle, og kør ud i den anden ende.</p></details><details class="st"><summary><b>3</b>3-top</summary><p>4 grupper med 3 kegler og kun 30–70 cm mellem keglerne. Start med gruppen mod midten, og kør rundt om én gruppe ad gangen. Smalt – hold styret roligt.</p></details><details class="st"><summary><b>4</b>PAC-MAN</summary><p>Følg den bugtede gang mellem de røde og hvide kegler. I finalen er gangen tættere, så kør langsomt og præcist.</p></details><details class="st"><summary><b>5</b>Stor-slalom</summary><p>Bred slalom skiftevis rundt om de hvide og de gule kegler. Store buer, lidt mere fart.</p></details><details class="st"><summary><b>6</b>The Sequence</summary><p>2 felter med 9 farvede kegler (3×3) med 3–5 meters afstand. Captain viser et af de 5 laminerede A5-kort med en farverækkefølge, og driveren kører rundt om keglerne i præcis den rækkefølge. Forkert kegle tæller som fejl.</p></details>
     </div>
     <ul>
       <li>Opstil keglerne i de <b>samme farver</b> som på tegningen. Start/slut er til venstre for de 2 orange kegler.</li>
@@ -668,6 +673,7 @@ var VIDEOS=[
 })();
 </script>
 
+<script>document.querySelectorAll(".obst .st").forEach(function(d){d.addEventListener("toggle",function(){if(d.open)document.querySelectorAll(".obst .st[open]").forEach(function(o){if(o!==d)o.open=false;});});});</script>
 <script src="pointskema.js"></script>
 </body>
 </html>
