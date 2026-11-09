@@ -1,0 +1,505 @@
+<title>TeamPlay Crewmanual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: samme feltmanual som TeamLazer – TeamBattle-orange som accent, kulsort fra PLAYZONE-designet */
+:root{
+  --bg:#F4F3F1; --surface:#FFFFFF; --ink:#1E1E1E; --muted:#5F5C58; --line:#DDDAD5;
+  --play:#E8551F; --play-soft:#FDE6DA; --warn:#B4232F; --warn-soft:#FBE3E5;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141414; --surface:#1E1E1E; --ink:#EDEBE8; --muted:#A39F99; --line:#33312F;
+  --play:#F26A36; --play-soft:#3B2216; --warn:#F0606C; --warn-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141414; --surface:#1E1E1E; --ink:#EDEBE8; --muted:#A39F99; --line:#33312F;
+  --play:#F26A36; --play-soft:#3B2216; --warn:#F0606C; --warn-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--play);font-weight:600}
+a:focus-visible,button:focus-visible{outline:2px solid var(--play);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:auto 1.3fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header .logo{width:132px;border-radius:8px;display:block;background:#222}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--play)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px;flex-wrap:wrap}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--play)}
+
+/* Advarsel / fokus */
+.alert{background:var(--play-soft);border:1px solid var(--play);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--play);line-height:1;grid-row:span 2}
+.alert h3{color:var(--play)}
+.alert .script{grid-column:1/-1;margin:6px 0 0;padding:12px 16px;background:var(--surface);border-left:3px solid var(--play);border-radius:0 4px 4px 0;font-size:.95rem;font-style:italic;max-width:80ch}
+.alert .script b{font-style:normal;color:var(--play)}
+.alert.warn{background:var(--warn-soft);border-color:var(--warn)}.alert.warn h3{color:var(--warn)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--play);padding-top:3px;width:22px}
+
+/* Videoer */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--line);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--muted)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--warn)}
+@media (max-width:820px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:focus-visible+span.box{outline:2px solid var(--play);outline-offset:2px}
+.checks input:checked+span.box{background:var(--play);border-color:var(--play)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Rum-diagram */
+.lane svg{width:100%;height:auto;display:block;min-width:560px}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--play-soft)}.timeline .c{background:var(--play);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Rundeflow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--play);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.step .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.step h3{font-size:1.45rem;text-transform:uppercase}
+.step p{font-size:.92rem}
+
+/* Stationer */
+.filter{display:flex;flex-wrap:wrap;gap:6px}
+.filter button{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.st{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.st header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.st h3{font-size:1.45rem;text-transform:uppercase}
+.st .kind{font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.st .chips{display:flex;flex-wrap:wrap;gap:6px}
+.st .chip{font-family:var(--mono);font-size:.72rem;background:var(--play-soft);padding:2px 7px;border-radius:3px}
+.st p{font-size:.9rem}
+.st .win{font-size:.85rem;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.st .win b{color:var(--play)}
+.st.todo{border-style:dashed}
+.st.todo .win{color:var(--warn)}
+.st[hidden]{display:none}
+.st table{font-size:.82rem}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.68rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+.open li{font-size:.92rem}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:900px){
+  header{grid-template-columns:auto 1fr}
+  header .facts{grid-column:1/-1}
+  .stations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  header{grid-template-columns:1fr}
+  header .logo{width:96px}
+  .grid,.stations,.flow{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .card,.st,.step,.alert{break-inside:avoid}
+  .reset,.filter{display:none}
+  .st[hidden]{display:flex}
+  .pb{break-before:page}
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <img class="logo" alt="PLAYZONE by TeamBattle" src="data:image/jpeg;base64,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">
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition jan. 2026</div>
+    <h1>Team<span>Play</span><br>Crewmanual</h1>
+    <p class="lead">En festlig tour de force af minigames i head-to-head battles. En turneringsplan bestemmer, hvem der møder hvem på hvilken station i hver runde. Let stemning, men konkurrencen er reel.</p>
+  </div>
+  <div class="facts num">
+    <div><b>80</b><small>minutters afvikling</small></div>
+    <div><b>6</b><small>runder à ca. 10 min</small></div>
+    <div><b>4</b><small>deltagere pr. team</small></div>
+    <div><b>≤8</b><small>stationer (fra 4 hold)</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="alert">
+  <div class="big">48t</div>
+  <h3>Ring til kunden senest 48 timer før</h3>
+  <p>Afstem det, der står i app'en: antal hold, lokale, borde og hvilke stationer der er valgt. Ring <b>ikke</b> til location, medmindre du specifikt har fået besked på det.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <p class="eyebrow" style="margin-top:-4px">Opdatér app'en på lageret: er der ændringer til dagens opgave?</p>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>Dagens stationer</b> jf. app'en, pakket i flightcasene</span></label></li>
+      <li class="sub">Stationerne varierer fra event til event. Tjek altid i app'en, hvilke der skal med</li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t">Skal <b>lysbordet</b> med? Så husk ledningen!</span></label></li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>2 foldeborde + 1 højbord</b> pr. station</span></label></li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>Pointboard</b> til hver station</span></label></li>
+      <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>JBL-højttaler</b> eller soundbox (husk batteriet)</span></label></li>
+      <li><label><input type="checkbox" id="u8"><span class="box"></span><span class="t"><b>Tablet</b> til scoring, opladet</span></label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Ankomst på location</h3>
+    <ul>
+      <li>Find konferencecrew eller kundens kontaktperson.</li>
+      <li>Få anvist lokale. Fortæl crew'et, hvad der er aftalt i app'en. De ved det ikke altid.</li>
+      <li>Er pladsen for lille, så find en løsning <b>før</b> kunden kommer. Vi har ikke krav på andre rum.</li>
+      <li>Står du i et andet rum end kundens plenum: send en SMS til kunden om, hvor de finder dig.</li>
+      <li>Tænd musikken svagt som det første.</li>
+    </ul>
+    <h3 style="margin-top:6px">Musik</h3>
+    <ul>
+      <li>Spiller, når gæsterne kommer, så der er et lydtæppe.</li>
+      <li>Sluk under velkomst og alle fællesinstruktioner.</li>
+      <li>Tænd igen, når de går i gang på stationerne, og mens der pakkes ned.</li>
+    </ul>
+    <p class="eyebrow">Playliste: "MUSIK 1" (QR-kode i crewguiden) · Smartwatch kan styre Spotify</p>
+  </div>
+
+  <div class="card full lane">
+    <h3>Opsætning af stationer</h3>
+    <div class="scroll">
+    <svg viewBox="0 0 900 260" role="img" aria-label="Rumdiagram: stationerne spredt rundt i lokalet, hver med cafébord og pointboard, mødeborde skubbet til side, instruktøren i midten">
+      <rect x="10" y="10" width="880" height="240" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <text class="m" x="24" y="32">LOKALE · skub mødeborde og stole til side</text>
+      <g fill="var(--surface)" stroke="var(--ink)" stroke-width="2">
+        <rect x="60" y="60" width="130" height="62" rx="6"/><rect x="290" y="50" width="130" height="62" rx="6"/>
+        <rect x="520" y="50" width="130" height="62" rx="6"/><rect x="730" y="60" width="130" height="62" rx="6"/>
+        <rect x="60" y="165" width="130" height="62" rx="6"/><rect x="290" y="175" width="130" height="62" rx="6"/>
+        <rect x="520" y="175" width="130" height="62" rx="6"/><rect x="730" y="165" width="130" height="62" rx="6"/>
+      </g>
+      <g style="font-weight:700" text-anchor="middle">
+        <text x="125" y="90">Station 1</text><text x="355" y="80">Station 2</text><text x="585" y="80">Station 3</text><text x="795" y="90">Station 4</text>
+        <text x="125" y="195">Station 5</text><text x="355" y="205">Station 6</text><text x="585" y="205">Station 7</text><text x="795" y="195">Station 8</text>
+      </g>
+      <g class="m" text-anchor="middle">
+        <text x="125" y="108">café + pointboard</text><text x="355" y="98">café + pointboard</text><text x="585" y="98">café + pointboard</text><text x="795" y="108">café + pointboard</text>
+        <text x="125" y="213">café + pointboard</text><text x="355" y="223">café + pointboard</text><text x="585" y="223">café + pointboard</text><text x="795" y="213">café + pointboard</text>
+      </g>
+      <circle cx="470" cy="144" r="18" fill="var(--play)"/>
+      <text x="470" y="149" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:12px">DIG</text>
+      <path d="M440 144 H 200 M500 144 H 720" stroke="var(--play)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+      <text class="m" x="470" y="130" text-anchor="middle">du roterer</text>
+    </svg>
+    </div>
+    <ul>
+      <li>Alle dagens stationer stilles <b>godt spredt</b> i rummet, så holdene ikke forstyrrer hinanden.</li>
+      <li>Hver station får et cafébord og et pointboard.</li>
+      <li>Regn med ca. 30 min til opsætning, +15 min hvis der ikke er borde i lokalet.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-setup">opsætning</a></p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:30">Opsætning</div>
+    <div class="b" style="flex:8">Velkomst</div>
+    <div class="c" style="flex:80">6 runder</div>
+    <div class="b" style="flex:7">Kåring</div>
+    <div class="a" style="flex:15">Nedpakning</div>
+  </div>
+  <div class="tl-legend num">
+    <div><b>30 MIN</b>Opsætning af stationer (±15 min)</div>
+    <div><b>5 MIN</b>Velkomst og fordeling af lande</div>
+    <div><b>80 MIN</b>6 runder à ca. 10 min + skift</div>
+    <div><b>5 MIN</b>Ranking og top 3</div>
+    <div><b>15 MIN</b>Oprydning og nedpakning</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Velkomst: hold bliver til lande</h3>
+    <ul>
+      <li>Tildel de teams, kunden har lavet, et <b>land</b> hver. Sig, at de skal glemme deres holdnummer.</li>
+      <li>Byd velkommen, sig hvem du er, og at du glæder dig.</li>
+      <li>4 deltagere pr. team. Færre end 4 gør labyrinten svær at løse.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Intro: hyp dem op!</h3>
+    <ul>
+      <li>De næste 80 minutter battler de mod hinanden på vores PLAY-stationer.</li>
+      <li>En turneringsplan sender dem til en ny station og, så vidt muligt, en ny modstander i hver runde.</li>
+      <li>Hver battle varer små 10 minutter, og det er <b>dig</b>, der styrer tiden.</li>
+      <li>Fordel landene på stationerne, og bed dem hilse pænt på hinanden.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-intro">velkomst og intro</a></p>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Velkomst-replik</h3>
+  <blockquote class="script">"Velkommen til TeamPlay! I er ikke længere hold 1, 2 og 3. I er nu <b>[LAND]</b>. De næste 80 minutter skal I battle mod de andre lande i en ny PLAY-station hver runde. Hver battle varer cirka 10 minutter, og jeg styrer tiden. Ingen flytter sig, før jeg siger til."</blockquote>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">Sådan kører hver runde</h2><a class="eyebrow" href="#video-runde">Se video</a></div>
+<div class="flow">
+  <div class="step"><span class="no">TRIN 1</span><h3>Sæt i gang</h3><p>Gå rundt og start stationerne. Tag de letteste først, og forklar reglerne ved dem, der kræver det.</p></div>
+  <div class="step"><span class="no">TRIN 2</span><h3>Battle</h3><p>Ca. 10 minutter. Råb tiden op undervejs, så de ved, hvor meget der er tilbage.</p></div>
+  <div class="step"><span class="no">TRIN 3</span><h3>Motivér</h3><p>Rotér mellem stationerne og opmuntr. Men det er en balancegang: du er ikke i fokus.</p></div>
+  <div class="step"><span class="no">TRIN 4</span><h3>Notér vinder</h3><p>Gå til hver station og registrér resultatet i tablet'en: <b>sejr 3</b> · <b>uafgjort 1</b> · <b>tab 0</b>. Fortæl holdene, hvor de skal hen næste gang.</p></div>
+</div>
+
+<div class="alert warn" style="grid-template-columns:1fr">
+  <h3>Ingen flytter sig, før du siger til</h3>
+  <p>Skift sker først, når alle point er indsamlet fra alle stationer. Taber- og vinderhold skal være enige om, hvem der vandt battlen.</p>
+</div>
+
+<!-- STATIONER -->
+<div class="phase pb"><span class="tag">STATIONER</span><h2>PLAY-stationerne</h2></div>
+<div class="card full">
+  <div class="checks-head"><p style="font-size:.92rem">Regler fra AfterPlay-kortene. Stiplet kant = regler mangler stadig.</p></div>
+  <div class="filter" role="group" aria-label="Filtrér stationer">
+    <button type="button" data-f="all" aria-pressed="true">Alle</button>
+    <button type="button" data-f="kast" aria-pressed="false">Kast</button>
+    <button type="button" data-f="bord" aria-pressed="false">Bord</button>
+    <button type="button" data-f="todo" aria-pressed="false">Mangler regler</button>
+  </div>
+</div>
+
+<div class="stations">
+  <article class="st" data-k="kast"><header><h3>Stigegolf</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">4,5 m</span><span class="chip">3 bolaer/team</span></div>
+    <p>Kast bolaerne, så de vikler sig om en af de 3 tværpinde. Skiftevis, til alle har kastet.</p>
+    <p class="num">Øverst <b>3</b> · midt <b>2</b> · nederst <b>1</b> point</p>
+    <p class="win">Vinder: <b>først til 21</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Cornhole</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">6–8 m</span><span class="chip">4 poser/team</span><span class="chip">1–3 pers.</span></div>
+    <p>Underhåndskast mod brættet. <b>+3</b> gennem hullet, <b>+1</b> på brættet, <b>0</b> på jorden.</p>
+    <p>Kun differencen tæller. Kun ét hold scorer pr. runde.</p>
+    <p class="win">Vinder: <b>først til 21</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Toss</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">6 m</span><span class="chip">4 ringe/team</span><span class="chip">1–4 pers.</span></div>
+    <p>Kast på skift mod kassen. <b>3</b> point i midten, <b>1</b> point i kassen.</p>
+    <p>Kun differencen tæller, så ens kast udligner hinanden.</p>
+    <p class="win">Vinder: <b>først til 21</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Ring toss</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">2 teams</span><span class="chip">5 ringe/team</span></div>
+    <p>Hold 1 kaster alle 5 ringe mod pindene, derefter hold 2. Tæl point efter hver runde.</p>
+    <p class="num">Midterste pind <b>3</b> · yderste pinde <b>1</b></p>
+    <p class="win">Vinder: <b>bedst efter 8 runder</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Roller</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">2 teams</span><span class="chip">3 skiver/team</span></div>
+    <p>Rul skiverne på skift så tæt på midterpinden som muligt. Tætteste skive vinder, og har samme hold flere tættest på, tæller de med.</p>
+    <p>Står skiven op, gælder det højeste tal på skiven.</p>
+    <p class="win">Vinder: <b>først til 21</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Petanque</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">2–4 teams</span><span class="chip">3 kugler/team</span></div>
+    <p>Kom tættest på grisen, eller skyd modstanderens kugle væk. Holdet, der ikke ligger nærmest, kaster videre.</p>
+    <p>Kun ét hold scorer: 1 point pr. kugle nærmere end modstanderens nærmeste. Vinderen af runden starter næste.</p>
+    <p class="win">Vinder: <b>først til 13</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Kubb</h3><span class="kind">Kast</span></header>
+    <div class="chips num"><span class="chip">5 × 8–10 m</span><span class="chip">2–4 pr. team</span><span class="chip">6 pinde/team</span></div>
+    <p>Vælt modstanderens kubber og til sidst kongen. Alle 6 pinde kastes én ad gangen. Helikopterkast er forbudt.</p>
+    <p>Væltede kubber kastes ind på modstanderens halvdel og skal væltes først. Kongen væltes fra egen baglinje.</p>
+    <p class="win">Vinder: <b>holdet der vælter kongen</b></p></article>
+
+  <article class="st" data-k="kast"><header><h3>Paddlesmash</h3><span class="kind">Kast</span></header>
+    <div class="chips"><span class="chip">Se video</span></div>
+    <p>1 point, hvis bolden ikke kommer ud af nettet. 1 point, hvis bolden rammer jorden.</p>
+    <p class="win">Vinder: <b>først til 11</b></p></article>
+
+  <article class="st" data-k="bord"><header><h3>Mikado</h3><span class="kind">Bord</span></header>
+    <div class="chips"><span class="chip">2+ teams</span></div>
+    <p>Saml pinde op uden at røre eller flytte de andre. Rører du en anden, går turen videre. Mikado-pinden må bruges som værktøj.</p>
+    <div class="scroll"><table class="num"><thead><tr><th>Pind</th><th>Ringe</th><th>Point</th></tr></thead><tbody>
+      <tr><td><b>Mikado</b> ×1</td><td>blå spiral</td><td>20</td></tr>
+      <tr><td><b>Mandarin</b> ×5</td><td>blå-rød-blå</td><td>5</td></tr>
+      <tr><td><b>Bouzu</b> ×5</td><td>rød-blå-rød-blå</td><td>5</td></tr>
+      <tr><td><b>Samurai</b> ×15</td><td>blå-gul-rød</td><td>3</td></tr>
+      <tr><td><b>Kuli</b> ×15</td><td>blå-rød</td><td>2</td></tr></tbody></table></div>
+    <p class="win">Vinder: <b>flest point når alle pinde er samlet</b></p></article>
+
+  <article class="st" data-k="bord"><header><h3>4 på stribe</h3><span class="kind">Bord · 4 Rows</span></header>
+    <div class="chips"><span class="chip">2 teams</span><span class="chip">7 × 6 felter</span></div>
+    <p>Holdene placerer skiftevis en skive oppefra.</p>
+    <p class="win">Vinder: <b>første med 4 på stribe</b>, lodret, vandret eller diagonalt</p></article>
+
+  <article class="st" data-k="bord"><header><h3>Jenga</h3><span class="kind">Bord</span></header>
+    <div class="chips"><span class="chip">Hold eller individuelt</span></div>
+    <p>Byg tårnet. Træk én klods ad gangen, og læg den øverst. Derefter er det næstes tur.</p>
+    <p class="win">Vinder: <b>holdet der ikke vælter tårnet</b></p></article>
+
+  <article class="st todo" data-k="todo"><header><h3>Labyrinten</h3><span class="kind">Bord</span></header>
+    <div class="chips"><span class="chip">Kræver 4 pr. team</span></div>
+    <p>Samarbejdsopgave, hvor hele holdet skal styre sammen. Med færre end 4 er den svær at løse.</p>
+    <p class="win" style="color:var(--warn)">Regler og pointgivning mangler i kilderne</p></article>
+
+  <article class="st todo" data-k="todo"><header><h3>Lysbordet</h3><span class="kind">Bord</span></header>
+    <p>Kræver strøm. Husk ledningen ved ud- og hjemkørsel, og lysbordet skal altid ind på lageret.</p>
+    <p class="win">Regler mangler</p></article>
+
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Kåring: afslør ranglisten</h3>
+    <ul>
+      <li>Ranglisten er summen af point fra alle runder: sejr 3, uafgjort 1, tab 0.</li>
+      <li>Vis ranglisten, gerne på storskærm. Softwaren viser den <b>nedefra</b>, så de "dårligste" ses først, og top 3 er sløret.</li>
+      <li>Tryk på <b>"Afslør top 3"</b>, når tiden er inde. Top 3 annonceres med fanfare og landenes nationalsange.</li>
+      <li>Tak af, og sig at du håber, de har haft en sjov PLAY-oplevelse med TeamBattle.</li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-top3">afslør top 3</a></p>
+    <h3 style="margin-top:6px">Oprydning</h3>
+    <ul>
+      <li>Lad musikken spille, mens du pakker ned.</li>
+      <li>Alt gear i de tilhørende kasser og ned i flightcasene.</li>
+      <li>Gå en runde i lokalet, når bilen er pakket. <b>Husk ledningen til lysbordet!</b></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Tablet</b> til ladning</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Højttaler</b> til ladning</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Alt gear</b> ud af bilen og stillet pænt på lageret</span></label></li>
+      <li class="sub">Bor gearet i traileren i en periode, må det blive der</li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Lysbordet</b> altid ind på lageret, også fra traileren</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>Fejl og mangler</b> skrevet i evalueringen</span></label></li>
+    </ul>
+    <p style="font-size:.9rem;margin-top:4px">Gearet skal virke og være klar til den næste, der skal bruge det.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gode råd</h3>
+    <div class="tip"><b class="n">01</b><span>Start de stationer, der giver sig selv, først. Så har du ro til at forklare dem, der kræver gennemgang.</span></div>
+    <div class="tip"><b class="n">02</b><span>Flere runder end hold? Så kan holdene ikke møde en ny modstander hver gang. Forbered dem på det.</span></div>
+    <div class="tip"><b class="n">03</b><span>Du styrer tiden. Brug det til at skabe fleksibilitet, hvis en station trækker ud.</span></div>
+    <div class="tip"><b class="n">04</b><span>Er I flere instruktører, så aftal hvem der styrer musikken.</span></div>
+  </div>
+  <div class="card">
+    <h3>Mangler i manualen</h3>
+    <ul class="open">
+      <li>Regler for Labyrinten og Lysbordet</li>
+      <li>Pitchcar-banen og puckbordet ligger som billeder i mappen, men står ikke i crewguiden</li>
+      <li>YouTube-links til alle videoer</li>
+    </ul>
+  </div>
+</div>
+
+<div class="alert warn" style="grid-template-columns:1fr">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>TeamBattle: <b class="num">40 27 40 27</b></span><span>booking@teambattle.dk · så kan vi nå at fixe det.</span></div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">Pladsholdere</span></div>
+  <div class="videos">
+    <a class="video" id="video-setup" href="#video-setup"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Opsætning af stationer</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-intro" href="#video-intro"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Velkomst og intro</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-runde" href="#video-runde"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Sådan kører en runde</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-tablet" href="#video-tablet"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Scoring i tablet</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-labyrint" href="#video-labyrint"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Labyrinten</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-lysbord" href="#video-lysbord"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Lysbordet</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-paddle" href="#video-paddle"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Paddlesmash</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video" id="video-top3" href="#video-top3"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Afslør top 3</b><span>Mangler YouTube-link</span></div></a>
+  </div>
+</div>
+
+<footer>Komprimeret udgave af TeamPLAY CrewGuide (jan. 2026), AfterPlay-regelkort, PLAYZONE-design og produktbeskrivelse (DK).</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='teamplay-checks', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  document.querySelectorAll('.checks input[type=checkbox]').forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;save()});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-list="'+btn.dataset.reset+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      save();
+    });
+  });
+  var btns=document.querySelectorAll('.filter button');
+  btns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var f=btn.dataset.f;
+      btns.forEach(function(x){x.setAttribute('aria-pressed',x===btn?'true':'false')});
+      document.querySelectorAll('.st').forEach(function(s){s.hidden=!(f==='all'||s.dataset.k===f)});
+    });
+  });
+})();
+</script>
