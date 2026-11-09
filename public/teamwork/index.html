@@ -1,0 +1,483 @@
+<title>TeamWork Crewmanual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: feltmanual i TeamLazer-stil */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#18231D; --muted:#5B6A61; --line:#D8DED9;
+  --clay:#E2621B; --clay-soft:#FCE7DA; --laser:#C8202F; --laser-soft:#FBE3E5;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay)}
+
+/* Sikkerhed */
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--laser);line-height:1;grid-row:span 2}
+.alert h3{color:var(--laser)}
+.alert .script{grid-column:1/-1;margin:6px 0 0;padding:12px 16px;background:var(--surface);border-left:3px solid var(--laser);border-radius:0 4px 4px 0;font-size:.95rem;font-style:italic;max-width:80ch}
+.alert .script b{font-style:normal;color:var(--laser)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+
+/* Videoer */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--ink);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--clay)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--bg);opacity:.7}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.video.pending .thumb{background:var(--line)}
+.video.pending .thumb::before{background:var(--muted)}
+.video.pending .meta span{color:var(--laser)}
+.video:hover .thumb::before{transform:scale(1.08)}
+.video:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+@media (max-width:820px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Bane */
+.lane svg{width:100%;height:auto;display:block}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Runder */
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.round{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.round .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.round h3{font-size:1.6rem;text-transform:uppercase}
+.round .duer{font-family:var(--mono);font-size:.8rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.round p{font-size:.92rem}
+.round .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+
+/* Point */
+.podium{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;max-width:420px}
+.podium div{background:var(--ink);color:var(--bg);text-align:center;border-radius:4px 4px 0 0;font-family:var(--display);font-weight:800;font-size:1.6rem;padding-top:6px}
+.podium small{display:block;font-family:var(--mono);font-size:.62rem;font-weight:500;opacity:.75;padding-bottom:6px}
+.podium div:nth-child(1){height:110px;background:var(--clay)}.podium div:nth-child(2){height:92px}.podium div:nth-child(3){height:76px}.podium div:nth-child(4){height:60px}.podium div:nth-child(5){height:46px}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.links a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500}
+.links a span{font-family:var(--mono);font-size:.72rem;color:var(--clay)}
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid,.rounds,.links{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .card,.round,.alert{break-inside:avoid}
+  .reset{display:none}
+  .pb{break-before:page}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+/* TeamWork-tilføjelser */
+.mission{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mission .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.mission h3{font-size:1.5rem;text-transform:uppercase}
+.mission .gear{font-family:var(--mono);font-size:.75rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.mission p,.mission li{font-size:.92rem}
+.mission ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.mission li::marker{color:var(--clay)}
+.mission .win{font-size:.88rem;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.mission .win b{color:var(--clay)}
+.missions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;font-size:.92rem}
+.lib div{border-bottom:1px solid var(--line);padding:6px 0;display:flex;gap:10px}
+.lib b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);width:24px;padding-top:2px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.role{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.role h3{font-size:1.4rem;text-transform:uppercase}
+.role .badge{font-family:var(--mono);font-size:.7rem;color:var(--clay);letter-spacing:.1em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.flow div{padding:12px 14px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.flow div:last-child{border-right:0}
+.flow b{font-family:var(--display);font-size:1.25rem;font-weight:700}
+.flow small{font-family:var(--mono);font-size:.68rem;color:var(--clay);letter-spacing:.08em}
+.flow span{font-size:.88rem;color:var(--muted)}
+.score{display:flex;gap:12px;flex-wrap:wrap}
+.score div{flex:1 1 120px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:center}
+.score b{display:block;font-family:var(--display);font-size:2.4rem;font-weight:800;line-height:1;color:var(--clay)}
+.score small{font-size:.82rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--clay);padding-left:10px}
+.video.live .thumb{background:var(--clay)}
+.video.live .thumb::before{background:var(--ink)}
+@media (max-width:820px){.missions{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div:nth-child(2){border-right:0}.flow div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media (max-width:560px){.missions,.lib,.roles,.flow{grid-template-columns:1fr}.flow div{border-right:0;border-bottom:1px solid var(--line)}}
+@media print{.mission,.role{break-inside:avoid}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition 2024</div>
+    <h1>Team<span>Work</span><br>Crewmanual</h1>
+    <p class="lead">En tour de force af minigames og head2head-dyster. Hvert hold er et land, og i hver mission kæmper to lande mod hinanden. Højt mentalt tempo, ikke ret fysisk, og intet er afgjort før sidste minut. Kan køre både inde og ude, og er ideel før eller efter middagen.</p>
+  </div>
+  <div class="facts num">
+    <div><b>60–90</b><small>minutter i alt</small></div>
+    <div><b>12+</b><small>deltagere</small></div>
+    <div><b>5–6</b><small>runder à 10–12 min</small></div>
+    <div><b>2</b><small>hold pr. dyst (head2head)</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>Missionskasser</b>: det aftalte antal missioner, der passer til gruppen</span></label></li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>Instruktørkasse</b>: laminerede holdnumre 1–50</span></label></li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t"><b>Flag og armbind</b> med nationaliteter (kaptajn + dommer pr. hold)</span></label></li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Højtaler / soundboks</b></span></label></li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>Højborde (ca. 10)</b> + orange duge, <b>sorte foldeborde (ca. 6)</b></span></label></li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>Kegler (ca. 40)</b> til startlinjer og baner</span></label></li>
+      <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>Clipboards</b> med pointskemaer, kaptajn- og dommerbriefs</span></label></li>
+      <li><label><input type="checkbox" id="u8"><span class="box"></span><span class="t"><b>Stopure</b> til alle hold + kuglepenne</span></label></li>
+      <li><label><input type="checkbox" id="u9"><span class="box"></span><span class="t"><b>Tape</b>: malertape, farvet gaffa (9 farver), evt. kalkspray til ude</span></label></li>
+      <li><label><input type="checkbox" id="u10"><span class="box"></span><span class="t"><b>Ekstra</b>: Fast Fingers-rammer, Rubik's cubes, røde kopper, tusser</span></label></li>
+      <li><label><input type="checkbox" id="u11"><span class="box"></span><span class="t"><b>Lamineret billede</b> af The Maze-banen + øjenbind</span></label></li>
+      <li><label><input type="checkbox" id="u12"><span class="box"></span><span class="t"><b>Computer + tablet</b> med introvideo og pointsoftware</span></label></li>
+    </ul>
+    <p class="eyebrow" style="margin-top:4px">Inde? Husk afdækningspapir til gulvet (Steady Hands)</p>
+  </div>
+
+  <div class="card">
+    <h3>Opsætning på stedet</h3>
+    <ul>
+      <li>Én zone pr. mission. Stil <b>høje cafeborde med orange dug</b> op i hver zone.</li>
+      <li>Sæt <b>BattleZone-skilte</b> med missionsnavn på bordene.</li>
+      <li>Ét <b>dommerbord</b> til gamemasteren med tablet. Her afleverer kaptajnerne point efter hver runde.</li>
+      <li><b>Storskærm</b> med introvideo, nedtælling og live pointboard klar.</li>
+      <li>Markér startlinjer med kegler. Tegn kryds og bolle og The Maze op med tape (inde) eller kalkspray (ude).</li>
+      <li>Læg gameplan pr. land klar, så holdene kan se, hvor de skal hen i hver runde.</li>
+    </ul>
+    <p class="eyebrow">Spillerne logger ind: scan QR eller gå til <a href="https://eventday.dk">eventday.dk</a> → PLAYER (blå) → gamecode</p>
+    <p class="eyebrow">Video: <a href="#video-setup">opsætning af zoner</a></p>
+  </div>
+
+  <div class="card full">
+    <h3>To roller på hvert hold</h3>
+    <div class="roles">
+      <div class="role">
+        <span class="badge">ARMBIND · KAPTAJN</span>
+        <h3>Kaptajnen</h3>
+        <p>Holdets motivator: leder, fordeler og sørger for, at alle er med for at vinde.</p>
+        <ul>
+          <li>Scanner QR-koden og får holdet ind i spillet</li>
+          <li>Sikrer, at alle har forstået missionens regler før start</li>
+          <li>Tager tid under dysten</li>
+          <li>Bringer pointene til gamemasteren efter hver mission</li>
+        </ul>
+      </div>
+      <div class="role">
+        <span class="badge">ARMBIND · DOMMER</span>
+        <h3>Dommeren</h3>
+        <p>Sandhedens mester. Fair, ærlig og har clipboard med regler og scoreboard.</p>
+        <ul>
+          <li><b>Før:</b> bliver enig med modstanderens dommer om reglerne (bedst af 3 eller 5? Må de træne?)</li>
+          <li><b>Efter:</b> bliver enige om vinderen og hvert holds score</li>
+          <li>Udfylder det gule og grønne felt på dommerarket</li>
+          <li>Må gerne selv deltage, når der er tid</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Alle hold er navngivet efter et land (Danmark, Sverige, Norge, Finland, Tyskland, Frankrig, UK, Holland, Irland, Spanien, Italien, Grækenland). Armbindene har titlen på landets eget sprog.</p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan (eksempel: 6 hold, 5 runder)</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:10">Velkomst + intro</div>
+    <div class="c" style="flex:75">5 runder à 15 min</div>
+    <div class="a" style="flex:8">Kåring</div>
+  </div>
+  <div class="tl-legend num" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div><b>0–10 MIN</b>Introvideo, holddeling i lande, kaptajn og dommer vælges</div>
+    <div><b>75 MIN</b>10 min dyst + skift og pointaflevering pr. runde</div>
+    <div><b>5–10 MIN</b>Udregning, fair play-point og top 3</div>
+  </div>
+</div>
+
+<div class="card full">
+  <h3>Sådan kører hver runde</h3>
+  <div class="flow">
+    <div><small>01 · NEDTÆLLING</small><b>Find mission</b><span>Storskærmen: "Find jeres mission ved de orange borde. Vi starter om 3-2-1"</span></div>
+    <div><small>02 · REGLER</small><b>Dommere enes</b><span>De to dommere aftaler, hvordan reglerne tolkes</span></div>
+    <div><small>03 · DYST</small><b>10 minutter</b><span>Kaptajnerne tager tid. Tæt på at afslutte? Spil færdig</span></div>
+    <div><small>04 · POINT</small><b>Til gamemaster</b><span>Kaptajnen afleverer point. Livescoren opdateres</span></div>
+  </div>
+  <p class="eyebrow">Video: <a href="#video-nedtaelling">Haribo-nedtælling</a> · <a href="#video-point">pointsoftware</a></p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Point pr. dyst</h3>
+    <div class="score num">
+      <div><b>2</b><small>til vinderen</small></div>
+      <div><b>1+1</b><small>ved uafgjort</small></div>
+      <div><b>0</b><small>til taberen</small></div>
+    </div>
+    <ul>
+      <li>Dommerne noterer også hvert holds rå score (gule felt), så I kan skille hold ved pointlighed.</li>
+      <li>Til sidst uddeler gamemasteren <b>fair play-point</b> og offentliggør top 3.</li>
+    </ul>
+    <p class="note">Turneringsplanen i Excel (alle-mod-alle) kan sættes til andre pointtal. Brug 2/1/0 fra dommerbriefen, med mindre andet er aftalt.</p>
+  </div>
+  <div class="card">
+    <h3>Gameplan: alle mod alle</h3>
+    <div class="scroll">
+    <table class="num">
+      <thead><tr><th>Runde</th><th>Dyst A</th><th>Dyst B</th><th>Dyst C</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>DK–FR · M1</td><td>SE–DE · M2</td><td>NO–FI · M3</td></tr>
+        <tr><td><b>2</b></td><td>DK–DE · M3</td><td>FR–FI · M2</td><td>SE–NO · M1</td></tr>
+        <tr><td><b>3</b></td><td>DK–FI · M6</td><td>DE–NO · M5</td><td>FR–SE · M3</td></tr>
+        <tr><td><b>4</b></td><td>DK–NO · M2</td><td>SE–FI · M5</td><td>FR–DE · M4</td></tr>
+        <tr><td><b>5</b></td><td>DK–SE · M4</td><td>FR–NO · M6</td><td>DE–FI · M1</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--muted)">Eksempel fra Haribo-eventet (6 lande). Byg din egen med <b>TEAMWORK Turneringsplan 2024.xlsx</b>: tast holdnavne, og vælg format (fx 06x1).</p>
+  </div>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">Standardpakken: 6 missioner</h2><a class="eyebrow" href="#video-missioner">Se video</a></div>
+<div class="missions">
+  <div class="mission">
+    <span class="no">MISSION 1</span><h3>Tic-Tac-Golf</h3><span class="gear">Minigolfkøller · bolde i 2 farver</span>
+    <p>Kryds og bolle med golfbolde. Holdene skyder på skift en bold i egen farve ind i et felt.</p>
+    <ul><li>1 forsøg pr. tur, ny spiller pr. bold</li><li>Bolden må ikke røre stregerne</li><li>2 farver i samme felt er tilladt</li></ul>
+    <p class="win"><b>Vinder:</b> flest runder med 3 på stribe på 10 min.</p>
+  </div>
+  <div class="mission">
+    <span class="no">MISSION 2</span><h3>All 4 One</h3><span class="gear">4 på stribe · skiver</span>
+    <p>Stafet. Én fra hvert hold spiller sten-saks-papir. Vinderen har <b>5 sekunder</b> til at lægge en skive i 4 på stribe.</p>
+    <ul><li>For langsom? Skiven er tabt, og modstanderens kaptajn lægger den retur</li></ul>
+    <p class="win"><b>Vinder:</b> flest vundne spil 4 på stribe på 10 min.</p>
+  </div>
+  <div class="mission">
+    <span class="no">MISSION 3</span><h3>Top 100</h3><span class="gear">100 krus pr. hold</span>
+    <p>Byg det højeste fritstående tårn fra gulvet og op. Det skal stå <b>ustøttet</b>, når tiden løber ud.</p>
+    <ul><li>Krusene må vende begge veje</li><li>Sammenstablede krus tæller ikke</li></ul>
+    <p class="win"><b>Vinder:</b> flest krus i højden. Modstanderens kaptajn tæller.</p>
+  </div>
+  <div class="mission">
+    <span class="no">MISSION 4</span><h3>The Maze</h3><span class="gear">Minefelt · øjenbind</span>
+    <p>Blindfoldet gennem minefeltet, guidet af en kollega uden for banen. Én deltager pr. hold på banen ad gangen. Holdene starter i hver sin ende.</p>
+    <ul><li>Ikke træde på gul eller grøn</li><li>Ikke træde uden for banen</li><li>Ikke snyde med at kigge</li></ul>
+    <p class="win"><b>Vinder:</b> flest korrekte gennemførsler. Fejl = bagerst i køen.</p>
+  </div>
+  <div class="mission">
+    <span class="no">MISSION 5</span><h3>Multitasking</h3><span class="gear">Rappe fingre · Rubik's · verdenspuzzle</span>
+    <p>Løs så meget som muligt af tre opgaver på 10 min.</p>
+    <ul><li>Rappe fingre: kopiér dommerens billede, max 2 = <b>2 p</b> stk.</li><li>Rubik's cube: løs den røde side, max 5 = <b>2 p</b> stk.</li><li>Puzzle: hele rækker med hovedstæder, max 16 = <b>1 p</b> stk.</li></ul>
+    <p class="win"><b>Vinder:</b> flest point (max 30).</p>
+  </div>
+  <div class="mission">
+    <span class="no">MISSION 6</span><h3>FlyControl</h3><span class="gear">Droner · forhindringsbane</span>
+    <p>Et par minutters øvetid, og så skal dronerne flyves gennem forhindringsbanen efter dommerens anvisning.</p>
+    <p class="win"><b>Vinder:</b> flest gennemførte runder på 10 min.</p>
+  </div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Missionsbiblioteket</h3><span class="eyebrow">Byt ind efter gruppe og lokation</span></div>
+  <div class="lib">
+    <div><b class="n">01</b><span><b>Steady Hands</b>: markér 3 kryds pr. person på skydeskiven med tusch på en lang fiskestang. De 10 bedste markeringer tæller. 8 min.</span></div>
+    <div><b class="n">02</b><span><b>AlphaBeat</b>: stafet. Hæng 1-A-2-B-3-C… op på tørresnoren med klemmer. Hurtigste tid med alle 50 i rækkefølge.</span></div>
+    <div><b class="n">03</b><span><b>MemoryBox</b>: 30 sek. hver til at kigge i boksen (30 ting). Kryds flest korrekte genstande af, også form og farve. 8 min.</span></div>
+    <div><b class="n">04</b><span><b>Tic-Tac-Golf</b>: se mission 1.</span></div>
+    <div><b class="n">05</b><span><b>PadelBattle</b>: spil bolden mellem 2 spillere med bats og skyd den i baljen. Tennis 1 p, bordtennis 2 p, golf 3 p. 5 min.</span></div>
+    <div><b class="n">06</b><span><b>Fast Fingers</b>: 3 spillere laver 3 ens rammer efter billedet. Hurtigste samlede tid. Max 8 min.</span></div>
+    <div><b class="n">07</b><span><b>Rubik Master</b>: løs samme farveside på alle cubes. Start med hænderne på tidtageren. Max 8 min.</span></div>
+    <div><b class="n">08</b><span><b>The Maze</b>: se mission 4.</span></div>
+    <div><b class="n">09</b><span><b>Speedy Pigs</b>: kaste gris én mod én. Stop selv, eller mist alt hvis grisene rører hinanden. 8 min.</span></div>
+    <div><b class="n">10</b><span><b>Top 100</b>: se mission 3.</span></div>
+    <div><b class="n">11</b><span><b>All 4 One</b>: se mission 2.</span></div>
+    <div><b class="n">12</b><span><b>Around the World</b>: verdenspuzzle med hovedstæder (indgår også i Multitasking).</span></div>
+    <div><b class="n">13</b><span><b>Pinfight</b>: stafet. Flyt kugler med et sæt pinde, én kugle pr. tur. Flest kugler i modtagerkassen på 5 min.</span></div>
+  </div>
+  <p class="note">Brug <b>TeamWork sejre.xlsx</b> til at holde styr på, hvilke missioner hvert land har vundet.</p>
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Afslutning på stedet</h3>
+    <ul>
+      <li>Sidste runde: kaptajnerne afleverer point til gamemasteren.</li>
+      <li>Udregn slutscoren, og tildel fair play-point.</li>
+      <li>Offentliggør top 3 på storskærmen. Sig tak, og fremhæv samarbejdet på tværs af landene.</li>
+      <li>Saml armbind, flag og clipboards ind, før gæsterne går.</li>
+    </ul>
+    <h3 style="margin-top:6px">Gear-standard</h3>
+    <p>Gearet skal virke og være klar til den næste, der skal bruge det.</p>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Armbind og flag</b> er alle kommet retur</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Missionskasser</b> komplette (kopper, bolde, cubes, rammer, øjenbind)</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Droner og tablet</b> sat til ladning</span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Brugte pointskemaer</b> smidt ud, nye briefs i clipboards</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>Forbrug</b> genopfyldt (tape, tusser, papir)</span></label></li>
+      <li><label><input type="checkbox" id="h6"><span class="box"></span><span class="t"><b>Fejl og mangler</b> skrevet i evalueringen</span></label></li>
+    </ul>
+    <p style="font-weight:600;color:var(--laser);font-size:.92rem">Virker noget ikke til næste opgave? Ring hurtigst muligt, så vi kan nå at fixe det.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Indkøb og genopfyldning</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Mission</th><th>Forbrug</th></tr></thead>
+      <tbody>
+        <tr><td><b>Steady Hands</b></td><td>Tykke tusser, afdækningspapir, skydeskive</td></tr>
+        <tr><td><b>AlphaBeat</b></td><td>Tøjklemmer (200), tørresnor, spillekort</td></tr>
+        <tr><td><b>Tic-Tac-Golf</b></td><td>Farvede golfbolde (50), malertape, kalkspray</td></tr>
+        <tr><td><b>Top 100</b></td><td>Røde kopper</td></tr>
+        <tr><td><b>The Maze</b></td><td>Farvede prikker, øjenbind</td></tr>
+        <tr><td><b>Alle</b></td><td>Kuglepenne, papir, QR-print, pointskemaer</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Gode råd</h3>
+    <div class="tip"><b class="n">01</b><span>Lad dommerne aftale reglerne højt, før tiden starter. Det fjerner 90 % af diskussionerne bagefter.</span></div>
+    <div class="tip"><b class="n">02</b><span>Brug nedtællingen på storskærmen til skift. Den holder tempoet og samler holdene uden råb.</span></div>
+    <div class="tip"><b class="n">03</b><span>Hæng gameplanen pr. land op ved dommerbordet, så kaptajnerne selv kan finde næste zone.</span></div>
+    <div class="tip"><b class="n">04</b><span>Inde: tape The Maze og kryds og bolle op, før gæsterne kommer. Det tager længere tid end man tror.</span></div>
+    <div class="tip"><b class="n">05</b><span>Fair play-point er dit værktøj til at belønne god stemning. Brug dem.</span></div>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Spørgsmål eller udstyr der ikke virker?</h3>
+  <div class="contact"><span>TeamBattle: <b class="num">40 27 40 27</b></span><span>booking@teambattle.dk</span></div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Videomanual</h3><span class="eyebrow">Åbner på YouTube</span></div>
+  <div class="videos">
+    <a class="video live" id="video-nedtaelling" href="https://youtu.be/4IqZfDXb0e4"><div class="thumb"><small>YOUTUBE</small></div><div class="meta"><b>Nedtælling (Haribo)</b><span>youtu.be/4IqZfDXb0e4</span></div></a>
+    <a class="video pending" id="video-intro"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Introvideo til gæster</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-setup"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Opsætning af zoner</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-roller"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Kaptajn og dommer</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-missioner"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>De 6 missioner</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-maze"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>The Maze-banen</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-point"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Pointsoftware</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-hjem"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Pakning ved hjemkomst</b><span>Mangler YouTube-link</span></div></a>
+  </div>
+</div>
+
+<footer>Komprimeret udgave af TeamWork 2024: instruktørguide (feb 2024), dommer- og kaptajnbrief, pakkeliste, pakkeseddel, indkøbsliste, huskeliste ved hjemkomst, missionsbeskrivelser, gameplans (Haribo og Treade) og turneringsplan 2024.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='teamwork-checks';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  document.querySelectorAll('.checks input[type=checkbox]').forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-list="'+btn.dataset.reset+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    });
+  });
+})();
+</script>
