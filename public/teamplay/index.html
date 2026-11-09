@@ -124,6 +124,9 @@ header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem
 .st.todo{border-style:dashed}
 .st.todo .win{color:var(--warn)}
 .st[hidden]{display:none}
+.st ul.rules{margin:0;padding-left:18px;font-size:.9rem;display:flex;flex-direction:column;gap:3px}
+.st ul.rules li::marker{color:var(--play)}
+.st .setup{font-size:.82rem;color:var(--muted)}
 .st table{font-size:.82rem}
 
 table{border-collapse:collapse;width:100%;font-size:.9rem}
@@ -192,7 +195,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);paddi
     <ul class="checks" data-list="ud">
       <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>Dagens stationer</b> jf. app'en, pakket i flightcasene</span></label></li>
       <li class="sub">Stationerne varierer fra event til event. Tjek altid i app'en, hvilke der skal med</li>
-      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t">Skal <b>lysbordet</b> med? Så husk ledningen!</span></label></li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t">Skal <b>lysbordet</b> (Lightning Fast) med? Så husk ledningen!</span></label></li>
       <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>2 foldeborde + 1 højbord</b> pr. station</span></label></li>
       <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>Pointboard</b> til hver station</span></label></li>
       <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>JBL-højttaler</b> eller soundbox (husk batteriet)</span></label></li>
@@ -314,66 +317,111 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);paddi
 </div>
 
 <!-- STATIONER -->
-<div class="phase pb"><span class="tag">STATIONER</span><h2>PLAY-stationerne</h2></div>
+<div class="phase pb"><span class="tag">STATIONER</span><h2>De 10 PlayZones</h2></div>
 <div class="card full">
-  <div class="checks-head"><p style="font-size:.92rem">Regler fra AfterPlay-kortene. Stiplet kant = regler mangler stadig.</p></div>
+  <p style="font-size:.92rem">Standardrækkefølgen fra play.eventday.dk. Pakken vælges i app'en, så hvilke zoner der er med, varierer fra event til event.</p>
   <div class="filter" role="group" aria-label="Filtrér stationer">
     <button type="button" data-f="all" aria-pressed="true">Alle</button>
-    <button type="button" data-f="kast" aria-pressed="false">Kast</button>
-    <button type="button" data-f="bord" aria-pressed="false">Bord</button>
-    <button type="button" data-f="todo" aria-pressed="false">Mangler regler</button>
+    <button type="button" data-f="pz" aria-pressed="false">PlayZones</button>
+    <button type="button" data-f="after" aria-pressed="false">AfterPlay</button>
   </div>
 </div>
 
 <div class="stations">
-  <article class="st" data-k="kast"><header><h3>Stigegolf</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="pz"><header><h3>Labyrinth</h3><span class="kind">Zone 1</span></header>
+    <div class="chips num"><span class="chip">Orange dug</span><span class="chip">Labyrint + bold</span></div>
+    <ul class="rules"><li>Første hold placerer bolden ved <b>S</b> i hjørnet af labyrinten.</li><li>Tril bolden så langt som muligt i talrækkefølge, uden at den hopper over "væggene".</li><li>Falder den i et hul, skifter I hold.</li><li>Taberen starter næste runde.</li></ul>
+    <p class="setup"><b>Opsætning:</b> Orange dug, pointboard, labyrint og bold.</p>
+    <p class="win">Vinder: <b>højeste score får rundens point</b></p></article>
+  <article class="st" data-k="pz"><header><h3>Lightning Fast</h3><span class="kind">Zone 2 · Lysbordet</span></header>
+    <div class="chips num"><span class="chip">Strøm</span><span class="chip">Cafébord ved siden af</span></div>
+    <ul class="rules"><li>Klar: 4 hænder på "steel hands".</li><li>Start: lyset slukker, og så tænder alle 5 pinde.</li><li>Inden for 5–15 sekunder slukker én pind. Grib den først!</li><li>Nyt spil: læg alle 5 pinde tilbage på bordet og start forfra.</li></ul>
+    <p class="setup"><b>Opsætning:</b> Husk lysbordet fra lageret! Strømmen sidder under bordet i en lille metalclips. Cafébord og pointboard i nærheden.</p>
+    <p class="win">Vinder: <b>den der griber den slukkede pind først</b></p></article>
+  <article class="st" data-k="pz"><header><h3>Schiffle</h3><span class="kind">Zone 3</span></header>
+    <div class="chips num"><span class="chip">2 spil</span><span class="chip">20 skiver/spiller</span></div>
+    <ul class="rules"><li>Hver spiller har sin egen bane og skyder 20 træskiver mod pointhullerne.</li><li>En skive i hvert af de fire huller (2, 3, 4 og 1) er et sæt og giver 20 point i stedet for 10. Flere sæt pr. runde er tilladt.</li><li>Skiver uden for sæt tæller deres pålydende værdi.</li></ul>
+    <p class="setup"><b>Opsætning:</b> 2 spil i separate tasker, 180 cm orange duge under, pointboard på cafébord.</p>
+    <p class="win">Vinder: <b>flest point vinder runden</b></p></article>
+  <article class="st" data-k="pz"><header><h3>PitchCar</h3><span class="kind">Zone 4</span></header>
+    <div class="chips num"><span class="chip">Ingen cafébord</span></div>
+    <ul class="rules"><li>Knips din bil med fingrene over målstregen.</li><li>Ryger bilen af banen, skal den tilbage til det sted, den blev skudt fra.</li><li>Skyder du en modstanders bil af banen, kommer den tilbage på banen, og din egen bil tilbage til dit skudsted.</li></ul>
+    <p class="setup"><b>Opsætning:</b> Banner om flightcasen, pointboard midt på bordet.</p>
+    <p class="win">Vinder: <b>første bil over målstregen</b></p></article>
+  <article class="st" data-k="pz"><header><h3>InBalance</h3><span class="kind">Zone 5</span></header>
+    <div class="chips num"><span class="chip">Egen flightcase</span></div>
+    <ul class="rules"><li>Holdene lægger på skift en klods på balancebrættet.</li><li>Klodser må gerne stables.</li></ul>
+    <p class="setup"><b>Opsætning:</b> Pointboard på cafébordet. Læg pladen og de 2 første brikker med god afstand på brættet før start.</p>
+    <p class="win">Vinder: <b>holdet der IKKE vælter det</b></p></article>
+  <article class="st" data-k="pz"><header><h3>Magnetude</h3><span class="kind">Zone 6</span></header>
+    <div class="chips num"><span class="chip">Højt cafébord</span><span class="chip">2 × 10 magneter</span></div>
+    <ul class="rules"><li>Holdene lægger på skift én magnet på højkant inden for cirklen.</li><li>Når magneten har rørt bordet, må den justeres, men ikke løftes og lægges igen. Snoren må flyttes.</li><li>Trækker din magnet andre til sig, tager I dem, og turen går videre.</li></ul>
+    <p class="setup"><b>Opsætning:</b> Orange dug, 2 × 10 magneter fra den orange boks, cirkel af sort/gult bånd i midten.</p>
+    <p class="win">Vinder: <b>første hold uden magneter</b></p></article>
+  <article class="st" data-k="pz"><header><h3>4 Rows</h3><span class="kind">Zone 7</span></header>
+    <div class="chips num"><span class="chip">Separat taske</span><span class="chip">Ingen cafébord</span></div>
+    <ul class="rules"><li>Fire på stribe med et twist: før hver brik spiller to modstandere sten-saks-papir (1-2-3-NU!).</li><li>Vinderen, kun spilleren og ikke holdet, har 5 sekunder til at lægge brikken. Ellers er den tabt.</li><li>Modstanderen lægger bagefter med samme 5-sekunders regel. Så starter 2 nye spillere.</li></ul>
+    <p class="setup"><b>Opsætning:</b> 180 cm orange dug, pointboard på foldebord.</p>
+    <p class="win">Vinder: <b>første med 4 på stribe</b></p></article>
+  <article class="st" data-k="pz"><header><h3>TicTacThrow</h3><span class="kind">Zone 8</span></header>
+    <div class="chips num"><span class="chip">Flightcase</span><span class="chip">Gulv</span></div>
+    <ul class="rules"><li>Holdene kaster skiftevis ærteposer mod pladen.</li><li>Når et hold har tre på stribe, gøres point op, og en ny runde starter.</li><li>Hver synlig tre-på-stribe giver 1 point. Max 8 point, hvis alle ni felter er samme farve.</li></ul>
+    <p class="setup"><b>Opsætning:</b> Pladen på gulvet med benene foldet op. Cafébord med scorecard ved siden af.</p>
+    <p class="win">Vinder: <b>flest point</b></p></article>
+  <article class="st" data-k="pz"><header><h3>Top100</h3><span class="kind">Zone 9</span></header>
+    <div class="chips num"><span class="chip">To farver kopper</span><span class="chip">Ingen pointboard</span></div>
+    <ul class="rules"><li>Byg det højeste tårn fra gulvet, fritstående og uden støtte.</li><li>Når du siger tid, vinder det højeste tårn, der stadig står.</li></ul>
+    <p class="setup"><b>Opsætning:</b> De 2 farver kopper på bordet ved start.</p>
+    <p class="win">Vinder: <b>højeste stående tårn</b></p></article>
+  <article class="st" data-k="pz"><header><h3>2TheTop</h3><span class="kind">Zone 10</span></header>
+    <div class="chips num"><span class="chip">Orange dug</span></div>
+    <ul class="rules"><li>To fra hvert hold tager hver sin snor.</li><li>Få bolden helt til toppen uden at den falder gennem hullerne.</li><li>Falder den, prøver to nye fra holdet.</li></ul>
+    <p class="setup"><b>Opsætning:</b> 180 cm orange dug, pointboard og 2TheTop på bordet.</p>
+    <p class="win">Vinder: <b>første bold på toppen</b></p></article>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">AfterPlay-spil</h2><span class="eyebrow">Ekstra spil fra AfterPlay-kortene</span></div>
+<div class="stations">
+  <article class="st" data-k="after"><header><h3>Stigegolf</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">4,5 m</span><span class="chip">3 bolaer/team</span></div>
     <p>Kast bolaerne, så de vikler sig om en af de 3 tværpinde. Skiftevis, til alle har kastet.</p>
     <p class="num">Øverst <b>3</b> · midt <b>2</b> · nederst <b>1</b> point</p>
     <p class="win">Vinder: <b>først til 21</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Cornhole</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Cornhole</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">6–8 m</span><span class="chip">4 poser/team</span><span class="chip">1–3 pers.</span></div>
     <p>Underhåndskast mod brættet. <b>+3</b> gennem hullet, <b>+1</b> på brættet, <b>0</b> på jorden.</p>
     <p>Kun differencen tæller. Kun ét hold scorer pr. runde.</p>
     <p class="win">Vinder: <b>først til 21</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Toss</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Toss</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">6 m</span><span class="chip">4 ringe/team</span><span class="chip">1–4 pers.</span></div>
     <p>Kast på skift mod kassen. <b>3</b> point i midten, <b>1</b> point i kassen.</p>
     <p>Kun differencen tæller, så ens kast udligner hinanden.</p>
     <p class="win">Vinder: <b>først til 21</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Ring toss</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Ring toss</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">2 teams</span><span class="chip">5 ringe/team</span></div>
     <p>Hold 1 kaster alle 5 ringe mod pindene, derefter hold 2. Tæl point efter hver runde.</p>
     <p class="num">Midterste pind <b>3</b> · yderste pinde <b>1</b></p>
     <p class="win">Vinder: <b>bedst efter 8 runder</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Roller</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Roller</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">2 teams</span><span class="chip">3 skiver/team</span></div>
     <p>Rul skiverne på skift så tæt på midterpinden som muligt. Tætteste skive vinder, og har samme hold flere tættest på, tæller de med.</p>
     <p>Står skiven op, gælder det højeste tal på skiven.</p>
     <p class="win">Vinder: <b>først til 21</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Petanque</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Petanque</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">2–4 teams</span><span class="chip">3 kugler/team</span></div>
     <p>Kom tættest på grisen, eller skyd modstanderens kugle væk. Holdet, der ikke ligger nærmest, kaster videre.</p>
     <p>Kun ét hold scorer: 1 point pr. kugle nærmere end modstanderens nærmeste. Vinderen af runden starter næste.</p>
     <p class="win">Vinder: <b>først til 13</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Kubb</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Kubb</h3><span class="kind">Kast</span></header>
     <div class="chips num"><span class="chip">5 × 8–10 m</span><span class="chip">2–4 pr. team</span><span class="chip">6 pinde/team</span></div>
     <p>Vælt modstanderens kubber og til sidst kongen. Alle 6 pinde kastes én ad gangen. Helikopterkast er forbudt.</p>
     <p>Væltede kubber kastes ind på modstanderens halvdel og skal væltes først. Kongen væltes fra egen baglinje.</p>
     <p class="win">Vinder: <b>holdet der vælter kongen</b></p></article>
-
-  <article class="st" data-k="kast"><header><h3>Paddlesmash</h3><span class="kind">Kast</span></header>
+  <article class="st" data-k="after"><header><h3>Paddlesmash</h3><span class="kind">Kast</span></header>
     <div class="chips"><span class="chip">Se video</span></div>
     <p>1 point, hvis bolden ikke kommer ud af nettet. 1 point, hvis bolden rammer jorden.</p>
     <p class="win">Vinder: <b>først til 11</b></p></article>
-
-  <article class="st" data-k="bord"><header><h3>Mikado</h3><span class="kind">Bord</span></header>
+  <article class="st" data-k="after"><header><h3>Mikado</h3><span class="kind">Bord</span></header>
     <div class="chips"><span class="chip">2+ teams</span></div>
     <p>Saml pinde op uden at røre eller flytte de andre. Rører du en anden, går turen videre. Mikado-pinden må bruges som værktøj.</p>
     <div class="scroll"><table class="num"><thead><tr><th>Pind</th><th>Ringe</th><th>Point</th></tr></thead><tbody>
@@ -383,26 +431,14 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);paddi
       <tr><td><b>Samurai</b> ×15</td><td>blå-gul-rød</td><td>3</td></tr>
       <tr><td><b>Kuli</b> ×15</td><td>blå-rød</td><td>2</td></tr></tbody></table></div>
     <p class="win">Vinder: <b>flest point når alle pinde er samlet</b></p></article>
-
-  <article class="st" data-k="bord"><header><h3>4 på stribe</h3><span class="kind">Bord · 4 Rows</span></header>
+  <article class="st" data-k="after"><header><h3>4 på stribe</h3><span class="kind">Bord · 4 Rows</span></header>
     <div class="chips"><span class="chip">2 teams</span><span class="chip">7 × 6 felter</span></div>
     <p>Holdene placerer skiftevis en skive oppefra.</p>
     <p class="win">Vinder: <b>første med 4 på stribe</b>, lodret, vandret eller diagonalt</p></article>
-
-  <article class="st" data-k="bord"><header><h3>Jenga</h3><span class="kind">Bord</span></header>
+  <article class="st" data-k="after"><header><h3>Jenga</h3><span class="kind">Bord</span></header>
     <div class="chips"><span class="chip">Hold eller individuelt</span></div>
     <p>Byg tårnet. Træk én klods ad gangen, og læg den øverst. Derefter er det næstes tur.</p>
     <p class="win">Vinder: <b>holdet der ikke vælter tårnet</b></p></article>
-
-  <article class="st todo" data-k="todo"><header><h3>Labyrinten</h3><span class="kind">Bord</span></header>
-    <div class="chips"><span class="chip">Kræver 4 pr. team</span></div>
-    <p>Samarbejdsopgave, hvor hele holdet skal styre sammen. Med færre end 4 er den svær at løse.</p>
-    <p class="win" style="color:var(--warn)">Regler og pointgivning mangler i kilderne</p></article>
-
-  <article class="st todo" data-k="todo"><header><h3>Lysbordet</h3><span class="kind">Bord</span></header>
-    <p>Kræver strøm. Husk ledningen ved ud- og hjemkørsel, og lysbordet skal altid ind på lageret.</p>
-    <p class="win">Regler mangler</p></article>
-
 </div>
 
 <!-- EFTER -->
@@ -449,8 +485,6 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);paddi
   <div class="card">
     <h3>Mangler i manualen</h3>
     <ul class="open">
-      <li>Regler for Labyrinten og Lysbordet</li>
-      <li>Pitchcar-banen og puckbordet ligger som billeder i mappen, men står ikke i crewguiden</li>
       <li>YouTube-links til alle videoer</li>
     </ul>
   </div>
@@ -475,7 +509,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);paddi
   </div>
 </div>
 
-<footer>Komprimeret udgave af TeamPLAY CrewGuide (jan. 2026), AfterPlay-regelkort, PLAYZONE-design og produktbeskrivelse (DK).</footer>
+<footer>Komprimeret udgave af TeamPLAY CrewGuide (jan. 2026), aktivitetsguides fra play.eventday.dk, AfterPlay-regelkort, PLAYZONE-design og produktbeskrivelse (DK).</footer>
 </div>
 
 <script>
