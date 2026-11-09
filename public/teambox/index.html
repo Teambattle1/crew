@@ -1,0 +1,523 @@
+<title>TeamBox Crewmanual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: feltmanual – kompakte sektioner i et 2-kolonne grid, lerdue-orange som eneste accent, laser-rød kun til sikkerhed */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#18231D; --muted:#5B6A61; --line:#D8DED9;
+  --clay:#E2621B; --clay-soft:#FCE7DA; --laser:#C8202F; --laser-soft:#FBE3E5;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#18221C; --ink:#E8EEEA; --muted:#9AAAA0; --line:#2C3A32;
+  --clay:#F07A36; --clay-soft:#3A2416; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay)}
+
+/* Sikkerhed */
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--laser);line-height:1;grid-row:span 2}
+.alert h3{color:var(--laser)}
+.alert .script{grid-column:1/-1;margin:6px 0 0;padding:12px 16px;background:var(--surface);border-left:3px solid var(--laser);border-radius:0 4px 4px 0;font-size:.95rem;font-style:italic;max-width:80ch}
+.alert .script b{font-style:normal;color:var(--laser)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+
+/* Videoer */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--ink);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--clay)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--bg);opacity:.7}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.video.pending .thumb{background:var(--line)}
+.video.pending .thumb::before{background:var(--muted)}
+.video.pending .meta span{color:var(--laser)}
+.video:hover .thumb::before{transform:scale(1.08)}
+.video:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+@media (max-width:820px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Bane */
+.lane svg{width:100%;height:auto;display:block}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Runder */
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.round{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.round .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.round h3{font-size:1.6rem;text-transform:uppercase}
+.round .duer{font-family:var(--mono);font-size:.8rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.round p{font-size:.92rem}
+.round .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+
+/* Point */
+.podium{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;max-width:420px}
+.podium div{background:var(--ink);color:var(--bg);text-align:center;border-radius:4px 4px 0 0;font-family:var(--display);font-weight:800;font-size:1.6rem;padding-top:6px}
+.podium small{display:block;font-family:var(--mono);font-size:.62rem;font-weight:500;opacity:.75;padding-bottom:6px}
+.podium div:nth-child(1){height:110px;background:var(--clay)}.podium div:nth-child(2){height:92px}.podium div:nth-child(3){height:76px}.podium div:nth-child(4){height:60px}.podium div:nth-child(5){height:46px}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.links a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500}
+.links a span{font-family:var(--mono);font-size:.72rem;color:var(--clay)}
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid,.rounds,.links{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .card,.round,.alert{break-inside:avoid}
+  .reset{display:none}
+  .pb{break-before:page}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* TeamBox-tilføjelser */
+.zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.zones .round h3{font-size:1.35rem}
+.zones .round .left{font-family:var(--display);font-size:2rem;font-weight:800;line-height:1}
+.zones .round .left small{font-family:var(--mono);font-size:.65rem;font-weight:500;color:var(--muted);display:block;letter-spacing:.06em}
+.round.red{border-top-color:var(--laser)}
+.code{font-family:var(--mono);font-weight:500;background:var(--clay-soft);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.code.red{background:var(--laser-soft);color:var(--laser)}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:.72rem;color:var(--clay);padding-top:3px}
+.spoiler{border:1px dashed var(--laser);border-radius:6px;background:var(--surface)}
+.spoiler>summary{cursor:pointer;padding:14px 20px;font-family:var(--display);font-size:1.25rem;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.spoiler>summary::-webkit-details-marker{display:none}
+.spoiler>summary::after{content:"Vis";font-family:var(--mono);font-size:.72rem;font-weight:500;color:var(--laser);border:1px solid var(--laser);border-radius:3px;padding:2px 8px}
+.spoiler[open]>summary::after{content:"Skjul"}
+.spoiler .inner{padding:0 20px 18px;display:flex;flex-direction:column;gap:16px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.keys div{border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:var(--surface)}
+.keys b{font-family:var(--display);font-size:1.6rem;font-weight:800;color:var(--clay);display:block;line-height:1}
+.keys small{font-size:.78rem;color:var(--muted)}
+.qr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.qr a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500}
+.qr a span{font-family:var(--mono);font-size:.7rem;color:var(--clay)}
+.open-q li{font-size:.92rem}
+@media (max-width:820px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.qr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.zones,.qr{grid-template-columns:1fr}}
+@media print{.spoiler{border-style:solid}.spoiler .inner{display:flex!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition jan. 2026</div>
+    <h1>Team<span>Box</span><br>Crewmanual</h1>
+    <p class="lead">En mobil escape room, bare omvendt: en "Break-In". Op til 18 hold bryder samtidig ind i hver sin låste box. Ca. 20 små opgaver i rigtig rækkefølge, og den røde knap skal trykkes, før uret når 0. Scenariet er <i>Korean Threat</i>: "Nordkorea har trykket på knappen".</p>
+  </div>
+  <div class="facts num">
+    <div><b>60</b><small>minutter på uret</small></div>
+    <div><b>4</b><small>rum + ind i boxen</small></div>
+    <div><b>3–4</b><small>pr. team (max 4)</small></div>
+    <div><b>18</b><small>hold samtidig (max)</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:15">Opsætning</div>
+    <div class="a" style="flex:5">Velkomst</div>
+    <div class="c" style="flex:60">Afvikling (60 min)</div>
+    <div class="a" style="flex:3">Kåring</div>
+    <div class="b" style="flex:20">Oprydning</div>
+    <div class="b" style="flex:22">Nulstilling</div>
+  </div>
+  <div class="tl-legend num" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+    <div><b>15 MIN</b>Gense video og tjek pakkeliste før afgang</div>
+    <div><b>15 MIN</b>Opsætning af boxe (ca. 2 min pr. box)</div>
+    <div><b>5 MIN</b>Velkomst og teams</div>
+    <div><b>60 MIN</b>Afvikling</div>
+    <div><b>20 MIN</b>Oprydning og korrekt nedpakning</div>
+    <div><b>15–30 MIN</b>Nulstilling (3–4 min pr. box) + tjekliste på lager</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>Grønne bokse</b>: 1 pr. hold (tjek antal hold i appen)</span></label></li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>1–2 ekstra bokse</b>, just in case</span></label></li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t"><b>Sorte filtmåtter</b> til skrøbelige borde (1 pr. boks)</span></label></li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Powerbanks</b>: 1 pr. boks + ekstra, alle opladet</span></label></li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>JBL musikafspiller</b>, parret med tlf/tablet</span></label></li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>Sækkevogn</b>, hvis der skal slæbes</span></label></li>
+      <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>Instruktørkasse</b>: laminerede holdnumre 1–18 + ekstramaterialer</span></label></li>
+      <li><label><input type="checkbox" id="u8"><span class="box"></span><span class="t"><b>Fjernbetjening</b> til timeren + administratornøgler</span></label></li>
+    </ul>
+    <p class="eyebrow">QR på kassen: <a href="https://l.ead.me/TeamBox-Afgang">l.ead.me/TeamBox-Afgang</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Ankomst</h3>
+    <ul>
+      <li>Find konferencecrew eller kontaktperson. Se i appen, hvad der er aftalt, og fortæl det. De ved det ikke altid.</li>
+      <li>Er pladsen for lille, så find en løsning før kunden kommer. Vi har ikke krav på andre rum.</li>
+      <li>Send en SMS til kunden om, at du er ankommet, og hvor de finder dig.</li>
+      <li>Tænd musikken svagt som det første.</li>
+    </ul>
+    <h3 style="margin-top:6px">Musik</h3>
+    <ul>
+      <li>Spiller når gæsterne kommer, så der er et lydtæppe.</li>
+      <li>Sluk under velkomst og fællesinstruktioner. Tænd når de går i gang.</li>
+      <li>Spil igen under nedpakning, til de sidste er gået.</li>
+    </ul>
+    <p class="eyebrow">Playliste "MUSIK 1": <a href="https://l.ead.me/musik1">l.ead.me/musik1</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Opsætning af boxe</h3>
+    <ul class="steps">
+      <li><span>Placér boksene med afstand, så holdene ikke kan høre eller se hinandens boxe, når de er åbne.</span></li>
+      <li><span>Stil stole, så alle på holdet kan se ned i boksen.</span></li>
+      <li><span>Læg <b>rød kuvert</b>, blok og kuglepen ovenpå boksen (gerne ekstra papir fra rummet).</span></li>
+      <li><span>Lås med den lille lås <span class="code">1-3-7-5</span>, og <b>sikr dig</b>, at den er låst.</span></li>
+      <li><span>Tjek at alle boxe er låst, og at kuverterne ligger på dem. Så er du klar.</span></li>
+    </ul>
+    <p class="eyebrow">Video: <a href="#video-setup">opsætning</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Timeren (rødt ur)</h3>
+    <p style="font-size:.92rem">Tændes med knappen i teknikrummet, som låses med administratornøglerne. Styres med fjernbetjeningen. Standard er <span class="code">59:59</span>.</p>
+    <div class="scroll">
+    <table class="num">
+      <thead><tr><th>Knap</th><th>Funktion</th></tr></thead>
+      <tbody>
+        <tr><td><b>C</b></td><td>Start timer</td></tr>
+        <tr><td><b>B</b></td><td>Genstart timer</td></tr>
+        <tr><td><b>A</b> / <b>D</b></td><td>+1 min / +1 sek (kun når den er stoppet)</td></tr>
+        <tr><td><b>STOP</b></td><td>Gem ny tid. Hold 5 sek = tilbage til 59:59</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="eyebrow">Fortryd forkert tid: tryk C under indstilling · <a href="#video-timer">video</a></p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Velkomst og intro</h3>
+    <ul>
+      <li>Fordel kundens teams ved bordene, eller lav teams af max 4 (gerne 3).</li>
+      <li>Byd velkommen, fortæl hvem du er, og at du glæder dig.</li>
+      <li>Vis introvideoen <a href="#video-intro">Korean Threat</a> på skærm, laptop eller tablet. Bed dem se godt efter. Den hjælper dem ind i boksen.</li>
+      <li>Start alle timere med fjernbetjeningen, når du siger "klar".</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Det skal du sige</h3>
+    <ul>
+      <li>I har <b>60 minutter</b> til at bryde ind i boxen, komme gennem alle rum og <b>trykke på den røde knap</b>.</li>
+      <li>Alt hvad I skal bruge, er <b>ved og på boksen</b>. Ikke i rummet, ikke under boxen.</li>
+      <li>Hver ting bruges kun én gang.</li>
+      <li><b>Boxen må ikke vendes om.</b></li>
+      <li>Når jeg siger klar, må I åbne den røde kuvert.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">Zoner og tempo</h2><span class="eyebrow">Hint, aldrig svar</span></div>
+<div class="zones">
+  <div class="round"><span class="no">ZONE 1</span><h3>Ind i boxen</h3><div class="left num">60<small>MIN TILBAGE VED START</small></div><span class="duer num">5–6 min</span><p class="rule">Kode fra videoen: kompasset på boksens venstre side.</p></div>
+  <div class="round"><span class="no">ZONE 2</span><h3>Ind i rum 1</h3><div class="left num">55<small>MIN TILBAGE VED START</small></div><span class="duer num">15 min</span><p class="rule">Hvid kuvert: 4 mini-opgaver giver koden til rum 1.</p></div>
+  <div class="round"><span class="no">ZONE 3</span><h3>Ind i rum 2</h3><div class="left num">40<small>MIN TILBAGE VED START</small></div><span class="duer num">15 min</span><p class="rule">Kortmåler, vandflaske og "usynlig" skrift åbner rum 2.</p></div>
+  <div class="round"><span class="no">ZONE 4</span><h3>Ind i rum 3</h3><div class="left num">25<small>MIN TILBAGE VED START</small></div><span class="duer num">10–12 min</span><p class="rule">Puzzle, bogstavvinduer og pennen åbner rum 3.</p></div>
+  <div class="round red"><span class="no">ZONE 5</span><h3>Rum 4 + knap</h3><div class="left num">10<small>MIN TILBAGE VED START</small></div><span class="duer num">10–12 min</span><p class="rule">Morse åbner rum 4. Labyrint, magnet og rød knap.</p></div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Dit job under spillet</h3>
+    <ul>
+      <li>Sørg for at alle teams stille og roligt kommer ind i rummene, med eller uden din hjælp.</li>
+      <li>Kig på deres ur. Trækker en zone ud over tempoet ovenfor, så giv et hint.</li>
+      <li>Fornem holdet: tænker de bare, så vent. Er de vildt frustrerede, så hjælp lidt mere.</li>
+    </ul>
+  </div>
+  <div class="alert" style="align-self:start">
+    <div class="big">5</div>
+    <h3>Zone 5: ingen hjælp</h3>
+    <p>Sig højt, at du <b>ikke</b> hjælper mere. Heller ikke med, hvordan låsen til den røde knap åbnes. Det skal de selv gennemskue.</p>
+  </div>
+</div>
+
+<details class="spoiler">
+  <summary>Løsningsnøgle: kun for crew</summary>
+  <div class="inner">
+    <div class="keys num">
+      <div><b>1375</b><small>Ydre lås (N1 · Ø3 · V7 · S5)</small></div>
+      <div><b>3593</b><small>Hængelås, rum 1</small></div>
+      <div><b>1300</b><small>Lås på vandflasken</small></div>
+      <div><b>↓ ← ↑</b><small>Retningslås (ned-venstre-op)</small></div>
+      <div><b>PEN</b><small>Rum 3: pen i rødt hul højre side</small></div>
+      <div><b>93.0</b><small>FM-frekvens med morse</small></div>
+      <div><b>MORSE</b><small>Ordlås, rum 4</small></div>
+      <div><b>555</b><small>3-cifret lås på kæden</small></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Zone 1 · Ind i boxen</h3>
+        <p style="font-size:.92rem">Videoen giver ordet <b>"NEWS"</b> = kompasset på boksens venstre panel. Nord 1, Øst 3, Vest 7, Syd 5 → <span class="code">1375</span>.</p>
+        <h3>Zone 2 · Hvid kuvert → rum 1 <span class="code">3593</span></h3>
+        <ul>
+          <li>Fold papirflyver af avisen → <b>3</b></li>
+          <li>Sænke slagskibe → <b>5</b></li>
+          <li>Skyd alle tanks med passeren, undtagen én → <b>3</b></li>
+          <li>Forbind kommunistledere og flag → <b>IX = 9</b></li>
+          <li>Filmstrimlen viser rækkefølgen.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Zone 3 · Indhold rum 1 → rum 2</h3>
+        <ul>
+          <li>Mål Pyongyang → Orang på Korea-kortet i låget med kortmåleren: 13 cm = 1300 km → flaskelås <span class="code">1300</span> (hint på kuverten).</li>
+          <li>Pensl vand på "enemies-weapons-time". Kemisk blyant bliver blå: <b>USA, Missile, 15:00</b> → retningslås <span class="code">↓ ← ↑</span>.</li>
+        </ul>
+        <h3>Zone 4 · Indhold rum 2 → rum 3</h3>
+        <ul>
+          <li>Puzzlen giver: <b>"Code is letter +1"</b>.</li>
+          <li>Ordmatrix + orange vinduer: <b>INSERT A PEN INTO RED HOLE ON RIGHT</b>.</li>
+          <li>Pennen ind i hullet på højre side, til det klikker → rum 3 åbner.</li>
+        </ul>
+      </div>
+      <div class="card full">
+        <h3>Zone 5 · Rum 3 og 4 → rød knap</h3>
+        <ul class="steps">
+          <li><span>Google-translate-arket: hvert bogstav +1 (a=b, b=c) → en radiofrekvens.</span></li>
+          <li><span>Sæt høretelefoner i radioen, find frekvensen <span class="code">93.0</span> og afkod morsen → <span class="code">MORSE</span> åbner ordlåsen.</span></li>
+          <li><span>Grøn labyrint fra rum 4 + transparent del fra kuverten. Tallene på vejen ud: 500 − 50 + 200 − 100 + 5 = <span class="code">555</span> → frigør kæden med magneten.</span></li>
+          <li><span>Magneten åbner den falske bund i rum 3. Her står koden til drejelåsen: <b>3 hele omgange højre</b> og videre til <b>9</b> · <b>1 hel omgang venstre</b> og videre til <b>15</b> · <b>højre til 37</b>.</span></li>
+          <li><span>Åbn glaslågen, og tryk på den røde <b>STOP</b>-knap. Noter tiden.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</details>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Afslutning</h3>
+    <ul>
+      <li>Fortæl tiderne for top 3, og kår vinderteamet, når alle er færdige.</li>
+      <li>Tak af, og håb at de har haft en sjov "Break-In" med TeamBattle.</li>
+      <li>Tænd musikken igen under nedpakning.</li>
+    </ul>
+    <h3 style="margin-top:6px">Gear-standard</h3>
+    <p>Gearet skal virke og være klar til den næste. Alle batterier oplades, alle boxe nulstilles.</p>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Alle kasser nulstillet</b> efter skemaet nedenfor</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Powerbanks</b> sat til opladning</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Fejl og mangler</b> skrevet i evalueringen</span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Ringet</b>, hvis noget ikke virker til næste opgave</span></label></li>
+    </ul>
+    <p class="eyebrow">QR: <a href="https://l.ead.me/Teambox-Hjemkomst">l.ead.me/Teambox-Hjemkomst</a></p>
+  </div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Nulstilling af box</h3><button class="reset" type="button" data-reset="nul">Nulstil</button></div>
+  <p style="font-size:.92rem">Ca. 3–4 min pr. box. Sæt alle kodelåse til <b>"random"</b>, når de er låst. Nye print markeret <i>(ny)</i> skal skiftes hver gang. <a href="#video-nulstil">Se video</a> · <a href="https://l.ead.me/Teambox-nulstil">PDF-skema</a></p>
+  <div class="grid">
+    <div>
+      <p class="eyebrow" style="margin-bottom:6px">Låg og kuverter</p>
+      <ul class="checks" data-list="nul">
+        <li><label><input type="checkbox" id="n1"><span class="box"></span><span class="t">Timer: hold STOP i 5 sek → <span class="code">59:59</span>. Tjek batterier i teknikrummet</span></label></li>
+        <li><label><input type="checkbox" id="n2"><span class="box"></span><span class="t">Glaslåge lukket, drejelås låst</span></label></li>
+        <li><label><input type="checkbox" id="n3"><span class="box"></span><span class="t"><b>Hvid kuvert</b> (frimærke) tom og uden skrift, fyldt med: papirflyver, sænke slagskibe, ledere med flag, tank, filmstrimmel, transparent labyrint <i>(alle ny)</i></span></label></li>
+        <li><label><input type="checkbox" id="n4"><span class="box"></span><span class="t">Under presset i låget: kuvert, blok, pensel, blyant, pen, passer</span></label></li>
+        <li><label><input type="checkbox" id="n5"><span class="box"></span><span class="t"><b>Rød kuvert</b> tom, brief uden skrift, blok uden skrift, kuglepen</span></label></li>
+      </ul>
+      <p class="eyebrow" style="margin:10px 0 6px">Rum 1</p>
+      <ul class="checks" data-list="nul">
+        <li><label><input type="checkbox" id="n6"><span class="box"></span><span class="t">Kortmåler nulstillet</span></label></li>
+        <li><label><input type="checkbox" id="n7"><span class="box"></span><span class="t">Vandflaske åbner, har vand i og er lukket. Lås <span class="code">1300</span> → random</span></label></li>
+        <li><label><input type="checkbox" id="n8"><span class="box"></span><span class="t">Papir med "missil" <i>(ny)</i> + kodehjul drejet</span></label></li>
+        <li><label><input type="checkbox" id="n9"><span class="box"></span><span class="t">Lukket med 4-cifret lås <span class="code">3593</span> → random</span></label></li>
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow" style="margin-bottom:6px">Rum 2 og 3</p>
+      <ul class="checks" data-list="nul">
+        <li><label><input type="checkbox" id="n10"><span class="box"></span><span class="t">Retningslås: tryk 2 gange på bøjlen, så den er nulstillet. Kode <span class="code">↓ ← ↑</span></span></label></li>
+        <li><label><input type="checkbox" id="n11"><span class="box"></span><span class="t">Bogstaver med huller og orange vinduer uden skrift</span></label></li>
+        <li><label><input type="checkbox" id="n12"><span class="box"></span><span class="t">Puzzle komplet (find manglende brikker)</span></label></li>
+        <li><label><input type="checkbox" id="n13"><span class="box"></span><span class="t">Rum 3: falsk bund (magnet op), Google Translate uden skrift, morsekort uden skrift, høretelefoner</span></label></li>
+        <li><label><input type="checkbox" id="n14"><span class="box"></span><span class="t">Radio: tjek at den morser på frekvensen, drej helt til venstre igen, sluk/fjern batterier</span></label></li>
+        <li><label><input type="checkbox" id="n15"><span class="box"></span><span class="t">Låg til rum 3 låst foran i hullet (pen til klik)</span></label></li>
+      </ul>
+      <p class="eyebrow" style="margin:10px 0 6px">Rum 4 og ydre lås</p>
+      <ul class="checks" data-list="nul">
+        <li><label><input type="checkbox" id="n16"><span class="box"></span><span class="t">Grøn labyrint uden skrift, print bag overhead</span></label></li>
+        <li><label><input type="checkbox" id="n17"><span class="box"></span><span class="t">Pengesedler (8–9 stk er OK)</span></label></li>
+        <li><label><input type="checkbox" id="n18"><span class="box"></span><span class="t">Kæde låst i nederste + yderste led, lås <span class="code">555</span> → random</span></label></li>
+        <li><label><input type="checkbox" id="n19"><span class="box"></span><span class="t">Ordlås <span class="code">MORSE</span> → random</span></label></li>
+        <li><label><input type="checkbox" id="n20"><span class="box"></span><span class="t">Boxen lukket med ydre lås <span class="code">1375</span>. Tjekket af: ___</span></label></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gode råd</h3>
+    <div class="tip"><b class="n">01</b><span>Tjek i appen, hvor mange hold der er. Tag altid 1–2 ekstra bokse med.</span></div>
+    <div class="tip"><b class="n">02</b><span>Står et hold helt stille, så giv et hint til næste lille skridt, aldrig hele svaret.</span></div>
+    <div class="tip"><b class="n">03</b><span>Holdene må ikke kunne se ned i hinandens bokse. Afstand og stolenes retning betyder meget.</span></div>
+    <div class="tip"><b class="n">04</b><span>Har du smartwatch, kan du styre Spotify derfra, mens du går rundt.</span></div>
+  </div>
+  <div class="card">
+    <h3>Åbne punkter til Thomas</h3>
+    <ul class="open-q">
+      <li><b>Flaskelås:</b> nulstillingsskemaet siger 130, UK-manualen 1300.</li>
+      <li><b>Radio:</b> nulstilling siger ca. 92.0, UK-manualen 93.0.</li>
+      <li><b>Sedler:</b> UK-manualen nævner 5 sedler, nulstilling 9 (5 til 5000).</li>
+      <li>Skal powerbanken i rum 3 lades efter hver opgave?</li>
+    </ul>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>TeamBattle: <b class="num">40 27 40 27</b></span><span>Så kan vi nå at lave en plan B.</span></div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">Åbner på YouTube</span></div>
+  <div class="videos">
+    <a class="video" id="video-intro" href="https://youtu.be/6wul2rIgl7o"><div class="thumb"><small>YOUTUBE</small></div><div class="meta"><b>Introvideo: Korean Threat</b><span>youtu.be/6wul2rIgl7o</span></div></a>
+    <a class="video pending" id="video-setup" href="https://l.ead.me/teambox-videoguide"><div class="thumb"><small>GAMMELT LINK</small></div><div class="meta"><b>Videoguide (DK)</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-uk" href="https://l.ead.me/teambox-video-UK"><div class="thumb"><small>GAMMELT LINK</small></div><div class="meta"><b>Videoguide (UK)</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-nulstil" href="#video-nulstil"><div class="thumb"><small>PLADSHOLDER</small></div><div class="meta"><b>Nulstilling af box</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-timer" href="#video-timer"><div class="thumb"><small>PLADSHOLDER</small></div><div class="meta"><b>Timer og fjernbetjening</b><span>Mangler YouTube-link</span></div></a>
+    <a class="video pending" id="video-losning" href="#video-losning"><div class="thumb"><small>PLADSHOLDER</small></div><div class="meta"><b>Løsning rum for rum</b><span>Mangler YouTube-link</span></div></a>
+  </div>
+</div>
+
+<div class="card full">
+  <h3>QR-koder</h3>
+  <div class="qr">
+    <a href="https://l.ead.me/Crewguide-TeamBox">CrewGuide <span>Crewguide-TeamBox</span></a>
+    <a href="https://l.ead.me/TeamBox-Afgang">Afgang <span>TeamBox-Afgang</span></a>
+    <a href="https://l.ead.me/Teambox-Hjemkomst">Hjemkomst <span>Teambox-Hjemkomst</span></a>
+    <a href="https://l.ead.me/Teambox-nulstil">Nulstilling <span>Teambox-nulstil</span></a>
+    <a href="https://l.ead.me/teambox-videoguide">Videoguide DK <span>teambox-videoguide</span></a>
+    <a href="https://l.ead.me/teambox-video-UK">Videoguide UK <span>teambox-video-UK</span></a>
+  </div>
+</div>
+
+<footer>Komprimeret udgave af TeamBox Instruktørguide (jan. 2026), UK-manual "Korean Threat", timer-manual, pakkeliste ved afgang, huskeliste ved hjemkomst, tjekskema til nulstilling og QR-koder 2024.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='teambox-checks';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  document.querySelectorAll('.checks input[type=checkbox]').forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-list="'+btn.dataset.reset+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    });
+  });
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+})();
+</script>
