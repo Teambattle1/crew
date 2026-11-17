@@ -37,11 +37,13 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { activities } = useActivities();
-  const { employees, reload: reloadEmployees } = useEmployees();
-  const { steps, reload: reloadSteps } = useSteps();
-  const { modules, reload: reloadModules } = useModules();
-  const { progress, reload: reloadProgress } = useProgress();
+  // Data hentes først efter login (RLS kræver SSO-token) og hentes igen ved brugerskift.
+  const authKey = session?.employee.id ?? null;
+  const { activities } = useActivities(authKey);
+  const { employees, reload: reloadEmployees } = useEmployees(authKey);
+  const { steps, reload: reloadSteps } = useSteps(authKey);
+  const { modules, reload: reloadModules } = useModules(authKey);
+  const { progress, reload: reloadProgress } = useProgress(authKey);
 
   // Effective session is what the rest of the UI sees — admin powers stripped while previewing
   const effectiveSession: Session | null = session

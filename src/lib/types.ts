@@ -88,6 +88,7 @@ export type Session = {
   employee: Employee;
   isAdmin: boolean;
   loggedInAt: number;
+  ssoToken?: string; // signed SSO token — sent as x-eventday-sso on DB calls
 };
 
 // The 12 official activity IDs in display order (filters out Diverse + TeamWorld)

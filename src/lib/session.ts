@@ -1,5 +1,5 @@
 import type { Session, Employee } from "./types";
-import { supabase } from "./supabase";
+import { readSsoCookieToken, setSsoToken, supabase } from "./supabase";
 
 const KEY = "learn_session";
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -13,6 +13,14 @@ export function loadSession(): Session | null {
       localStorage.removeItem(KEY);
       return null;
     }
+    // Uden token afviser databasen alle kald efter RLS-lockdown. En gammel session
+    // uden token (og uden cookie) kasseres, så brugeren logger ind igen.
+    const token = parsed.ssoToken || readSsoCookieToken();
+    if (!token) {
+      localStorage.removeItem(KEY);
+      return null;
+    }
+    setSsoToken(token);
     return parsed;
   } catch {
     return null;
@@ -24,6 +32,7 @@ export function saveSession(s: Session) {
 }
 
 export function clearSession() {
+  setSsoToken(null);
   clearSsoCookie();
   localStorage.removeItem(KEY);
 }
@@ -77,17 +86,24 @@ export async function restoreSessionFromSso(): Promise<Session | null> {
     });
     if (error || !data || !data.valid || !data.employeeId) return null;
 
+    // Tokenet skal være sat FØR employees-opslaget (RLS kræver det)
+    setSsoToken(token);
+
     const { data: emp } = await supabase
       .from("employees")
       .select("id, navn, is_admin, status, role, color, location")
       .eq("id", data.employeeId)
       .maybeSingle();
-    if (!emp) return null;
+    if (!emp) {
+      setSsoToken(null);
+      return null;
+    }
 
     const session: Session = {
       employee: emp as Employee,
       isAdmin: !!(emp as Employee).is_admin,
       loggedInAt: Date.now(),
+      ssoToken: token,
     };
     saveSession(session);
     return session;

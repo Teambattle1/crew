@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LogIn, Loader2 } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { setSsoToken, supabase } from "../lib/supabase";
 import { saveSession, writeSsoCookie } from "../lib/session";
 import type { Employee, Session } from "../lib/types";
 
@@ -41,6 +41,13 @@ export function Login({ onLoggedIn }: Props) {
         return;
       }
 
+      // Tokenet skal være på plads FØR employees-opslaget nedenfor — efter
+      // RLS-lockdown afviser databasen ellers opslaget (anonymt kald).
+      if (data.sessionToken) {
+        setSsoToken(data.sessionToken);
+        writeSsoCookie(data.sessionToken);
+      }
+
       // Slå medarbejderen op på det unikke id fra verify-code (userId) — navne
       // kan kollidere, hvilket får .maybeSingle() til at fejle ved to ens navne.
       const empQuery = supabase
@@ -52,6 +59,7 @@ export function Login({ onLoggedIn }: Props) {
           : await empQuery.eq("navn", data.name).maybeSingle();
 
       if (!emp) {
+        setSsoToken(null);
         setError(`Bruger "${data.name}" ikke fundet i employees-tabellen`);
         setLoading(false);
         return;
@@ -61,9 +69,9 @@ export function Login({ onLoggedIn }: Props) {
         employee: emp as Employee,
         isAdmin: !!(emp as Employee).is_admin,
         loggedInAt: Date.now(),
+        ssoToken: data.sessionToken,
       };
       saveSession(session);
-      if (data.sessionToken) writeSsoCookie(data.sessionToken);
       onLoggedIn(session);
     } catch {
       setError("Kunne ikke verificere kode. Prøv igen.");

@@ -9,11 +9,13 @@ import {
   type LearnStep,
 } from "../lib/types";
 
-export function useActivities() {
+export function useActivities(authKey: string | null) {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Efter RLS-lockdown giver anonyme kald intet — vent til der er en session.
+    if (!authKey) return;
     let mounted = true;
     (async () => {
       const { data } = await supabase
@@ -30,7 +32,7 @@ export function useActivities() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [authKey]);
 
   return { activities, loading };
 }
@@ -43,7 +45,7 @@ async function fetchEmployees(): Promise<Employee[]> {
   return (data as Employee[]) || [];
 }
 
-export function useEmployees() {
+export function useEmployees(authKey: string | null) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -54,12 +56,14 @@ export function useEmployees() {
   }, []);
 
   // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
+  // Hentes først når der er en session (RLS kræver SSO-token), og igen ved brugerskift.
   useEffect(() => {
+    if (!authKey) return;
     fetchEmployees().then((rows) => {
       setEmployees(rows);
       setLoading(false);
     });
-  }, []);
+  }, [authKey]);
 
   return { employees, loading, reload };
 }
@@ -73,7 +77,7 @@ async function fetchSteps(): Promise<LearnStep[]> {
   return (data as LearnStep[]) || [];
 }
 
-export function useSteps() {
+export function useSteps(authKey: string | null) {
   const [steps, setSteps] = useState<LearnStep[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -84,12 +88,14 @@ export function useSteps() {
   }, []);
 
   // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
+  // Hentes først når der er en session (RLS kræver SSO-token), og igen ved brugerskift.
   useEffect(() => {
+    if (!authKey) return;
     fetchSteps().then((rows) => {
       setSteps(rows);
       setLoading(false);
     });
-  }, []);
+  }, [authKey]);
 
   return { steps, loading, reload };
 }
@@ -103,7 +109,7 @@ async function fetchModules(): Promise<LearnModule[]> {
   return (data as LearnModule[]) || [];
 }
 
-export function useModules() {
+export function useModules(authKey: string | null) {
   const [modules, setModules] = useState<LearnModule[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -114,12 +120,14 @@ export function useModules() {
   }, []);
 
   // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
+  // Hentes først når der er en session (RLS kræver SSO-token), og igen ved brugerskift.
   useEffect(() => {
+    if (!authKey) return;
     fetchModules().then((rows) => {
       setModules(rows);
       setLoading(false);
     });
-  }, []);
+  }, [authKey]);
 
   return { modules, loading, reload };
 }
@@ -131,7 +139,7 @@ async function fetchProgress(): Promise<LearnProgress[]> {
   return (data as LearnProgress[]) || [];
 }
 
-export function useProgress() {
+export function useProgress(authKey: string | null) {
   const [progress, setProgress] = useState<LearnProgress[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -142,12 +150,14 @@ export function useProgress() {
   }, []);
 
   // Første hentning: loading starter allerede som true, så vi sætter kun state når svaret er kommet.
+  // Hentes først når der er en session (RLS kræver SSO-token), og igen ved brugerskift.
   useEffect(() => {
+    if (!authKey) return;
     fetchProgress().then((rows) => {
       setProgress(rows);
       setLoading(false);
     });
-  }, []);
+  }, [authKey]);
 
   return { progress, loading, reload };
 }
