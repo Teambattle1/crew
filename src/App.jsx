@@ -39,8 +39,10 @@ export default function App() {
 
   // Hent trin-indhold (title/sub/body) + knapper + aktivitets-pills fra DB
   // (fallback: statisk steps.js). Genindlæses når admin har gemt et trin.
+  // Hentes først efter login: tabellerne er låst til staff (SSO-token), så før
+  // login svarer databasen ikke — og indholdet vises alligevel kun efter login.
   const reloadSteps = () => { loadSteps().then(setSteps); };
-  useEffect(() => { reloadSteps(); }, []);
+  useEffect(() => { if (user) reloadSteps(); }, [user]);
 
   // Hent medarbejderens fremgang når logget ind
   useEffect(() => {

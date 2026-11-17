@@ -1,5 +1,5 @@
 import { supabase, hasSupabase } from "./supabase";
-import { getSsoToken } from "./auth";
+import { getSsoToken } from "./sso";
 import { STEPS } from "../data/steps";
 
 const SAVE_FN = "welcome-step-save";

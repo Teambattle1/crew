@@ -95,6 +95,7 @@ UI tree: `App → Journey → Header + StepCard[] + AdminDrawer + StepEditor + A
 - 4-char code login calls the **`ef-verify-session`** edge function (`action: "issue"`), which returns a stateless HMAC token. The token is stored as the **`eventday_sso`** cookie on `Domain=.eventday.dk` (host-only on localhost) and shared with MY/WORK/LEARN. A local `ed_user_session` (30-day TTL) is also written.
 - Autologin validates an existing `eventday_sso` cookie via `action: "validate"`.
 - Logout just clears the cookie/localStorage — the token is stateless, so there is nothing server-side to revoke.
+- **RLS lockdown (2026-11):** `welcome_steps`, `welcome_step_buttons` and `activities` on MAIN are staff-only (`public.is_staff()`). [`src/lib/sso.js`](src/lib/sso.js) adds the token as header `x-eventday-sso` on every REST call (`fetchWithSso`, wired into the client in `supabase.js`); token source = `ed_user_session.token`, then the `eventday_sso` cookie. Step content is therefore only fetched **after** login (`App.jsx`), and a remembered session without a usable token falls back to cookie/code login. Lock SQL: [`supabase/migrations/20261117190000_welcome_rpcs.sql`](supabase/migrations/20261117190000_welcome_rpcs.sql).
 
 Note: some comments still say "ed-sso" — that's stale naming. The live cookie is `eventday_sso` and the function is `ef-verify-session` (the convergence commit `02a680e`).
 
