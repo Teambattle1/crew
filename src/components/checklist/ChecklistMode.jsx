@@ -58,7 +58,10 @@ import {
   setCmSupabase,
   startSyncLoop,
   syncCm,
+  cloudAccess,
+  cloudLogin,
 } from './cmCloud'
+import { setCmSsoTokenGetter } from './cmMainClient'
 import { injectCmStyles } from './cmStyles'
 const useCm = () => useSyncExternalStore(subscribeCm, getCmState, getCmState)
 const layer = { [CM_LAYER_ATTR]: '1', 'data-bug-ignore': '1' }
@@ -606,9 +609,75 @@ const CopyLine = ({ title }) => {
     </div>
   )
 }
+const LOGIN_TEXT = {
+  invalid: 'Forkert kode',
+  not_staff: 'Koden giver ikke adgang til skyen',
+  rate_limited: 'For mange forsøg — vent lidt',
+  network: 'Ingen forbindelse — prøv igen',
+}
+/**
+ * Skyen (cm_*) svarer kun medarbejdere. Har browseren intet staff-token (fx
+ * MEET's PIN-lås, eller apps uden for MAIN uden login på app.eventday.dk),
+ * bliver fundene på enheden, til en medarbejder-kode er tastet her. Kun inde
+ * i admin-panelet — appens almindelige brugere ser det aldrig.
+ */
+const CloudLogin = ({ onDone }) => {
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const submit = async () => {
+    if (!code.trim() || busy) return
+    setBusy(true)
+    setErr(null)
+    const r = await cloudLogin(code)
+    setBusy(false)
+    if (r === 'ok') {
+      setCode('')
+      onDone()
+    } else setErr(LOGIN_TEXT[r])
+  }
+  return (
+    <div className="cm-card" data-testid="cm-cloud-login" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ fontWeight: 900, fontSize: 14 }}>Fund gemmes kun på enheden</div>
+      <div className="cm-note">
+        Skyen er kun for medarbejdere. Tast din medarbejder-kode (som på app.eventday.dk) for at sende fundene.
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input
+          className="cm-code"
+          type="password"
+          inputMode="text"
+          autoComplete="off"
+          placeholder="Kode"
+          value={code}
+          data-testid="cm-cloud-code"
+          onChange={(e) => setCode(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void submit()
+          }}
+        />
+        <button
+          type="button"
+          className="cm-btn cm-chipbtn cm-primary"
+          data-testid="cm-cloud-login-btn"
+          disabled={busy || !code.trim()}
+          onClick={() => void submit()}
+        >
+          {busy ? '…' : 'Log ind'}
+        </button>
+      </div>
+      {err && (
+        <div className="cm-note" role="alert" style={{ color: '#fecaca', fontWeight: 800 }}>
+          {err}
+        </div>
+      )}
+    </div>
+  )
+}
 const Panel = ({ onClose }) => {
   const state = useCm()
   const { version, appName } = getCmConfig()
+  const [access, setAccess] = useState(null)
   const [cloud, setCloud] = useState(null)
   const [zoom, setZoom] = useState(null)
   // Bekræft-boks i lagets eget design (browserens confirm() kan ikke screendumpes)
@@ -626,6 +695,8 @@ const Panel = ({ onClose }) => {
   useEffect(() => {
     let alive = true
     void (async () => {
+      const a = await cloudAccess()
+      if (alive) setAccess(a)
       await syncCm()
       await refreshStatuses()
       const c = await fetchCloudPackages()
@@ -718,6 +789,14 @@ const Panel = ({ onClose }) => {
               onClick={() => setCmEnabled(!state.enabled)}
             />
           </div>
+          {access === false && (
+            <CloudLogin
+              onDone={() => {
+                setAccess(true)
+                void reload()
+              }}
+            />
+          )}
           {pending > 0 && (
             <div className="cm-note" data-testid="cm-pending">
               {pending} fund venter på skyen — de sendes, så snart der er forbindelse.
@@ -1073,9 +1152,20 @@ const HandledNotice = ({ onOpen }) => {
 }
 // ── Roden ─────────────────────────────────────────────────────────────
 const screenNow = () => resolveScreen(null, document)
-const ChecklistMode = ({ app, appName, version = '', isAdmin, supabase, screens = [], routeKey, getContext }) => {
+const ChecklistMode = ({
+  app,
+  appName,
+  version = '',
+  isAdmin,
+  supabase,
+  screens = [],
+  routeKey,
+  getContext,
+  ssoToken,
+}) => {
   setCmConfig({ app, appName, version, screens, ...(routeKey ? { routeKey } : {}) })
   setCmSupabase(supabase)
+  setCmSsoTokenGetter(ssoToken)
   const state = useCm()
   const [aiming, setAiming] = useState(false)
   const [draft, setDraft] = useState(null)
