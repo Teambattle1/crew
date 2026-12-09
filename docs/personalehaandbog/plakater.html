@@ -127,7 +127,7 @@ h3{margin-bottom:-1mm}
   <div class="bar" style="background:linear-gradient(90deg,var(--blue) 25%,var(--green) 25% 50%,var(--orange) 50% 75%,var(--red) 75%)"></div>
   <div class="ph">
     <div style="background:#fff;border-radius:3mm;padding:1.2mm;width:15mm;height:15mm;border:1px solid var(--line)"><img src="logo.png" style="width:100%;height:100%;object-fit:contain"></div>
-    <div><div class="tag c-blue">Plakat 1 af 3 · TeamBattle instruktør</div><h2>Kom godt i gang</h2></div>
+    <div><div class="tag c-blue">Plakat 1 af 4 · TeamBattle instruktør</div><h2>Kom godt i gang</h2></div>
     <div class="num c-blue">01</div>
   </div>
 
@@ -171,7 +171,6 @@ h3{margin-bottom:-1mm}
 
       <h3 style="margin-top:1mm"><span class="ic sm bg-red"><i data-i="thermo"></i></span>Syg?</h3>
       <div class="card tint-red mini" style="padding:3mm 4mm"><b>Ring straks til Maria eller Thomas.</b> Er du syg i flere dage, skal du ringe hver dag.</div>
-      <div class="card mini" style="background:var(--ink);color:#fff;border:none;padding:3mm 4mm"><b>Husk:</b> Du er selvstændig. En opgave, du melder fra på eller melder dig syg til, kan du ikke fakturere.</div>
     </div>
   </div>
   <div style="position:absolute;left:13mm;right:13mm;bottom:9mm;background:var(--red);color:#fff;border-radius:5mm;padding:3.5mm 6mm;display:grid;grid-template-columns:auto 1fr 1.05fr;gap:5mm;align-items:center">
@@ -195,7 +194,7 @@ h3{margin-bottom:-1mm}
   <div class="bar bg-orange"></div>
   <div class="ph">
     <div class="ic bg-orange" style="width:15mm;height:15mm;font-size:20pt;border-radius:4mm"><i data-i="star"></i></div>
-    <div><div class="tag c-orange">Plakat 2 af 3 · TeamBattle instruktør</div><h2>På opgave</h2></div>
+    <div><div class="tag c-orange">Plakat 2 af 4 · TeamBattle instruktør</div><h2>På opgave</h2></div>
     <div class="num c-orange">02</div>
   </div>
 
@@ -288,42 +287,115 @@ h3{margin-bottom:-1mm}
   </div>
 </section>
 
+<style>
+.ex{font-size:10.5pt;color:var(--mute);margin-bottom:7mm}
+.ex b{color:var(--ink)}
+/* track: 11:00 -> 17:00 = 360 min */
+.track{position:relative;height:36mm;margin:0 0 2mm}
+.seg{position:absolute;top:4mm;height:24mm;border-radius:2.5mm;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 2.4mm;overflow:hidden}
+.seg b{font-size:11pt;line-height:1.1;white-space:nowrap}
+.seg span{font-size:9pt;opacity:.9;white-space:nowrap}
+.seg .ico{position:absolute;top:-7.2mm;left:0;font-size:11pt}
+.buffer{background:repeating-linear-gradient(135deg,#F7C7C9 0 2.2mm,#fff 2.2mm 4.4mm);border:1.5px dashed var(--red);color:var(--red)}
+.scale{position:relative;height:6mm;border-top:1.5px solid var(--ink)}
+.tick{position:absolute;top:0;transform:translateX(-50%);font-size:8.6pt;font-weight:700;padding-top:1.2mm}
+.tick:before{content:"";position:absolute;left:50%;top:-1.6mm;width:1.5px;height:2.6mm;background:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(7,1fr);gap:3mm;margin-top:9mm}
+.pc{background:#fff;border:1px solid var(--line);border-radius:3.5mm;padding:3.5mm;border-top:1.6mm solid}
+.pc .d{font-family:"Inter Display";font-weight:800;font-size:16pt;letter-spacing:-.02em;line-height:1}
+.pc .t{font-size:9.6pt;font-weight:700;margin:1.5mm 0 1mm}
+.pc p{font-size:9pt;color:var(--mute);line-height:1.35}
+.sum{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4mm;margin-top:8mm}
+</style>
+
+<section class="page">
+  <div class="bar" style="background:linear-gradient(90deg,var(--blue) 25%,var(--green) 25% 50%,var(--orange) 50% 75%,var(--red) 75%)"></div>
+  <div class="ph">
+    <div class="ic bg-ink" style="width:15mm;height:15mm;font-size:20pt;border-radius:4mm"><i data-i="clock"></i></div>
+    <div><div class="tag" style="color:var(--mute)">Plakat 3 af 4 · TeamBattle instruktør</div><h2>Tidsforbrug på en opgave</h2></div>
+  </div>
+  <p class="ex">Eksempel: aktivitet <b>kl. 13.00–14.30</b> med <b>45 min køretid</b> hver vej mellem lageret og kunden.</p>
+
+  <div class="track">
+    <div class="seg bg-blue" style="left:0;width:5%;padding:0 1.4mm"><b style="font-size:9pt">Pak</b><span style="font-size:8pt">15 m</span></div>
+    <div class="seg" style="left:5%;width:15%;background:#5E6475"><b>Kør ud</b><span>45 min</span></div>
+    <div class="seg bg-green" style="left:20%;width:20%"><b>GET IN</b><span>1 time før start</span></div>
+    <div class="seg bg-orange" style="left:40%;width:30%"><b>Aktiviteten</b><span>90 min</span></div>
+    <div class="seg buffer" style="left:70%;width:10%;top:29.5mm;height:6mm;padding:0 1.6mm"><b style="font-size:7.8pt">+ op til 30 min</b></div>
+    <div class="seg bg-green" style="left:70%;width:10%;opacity:.85"><b>Pak ned</b><span>30 min</span></div>
+    <div class="seg" style="left:80%;width:15%;background:#5E6475"><b>Kør hjem</b><span>45 min</span></div>
+    <div class="seg bg-blue" style="left:95%;width:5%;padding:0 1.4mm"><b style="font-size:9pt">Pak ud</b><span style="font-size:8pt">15 m</span></div>
+  </div>
+  <div class="scale" style="margin-top:5mm">
+    <div class="tick" style="left:0">11.00</div><div class="tick" style="left:20%">12.00</div><div class="tick" style="left:40%">13.00</div><div class="tick" style="left:60%">14.00</div><div class="tick" style="left:80%">15.00</div><div class="tick" style="left:100%">16.00</div>
+  </div>
+
+  <div class="cards">
+    <div class="pc" style="border-top-color:var(--blue)"><div class="d c-blue">15 min</div><div class="t">Mød ind &amp; pak</div><p>Honoraret starter, når du møder ind på lageret.</p></div>
+    <div class="pc" style="border-top-color:#5E6475"><div class="d" style="color:#5E6475">Køretid</div><div class="t">Lager → kunde</div><p>Afhænger af stedet. Dit ansvar at køre i tide til GET IN.</p></div>
+    <div class="pc" style="border-top-color:var(--green)"><div class="d c-green">1 time</div><div class="t">GET IN før start</div><p>Skal der bruges mere tid, står det på opgaven.</p></div>
+    <div class="pc" style="border-top-color:var(--orange)"><div class="d c-orange">90 min</div><div class="t">Aktiviteten</div><p>Normalt, medmindre andet står på opgaven.</p></div>
+    <div class="pc" style="border-top-color:var(--green)"><div class="d c-green">30 min</div><div class="t">Pak ned</div><p>Ingen forlader lokationen, før alle er færdige.</p></div>
+    <div class="pc" style="border-top-color:#5E6475"><div class="d" style="color:#5E6475">Køretid</div><div class="t">Kunde → lager</div><p>Overhold fartgrænsen. Altid.</p></div>
+    <div class="pc" style="border-top-color:var(--blue)"><div class="d c-blue">15 min</div><div class="t">Pak ud</div><p>Gear rent, tørt og sat til opladning.</p></div>
+  </div>
+
+  <div class="sum" style="grid-template-columns:1.25fr 1fr 1fr">
+    <div class="card" style="background:var(--ink);color:#fff;border:none;display:flex;gap:5mm;align-items:center">
+      <div class="big" style="font-size:38pt;color:#FF8A5C;line-height:.9;white-space:nowrap">≈ 5 t</div>
+      <div style="font-size:10pt"><b>En aktivitet på 90 min er ca. 5 timers arbejde</b><br><span style="opacity:.75">fra du møder ind på lageret, til gearet er pakket ud.</span></div>
+    </div>
+    <div class="card tint-green" style="font-size:10pt;display:flex;align-items:center"><span><b>Mødt direkte på lokationen?</b> Er du bedt om at møde på et bestemt tidspunkt på lokationen og kan køre hjem efter nedpakning, er det din opgavetid.</span></div>
+    <div class="card tint-red" style="font-size:10pt;display:flex;align-items:center"><span><b>Kommer du i ekstra god tid</b>, kan den ekstra tid ikke faktureres. Honoraret følger dit level.</span></div>
+  </div>
+  <div class="card" style="margin-top:4mm;background:var(--orange);color:#fff;border:none;display:flex;gap:4mm;align-items:center;padding:3.5mm 5mm">
+    <div class="ic" style="background:rgba(255,255,255,.2);width:11mm;height:11mm;font-size:15pt"><i data-i="clock"></i></div>
+    <div style="font-size:10.2pt;line-height:1.4"><b style="font-size:12pt">Planlæg ikke med en stram bagkant.</b> Tiden kan rykke <b>± 1 time</b> både før og efter, så hold luft i din kalender.<br><b>Fast honorar?</b> Så forventer vi, at du er til rådighed i hele perioden og ikke tidsoptimerer opgaven.</div>
+  </div>
+</section>
+
 <!-- ========== PLAKAT 3: HONORAR & AFREGNING ========== -->
 <section class="page">
   <div class="bar bg-red"></div>
   <div class="ph">
     <div class="ic bg-red" style="width:15mm;height:15mm;font-size:20pt;border-radius:4mm"><i data-i="cash"></i></div>
-    <div><div class="tag c-red">Plakat 3 af 3 · TeamBattle instruktør</div><h2>Honorar &amp; afregning</h2></div>
-    <div class="num c-red">03</div>
+    <div><div class="tag c-red">Plakat 4 af 4 · TeamBattle instruktør</div><h2>Honorar &amp; afregning</h2></div>
+    <div class="num c-red">04</div>
   </div>
 
   <div class="cols" style="grid-template-columns:1fr 1fr 1fr">
     <div class="col">
-      <h3><span class="ic sm bg-red"><i data-i="clock"></i></span>Det dækker honoraret</h3>
-      <p class="mini mute">Honoraret afhænger af dit level, ikke af hvor lang opgaven er.</p>
-      <div class="timeline mini" style="gap:1.6mm">
-        <div class="tl"><b>Opkald til kunden</b> 72–48 t før</div>
-        <div class="tl"><b>Pakning</b> efter pakkelisten</div>
-        <div class="tl"><b>Køretid</b> fra lageret ud til kunden</div>
-        <div class="tl"><b>Opsætning</b>, selve arrangementet og nedpakning</div>
-        <div class="tl"><b>Køretid</b> tilbage til lageret</div>
-        <div class="tl"><b>Udpakning</b>: gear vaskes, vådt gear hænges op, batterier lades</div>
-      </div>
-      <div class="card tint-red mini" style="margin-top:auto"><b>Bemærk:</b> Skal en kollega gøre gear rent, som du burde have klaret, kan det trække fra i dit fee.</div>
-    </div>
-
-    <div class="col">
       <h3><span class="ic sm bg-red"><i data-i="file"></i></span>Afregning</h3>
       <p class="mini">Du er selvstændig og sender <b>faktura</b> (med moms) eller <b>honorarseddel</b> (uden moms), gerne 1–2 gange om måneden.</p>
-      <div class="card tint-red mini" style="padding:3.5mm 4mm"><b>Du er selvstændig og leverer en opgave.</b> Vi forventer, at du løser den efter vores anvisninger og tjekker, at du har alt, hvad du skal bruge, før du kører. Hvis opgaven ikke kan gennemføres, eller vi må give kunden rabat, fordi du har glemt gear eller lignende, har du ikke leveret arbejdet. <b>Så kan du ikke fakturere for opgaven.</b></div>
       <div class="card mini">
         <div class="k mute">Modtager</div>
         <div style="margin-top:1mm"><b>TeamBattle</b> · Elsenbakken 7 · 3600 Frederikssund · CVR 27368069</div>
       </div>
       <div class="row mini"><span class="ic sm bg-ink"><i data-i="mail"></i></span><span>Send den til <b>maria@teambattle.dk</b></span></div>
+      <div class="card" style="margin-top:2mm;padding:3mm 3.5mm;border:1.5px solid var(--red)">
+        <div class="row" style="margin-bottom:2mm"><span class="ic sm bg-red"><i data-i="receipt"></i></span><b style="font-size:10.5pt">B-honorar – kort om reglerne</b></div>
+        <ul class="chk" style="font-size:8.9pt;gap:1.2mm;line-height:1.32">
+          <li><span class="dot bg-red"><i data-i="check"></i></span><b>Skat:</b> Honoraret udbetales uden skattefradrag. Du indberetter og betaler selv skat og AM-bidrag.</li>
+          <li><span class="dot bg-red"><i data-i="check"></i></span><b>Kørsel:</b> Du kan få fradrag for erhvervsmæssig kørsel i egen bil, også til og fra arrangementer, når betingelserne er opfyldt.</li>
+          <li><span class="dot bg-red"><i data-i="check"></i></span><b>Udgifter:</b> Parkering, broafgifter og andre arbejdsudgifter kan give fradrag.</li>
+          <li><span class="dot bg-red"><i data-i="check"></i></span><b>Dokumentation:</b> Før selv kørselsregnskab, og gem kvitteringer.</li>
+          <li><span class="dot bg-red"><i data-i="check"></i></span><b>Indberetning:</b> TeamBattle indberetter dine samlede honorarer til Skattestyrelsen.</li>
+          <li><span class="dot bg-red"><i data-i="check"></i></span><b>Forskudsopgørelse:</b> Registrér selv din forventede B-indkomst, og tjek din årsopgørelse.</li>
+        </ul>
+        <div style="font-size:8.4pt;margin-top:2mm;padding:1.8mm 2.5mm;background:var(--red-l);border-radius:2mm"><b class="c-red">Det her er vejledende.</b> Tjek selv reglerne med SKAT på <b>skat.dk</b></div>
+      </div>
+    </div>
 
-      <h3 style="margin-top:1mm"><span class="ic sm bg-red"><i data-i="receipt"></i></span>Udlæg</h3>
+    <div class="col">
+      <div class="card tint-red mini" style="padding:3.5mm 4mm"><b>Du er selvstændig og leverer en opgave.</b> Vi forventer, at du løser den efter vores anvisninger og tjekker, at du har alt, hvad du skal bruge, før du kører. Hvis opgaven ikke kan gennemføres, eller vi må give kunden rabat, fordi du har glemt gear eller lignende, har du ikke leveret arbejdet. <b>Så kan du ikke fakturere for opgaven.</b></div>
+      <h3 style="margin-top:2mm"><span class="ic sm bg-red"><i data-i="receipt"></i></span>Udlæg</h3>
       <p class="mini">Har du lagt penge ud, skriver du det bare på din <b>næste faktura eller honorarseddel</b>. Du behøver ikke sende kvitteringen.</p>
+
+      <h3 style="margin-top:2mm"><span class="ic sm bg-red"><i data-i="repeat"></i></span>Byt en opgave</h3>
+      <p class="mini">Er der <b>mere end 14 dage</b> til, hjælper vi gerne. Er der <b>under 14 dage</b> til, hæfter du selv for opgaven og skal selv finde en at bytte med.</p>
+
+      <h3 style="margin-top:2mm"><span class="ic sm bg-red"><i data-i="umbrella"></i></span>Forsikring</h3>
+      <p class="mini">Arbejder du på <b>honorar</b>, er du dækket af os. Arbejder du på <b>faktura</b>, tegner du selv forsikring. Forkert brug af udstyret er dit ansvar.</p>
     </div>
 
     <div class="col">
@@ -336,12 +408,8 @@ h3{margin-bottom:-1mm}
         <div class="bg-red"><div class="k" style="opacity:.85">6 dage eller mindre før</div><div class="big" style="font-size:12pt">750 kr. i aflysningsfee</div></div>
       </div>
       <p class="mini mute">Fee gælder kun, hvis du ikke får en anden opgave samme dag. Har du allerede en opgave den dag, og din opgave nr. 2 eller 3 bliver aflyst, kan du ikke sende aflysningsfee for den.</p>
+      <div class="card mini" style="background:var(--ink);color:#fff;border:none;padding:3.5mm 4mm;margin-top:2mm"><b>Husk:</b> Du er selvstændig. En opgave, du melder fra på eller melder dig syg til, kan du ikke fakturere.</div>
 
-      <h3 style="margin-top:1mm"><span class="ic sm bg-red"><i data-i="repeat"></i></span>Byt en opgave</h3>
-      <p class="mini">Er der <b>mere end 14 dage</b> til, hjælper vi gerne. Er der <b>under 14 dage</b> til, hæfter du selv for opgaven og skal selv finde en at bytte med.</p>
-
-      <h3 style="margin-top:1mm"><span class="ic sm bg-red"><i data-i="umbrella"></i></span>Forsikring</h3>
-      <p class="mini">Arbejder du på <b>honorar</b>, er du dækket af os. Arbejder du på <b>faktura</b>, tegner du selv forsikring. Forkert brug af udstyret er dit ansvar.</p>
     </div>
   </div>
 </section>
@@ -379,6 +447,7 @@ book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
 info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
 umbrella:'<path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0M12 2v1"/>',
 power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 sparkle:'<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>'
 };
 document.querySelectorAll('ul.chk li').forEach(li=>{const d=li.querySelector('.dot');if(!d)return;if(li.children.length===2&&li.lastElementChild.tagName==='SPAN'&&!li.lastElementChild.classList.contains('dot'))return;const w=document.createElement('span');while(d.nextSibling)w.appendChild(d.nextSibling);li.appendChild(w)});
