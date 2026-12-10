@@ -4,6 +4,7 @@ import StepCard from "../components/StepCard";
 import AdminDrawer from "../components/AdminDrawer";
 import ActivityModal from "../components/ActivityModal";
 import StepEditor from "../components/StepEditor";
+import HandbookSearch, { HandbookSearchBar } from "../components/HandbookSearch";
 import { C } from "../theme";
 import { openChecklistPanel } from "../components/checklist/cmCore";
 
@@ -20,6 +21,7 @@ export default function Journey({ steps, unlocked, done, onComplete, onToggleLoc
   const [adminOpen, setAdminOpen] = useState(false);
   const [activity, setActivity] = useState(null); // valgt aktivitet til popup (trin 5)
   const [editStep, setEditStep] = useState(null); // admin-editor: hvilket trin redigeres
+  const [searchOpen, setSearchOpen] = useState(false); // «Spørg håndbogen»
 
   const statusOf = (i) => (done[i] ? "done" : unlocked[i] ? "open" : "locked");
 
@@ -28,6 +30,7 @@ export default function Journey({ steps, unlocked, done, onComplete, onToggleLoc
       <Header doneCount={doneCount} total={total} onAdmin={() => setAdminOpen(true)} />
 
       <main style={{ maxWidth: 760, margin: "0 auto", padding: "28px 20px 90px" }}>
+        <HandbookSearchBar onOpen={() => setSearchOpen(true)} />
         {steps.map((s, i) => (
           <StepCard
             key={s.id}
@@ -56,6 +59,7 @@ export default function Journey({ steps, unlocked, done, onComplete, onToggleLoc
         />
       )}
 
+      {searchOpen && <HandbookSearch onClose={() => setSearchOpen(false)} />}
       {activity && <ActivityModal name={activity} onClose={() => setActivity(null)} />}
       {editStep && (
         <StepEditor

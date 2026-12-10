@@ -11,6 +11,7 @@ export const WELCOME_SCREENS = [
   { path: 'step-editor', label: 'Rediger trin', file: 'src/components/StepEditor.jsx' },
   { path: 'step-button', label: 'Trin-knap (popup)', file: 'src/components/StepButtons.jsx' },
   { path: 'activity', label: 'Aktivitet (popup)', file: 'src/components/ActivityModal.jsx' },
+  { path: 'handbook-search', label: 'Spørg håndbogen (søgning)', file: 'src/components/HandbookSearch.jsx' },
   { path: 'learn', label: 'LEARN (træningsmodul)', file: 'src/components/LearnModal.jsx' },
 ]
 
