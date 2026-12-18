@@ -59,7 +59,7 @@ svar, og en kort ikke-teknisk opsummering til sidst. Alt andet er støj.
 
 | Sektion | Rute | Tidligere | Hvad |
 |---|---|---|---|
-| Hjem | `/` | — (ny) | Forside med de tre indgange: Velkommen, LEARN, Spørg håndbogen |
+| Hjem | `/` | — (ny) | Forside med fire indgange: Velkommen, LEARN, Spørg håndbogen og en genvej til MY (my.eventday.dk) |
 | Velkommen | `/velkommen` | `Teambattle1/welcome` (`welcome.eventday.dk`) | Onboarding-rejsen: lodret tidslinje af trin som admin gradvist låser op |
 | LEARN | `/learn`, `/learn/matrix`, `/learn/kursusflow` | `Teambattle1/learn` (`learn.eventday.dk`) | Træningskort for de 12 TEAMBATTLE-aktiviteter, training matrix og kursusflow-editor |
 | Aktivitetssider | `/teamlazer/` osv. | `learn/public/` | Statiske HTML-sider (pointskemaer, infografikker) i `public/` |

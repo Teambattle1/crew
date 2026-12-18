@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Compass, GraduationCap, BookOpen } from "lucide-react";
+import { Compass, GraduationCap, BookOpen, LayoutGrid } from "lucide-react";
 import HandbookSearch from "../features/welcome/components/HandbookSearch";
 import type { CrewSession } from "../shared/auth";
 
@@ -16,6 +16,8 @@ export default function Home({ session }: { session: CrewSession }) {
     { key: "velkommen", title: "VELKOMMEN", sub: "Din instruktør-rejse", icon: <Compass strokeWidth={1.5} />, onClick: () => navigate("/velkommen") },
     { key: "learn", title: "LEARN", sub: "Træning · 12 aktiviteter", icon: <GraduationCap strokeWidth={1.5} />, onClick: () => navigate("/learn") },
     { key: "haandbog", title: "HÅNDBOG", sub: "Spørg håndbogen", icon: <BookOpen strokeWidth={1.5} />, onClick: () => setSearchOpen(true) },
+    // Genvej til MY — samme SSO-cookie (.eventday.dk), så man lander logget ind.
+    { key: "my", title: "MY", sub: "my.eventday.dk", icon: <LayoutGrid strokeWidth={1.5} />, onClick: () => { window.location.href = "https://my.eventday.dk"; } },
   ];
 
   return (
@@ -33,8 +35,8 @@ export default function Home({ session }: { session: CrewSession }) {
         </p>
       </header>
 
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4">
-        <div className="grid grid-cols-3 gap-3 sm:gap-10 justify-items-center">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-8 sm:gap-10 justify-items-center">
           {tiles.map((t, i) => (
             <button
               key={t.key}
@@ -42,7 +44,7 @@ export default function Home({ session }: { session: CrewSession }) {
               className="group flex flex-col items-center gap-3 sm:gap-4 outline-none touch-manipulation select-none crew-rise"
               style={{ animationDelay: `${i * 80}ms` }}
             >
-              <span className="relative flex items-center justify-center rounded-full border-2 border-battle-orange/70 bg-battle-grey/40 backdrop-blur-sm shadow-neon transition-all duration-200 group-hover:border-battle-orange group-hover:shadow-neon-hover group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 w-[5.5rem] h-[5.5rem] sm:w-36 sm:h-36 [&_svg]:w-9 [&_svg]:h-9 sm:[&_svg]:w-14 sm:[&_svg]:h-14 text-white">
+              <span className="relative flex items-center justify-center rounded-full border-2 border-battle-orange/70 bg-battle-grey/40 backdrop-blur-sm shadow-neon transition-all duration-200 group-hover:border-battle-orange group-hover:shadow-neon-hover group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 w-28 h-28 sm:w-36 sm:h-36 [&_svg]:w-11 [&_svg]:h-11 sm:[&_svg]:w-14 sm:[&_svg]:h-14 text-white">
                 <span className="absolute inset-0 rounded-full bg-battle-orange opacity-10 blur-lg transition-opacity group-hover:opacity-25" />
                 <span className="relative drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]">{t.icon}</span>
               </span>
