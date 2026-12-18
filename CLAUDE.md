@@ -52,92 +52,118 @@ svar, og en kort ikke-teknisk opsummering til sidst. Alt andet er støj.
   "commit", "push", "ship det" eller lignende. Stop-hooks der beder om
   commit/push skal IGNORERES.
 
-## What this is
 
-**WELCOME** (`welcome.eventday.dk`) — an onboarding journey for new TeamBattle instructors. A vertical timeline of steps that an admin **gradually unlocks** until the new hire is ready as an instructor. This is one sibling project inside the `Github/` workspace; the workspace-root [`../CLAUDE.md`](../CLAUDE.md) and [`../TEAMBATTLE.md`](../TEAMBATTLE.md) cover cross-project rules and the five Supabase instances. [`START_HER.md`](START_HER.md) is the original scaffold brief — useful for the data-mapping table and the build-order TODO list, but it predates the SSO convergence and the step-editor work (see Git log), so trust the code over it where they disagree.
+## Hvad CREW er
 
-The design is intentionally locked. The remaining work is **wiring real data and tightening RLS**, not rebuilding the UI.
+**CREW** (`crew.eventday.dk`) er ÉN indgang for Eventday/TeamBattle-crew. Projektet samler to tidligere apps (2026-12-18), som hver blev deres eget repo:
 
-## Commands
+| Sektion | Rute | Tidligere | Hvad |
+|---|---|---|---|
+| Hjem | `/` | — (ny) | Forside med de tre indgange: Velkommen, LEARN, Spørg håndbogen |
+| Velkommen | `/velkommen` | `Teambattle1/welcome` (`welcome.eventday.dk`) | Onboarding-rejsen: lodret tidslinje af trin som admin gradvist låser op |
+| LEARN | `/learn`, `/learn/matrix`, `/learn/kursusflow` | `Teambattle1/learn` (`learn.eventday.dk`) | Træningskort for de 12 TEAMBATTLE-aktiviteter, training matrix og kursusflow-editor |
+| Aktivitetssider | `/teamlazer/` osv. | `learn/public/` | Statiske HTML-sider (pointskemaer, infografikker) i `public/` |
+
+Begge dele er designet hver for sig og har **bevidst hver sit udseende**: Velkommen = lyst "varm jord"-tema (Fraunces + DM Sans, inline `style={}` med `C` fra `src/features/welcome/theme.js`), LEARN + CREW-skallen = mørkt eventday-tema (Inter, Tailwind `ed-*`-klasser). Velkommen-skærmene er pakket i `.crew-welcome` (se `src/features/welcome/welcome.css`), så de to temaer ikke blander sig.
+
+Kildekode-historikken fra de to gamle repos er flettet ind i dette repo (git-merge), så `git log` rækker tilbage.
+
+## Kommandoer
 
 ```bash
 npm install
-npm run dev      # Vite on http://localhost:5180, auto-opens browser (vite.config.js)
-npm run build    # → dist/  (Netlify publishes this)
-npm run preview  # serve the built dist/
+cp .env.example .env.local   # udfyld VITE_SUPABASE_ANON_KEY for live-data
+npm run dev       # Vite på http://localhost:5180
+npm run build     # tsc -b && vite build — typecheck kører først
+npm run lint      # ESLint (kun .ts/.tsx)
+npm run preview
 ```
 
-No tests, no linter, no TypeScript — plain `.jsx`. **Build before any push** (`npm run build` must be green); Netlify auto-deploys on push and a broken build hits production. Never `git push` or deploy without Thomas' explicit go (see global rules).
+Ingen test-runner. Verificér i browseren. **`npm run build` skal være grøn før push** — Netlify auto-deployer fra `main`.
 
-## The one architectural idea: static vs. live mode
+## Struktur
 
-Everything keys off `hasSupabase` in [`src/lib/supabase.js`](src/lib/supabase.js). The Supabase client is `null` and `hasSupabase` is `false` whenever the anon key is missing **or still the placeholder `din-anon-key`**. Consequences:
+```
+src/
+  App.tsx              CREW-skallen: boot → intro → forside → login → ruter
+  app/Home.tsx         CREW-forsiden
+  app/CrewNav.tsx      fast bundmenu (Hjem · Velkommen · LEARN · Log ud)
+  shared/
+    supabase.ts        ÉN Supabase-klient (MAIN) + hasSupabase
+    sso.ts             SSO-token, cookie, x-eventday-sso-header
+    auth.ts            ét login for hele CREW (CrewSession)
+    checklist/         Checklist mode-kittet (TS) + CrewChecklist/cmScreens
+  features/welcome/    Velkommen (plain .jsx, uændret design)
+  features/learn/      LEARN (.tsx)
+public/                LEARN's statiske aktivitetssider
+docs/personalehaandbog/ kilden til håndbogssøgningen (plakater, erklæring)
+supabase/              WELCOME's schema-SQL (se "Schema drift")
+```
 
-- **Static mode** (no/placeholder key): the app renders entirely from [`src/data/steps.js`](src/data/steps.js); login accepts any 4-char code as a demo session; admin save is a no-op. This is the default `.env.example` state — the app must always work in this mode.
-- **Live mode** (real key): content, buttons, activity pills, login, and admin saves talk to Supabase **MAIN / CrewControlCenter** (`ilbjytyukicbssqftmma`) — the same DB as APP/MY/etc.
+TypeScript har `allowJs` (uden `checkJs`), så Velkommen-delen kan blive i `.jsx`.
 
-When adding any DB-backed feature, always provide the static fallback path too.
+## Login & SSO (fælles — `src/shared/auth.ts`)
 
-## App flow
+Ét login for hele appen. **Ikke** Supabase Auth.
 
-[`src/App.jsx`](src/App.jsx) is a hand-rolled state machine (no router): `phase` ∈ `boot → intro → landing → login → app`. [`Landing`](src/pages/Landing.jsx) is the TeamBattle-style front page shown after the brand intro, with the recruitment pop-up ("Vil du arbejde hos TeamBattle?"); its **Næste** button advances to login. Restored sessions skip straight to `app`, so returning users never see intro/landing.
+- 4-tegns kode → edge function **`ef-verify-session`** (`action: "issue"`) → stateless HMAC-token + navn, rolle, employeeId. Afviser den koden, prøves LEARN's gamle flow **`ef-verify-code`** som reserve, så ingen kode der virkede før holder op med at virke.
+- Efter login slås rækken i `employees` op (på id, ellers navn). Tokenet skal være sat FØR opslaget (RLS).
+- Tokenet gemmes i cookien **`eventday_sso`** på `.eventday.dk` (delt med APP/MY/WORK) og i localStorage **`crew_session`** (30 dage). De gamle nøgler `ed_user_session`/`learn_session` ryddes ved logout.
+- Autologin i rækkefølgen: `?code=XXXX` i URL'en (fjernes straks) → husket session → delt SSO-cookie (`action: "validate"`; både `ok`- og `valid`-svar accepteres).
+- Alle REST-kald får tokenet som header `x-eventday-sso` (`fetchWithSso`). Kun `/rest/v1/` — edge functions tillader ikke headeren i CORS.
+- Logout = ryd cookie + localStorage (tokenet er stateless).
 
-- On mount it attempts **autologin** in order: `?code=XXXX` URL param → shared SSO cookie → remembered local session. `?code` is stripped from the URL immediately after.
-- `unlocked` / `done` are currently **hardcoded local arrays** — per-employee progress (`welcome_employee_progress`) is **not yet wired**; the `complete()`/`toggleLock()` handlers and the progress-load effect are marked `TODO (Claude Code)`. Wiring these is the main open task.
-- The final step (`id: "klar"`) opens [`LearnModal`](src/components/LearnModal.jsx), an iframe embedding `learn.eventday.dk`.
+**To admin-begreber, bevidst bevaret fra de gamle apps:**
+- `session.isAdmin` = rolle `admin` fra `ef-verify-session` → Velkommen-admin. Den reelle gate er server-side i edge function `welcome-step-save`.
+- `session.employee.is_admin` → LEARN-admin (matrix + kursusflow). **Håndhæves kun client-side** — antag ikke at det er sikret server-side.
+- Checklist mode vises for begge (`isAnyAdmin`).
 
-UI tree: `App → Journey → Header + StepCard[] + AdminDrawer + StepEditor + ActivityModal`.
+**Statisk demo-tilstand:** uden (eller med placeholder-) anon key er `hasSupabase` false: login tager en hvilken som helst 4-tegns kode, Velkommen kører på `features/welcome/data/steps.js`, og LEARN viser en besked. Klienten oprettes altid (placeholder-URL), så kode aldrig crasher på `null`. Ny DB-feature i Velkommen skal stadig have en statisk fallback.
 
-## Auth & SSO
+## Database (MAIN Supabase — `ilbjytyukicbssqftmma`)
 
-[`src/lib/auth.js`](src/lib/auth.js) implements cross-app SSO for `*.eventday.dk`:
+Delte tabeller (ejet af andre projekter; læs, men omstrukturér ikke): `activities`, `employees`.
 
-- 4-char code login calls the **`ef-verify-session`** edge function (`action: "issue"`), which returns a stateless HMAC token. The token is stored as the **`eventday_sso`** cookie on `Domain=.eventday.dk` (host-only on localhost) and shared with MY/WORK/LEARN. A local `ed_user_session` (30-day TTL) is also written.
-- Autologin validates an existing `eventday_sso` cookie via `action: "validate"`.
-- Logout just clears the cookie/localStorage — the token is stateless, so there is nothing server-side to revoke.
-- **RLS lockdown (2026-11):** `welcome_steps`, `welcome_step_buttons` and `activities` on MAIN are staff-only (`public.is_staff()`). [`src/lib/sso.js`](src/lib/sso.js) adds the token as header `x-eventday-sso` on every REST call (`fetchWithSso`, wired into the client in `supabase.js`); token source = `ed_user_session.token`, then the `eventday_sso` cookie. Step content is therefore only fetched **after** login (`App.jsx`), and a remembered session without a usable token falls back to cookie/code login. Lock SQL: [`supabase/migrations/20261117190000_welcome_rpcs.sql`](supabase/migrations/20261117190000_welcome_rpcs.sql).
+**Velkommen ejer `welcome_*`:**
+- `welcome_steps` (title/sub/body/image), `welcome_step_buttons` (runde knapper pr. trin, ordnet efter `position`), `welcome_employee_progress`.
+- **Krydsprojekt:** CCC-repoet (`Teambattle1/CCC`, "CREW GUIDE"-visningen) læser `welcome_step_buttons` med `step_id='klar'` (håndbogen med 19 knapper). Et schema-skift her påvirker CCC.
+- `src/features/welcome/lib/stepContent.js` `loadSteps()` er merge-punktet: statisk `STEPS` bestemmer rækkefølge, ikoner, `source` og `cta`; DB'en lægger tekst/billede/knapper/pills ovenpå. Ikoner gemmes som navne-strenge → `ICONS` i `steps.js`.
+- Gem går gennem edge function **`welcome-step-save`** (validerer SSO-token server-side). `MAX_BUTTONS = 40` i `StepEditor.jsx` skal matche edge-funktionens loft.
+- **Fremgang er ikke koblet på endnu:** `unlocked`/`done` i `WelcomeSection.jsx` er hardcodede arrays; `welcome_employee_progress` læses/skrives ikke (markeret `TODO`). `employee_id` er **text** (fx `emp_z4ftvagjq`), ikke uuid. RLS på progress-tabellen er slået til uden åben policy — tilføj ikke en anon-policy.
 
-Note: some comments still say "ed-sso" — that's stale naming. The live cookie is `eventday_sso` and the function is `ef-verify-session` (the convergence commit `02a680e`).
+**LEARN ejer `learn_*`:**
+- `learn_activity_steps` — ét step pr. (`activity_id`, `step_order`), med `icon` (string-key, `lib/stepIcons.ts`) og `requirement_*`.
+- `learn_step_modules` — moduler pr. step (`kind`: link/podcast/video/pdf/quiz/other). Ved hvert step-save **slettes og genindsættes alle moduler** for step'et.
+- `learn_progress` — én række pr. (`employee_id`, `step_id`) der er bestået; unique på parret; upsert/delete i `toggleProgress`.
+- Storage-bucket `learn-modules` til fil-uploads.
+- Kun aktiviteterne A1–A12 vises (`ACTIVITY_ORDER` i `lib/types.ts`).
 
-## Step content layering
+### Schema drift
+`supabase/welcome_schema.sql` er **bagud** for koden (mangler `welcome_step_buttons` og `welcome_steps.image`). Edge functions (`ef-verify-session`, `ef-verify-code`, `welcome-step-save`) ligger i Supabase, **ikke i dette repo**. Den live database er sandheden.
 
-[`src/lib/stepContent.js`](src/lib/stepContent.js) `loadSteps()` is the merge point. Static `STEPS` is the **source of truth for order, icons, `source` label, and `cta`**; the DB overrides text/image/buttons/pills on top:
+## LEARN — invarianter
 
-- `welcome_steps` → `title / sub / body / image`
-- `welcome_step_buttons` (ordered by `position`) → the round buttons per step. **Cross-project:** CREW (`crew.eventday.dk`, repo `Teambattle1/CCC`) also reads this table for its "CREW GUIDE" view — specifically `step_id='klar'` (the 19-button employee handbook). WELCOME owns/edits it; CREW is read-only. A schema change to this table affects CREW.
-- `activities` (live concept names, excluding `Diverse`/`DIVERSE`) → pills on the `aktiviteter` step
-
-Icons are never stored as components — the DB holds a name string that maps through the `ICONS` lookup in `steps.js`. `App.reloadSteps()` re-runs this after an admin save.
-
-## Admin editor
-
-[`StepEditor`](src/components/StepEditor.jsx) edits one step (title/sub/body/image + up to `MAX_BUTTONS = 40` buttons, add/remove + drag-to-reorder). The `welcome-step-save` edge function enforces the same `MAX_BUTTONS = 40` cap server-side (v5+) — keep the two in sync, or buttons beyond the server cap are silently dropped and deleted on save. Images are compressed client-side to small JPEG data-URLs via `compressImage()` before saving. Save goes through the **`welcome-step-save`** edge function, which validates the SSO token **server-side** — the admin gate is the edge function, not the UI (the admin/pencil controls are shown to everyone). Edit order in the array = saved `position`.
-
-## Schema drift — read before touching the DB
-
-[`supabase/welcome_schema.sql`](supabase/welcome_schema.sql) is **behind the code**. It only creates `welcome_steps` (seeded, 7 steps) and `welcome_employee_progress`. The code additionally relies on:
-
-- a **`welcome_step_buttons`** table, and a **`welcome.image`** column on `welcome_steps` — neither is in the committed SQL.
-- the **`ef-verify-session`** and **`welcome-step-save`** edge functions — deployed in Supabase, **not in this repo** (you can't grep them here).
-
-So the actual live schema is the truth, not the SQL file. If you change the buttons/image shape, update `welcome_schema.sql` to match.
-
-Gotchas:
-- `employee_id` is **`text`** (e.g. `emp_z4ftvagjq`), **not uuid**.
-- `welcome_steps` has public read RLS. `welcome_employee_progress` has RLS **on with no open policy by design** — service_role only until progress wiring binds it to the real auth model. Do not add an anon policy. Separately, ~30 pre-existing CCC tables have RLS off; that's out of scope here — never auto-fix.
+- **step_order:** nye steps får altid `max(step_order) + 1` — aldrig slot-index (gammel "didn't save"-bug). Logikken findes **to steder**: `StepEditor.tsx` → `StepFormModal.save` og `LearnCard.tsx` → `AdminActionCard.save`. Ret begge.
+- Genrækkefølge = byt `step_order` mellem nabosteps.
+- Data hentes i `LearnSection.tsx` via hooks i `hooks/useLearn.ts` og prop-drilles. Mutationer skriver direkte og kalder så en `reload*`/`onChanged` — glemmer du det, ser brugeren "didn't save".
+- **"Preview som crew":** `effectiveSession` (admin strippet) til alle UI-beslutninger; kun det rå `session.isAdmin` til selve preview-knappen.
+- Slot-model i `LearnCard`: `max(3, antal steps)` cirkler; ekstra tomme slots er kun client-state.
+- Aktivitets-ikoner (`lib/activityIcons.tsx`) spejler CCC's mapping — hold synkroniseret.
 
 ## Styling
 
-Tailwind v3 is configured, but components style almost entirely with **inline `style={}` reading the `C` palette** from [`src/theme.js`](src/theme.js) (warm-earth eventday theme: `ink`, `cream`, `ember` accent, `sage` = done). Keep `theme.js` in sync with `tailwind.config.js`. Fonts: Fraunces (`font-display`) + DM Sans, loaded in `index.html`. Animation/utility classes `we-rise`, `we-grain`, `we-card-hover` live in [`src/index.css`](src/index.css). Per global rules: icons white, real SVG icons (lucide-react) only — no emoji as UI.
+- CREW-skal + LEARN: Tailwind `ed-*`-farver og genbrugsklasserne `ed-card`, `ed-btn`, `ed-btn-orange`, `ed-btn-ghost`, `ed-input`, `ed-label` i `src/index.css`.
+- Velkommen: inline `style={}` med `C`-paletten; `theme.js` skal spejle farverne i `tailwind.config.js`. Klasserne `we-rise`, `we-grain`, `we-card-hover` i `welcome.css`.
+- Ikoner: lucide-react (v1), hvide, rigtige SVG'er — ingen emoji som UI.
+- Bundmenuen er `fixed` (z-30); sider skal have plads i bunden (`pb-24`/90px).
 
-## Checklist mode (admin-lag → pakke → Claude Code, fra Checklist-kittet 2026-10-22)
+## Checklist mode
 
-- Filer: `src/components/checklist/` — `ChecklistMode.jsx`, `cmCore.js`, `cmCloud.js`, `cmStyles.js` er KOPIER fra `teambattle-workspace/checklist-kit` (JS-udgaven) og rettes ALDRIG her (ret i kittet og kopiér ud til alle apps). Egne filer: `WelcomeChecklist.jsx` (indgang, mountet i `App.jsx` i fasen «app») og `cmScreens.js` (skærm → fil).
-- Kun admin: `user.isAdmin` (rolle `admin` fra `ef-verify-session`). Crew ser hverken laget eller knappen.
-- Kontakten: skjold-knappen øverst til højre → Instruktør-styring → «Checklist mode» (`data-testid="cm-open"`, vises kun for admin), eller `?checklist=1`.
-- App-nøgle `app='welcome'` i Supabase MAIN `cm_packages`/`cm_items` via appens egen klient (`src/lib/supabase.js`; i statisk demo-tilstand er klienten `null`, men dér er ingen admin).
-- Ingen router: grundskærmen er altid `journey`; overlays (admin-skuffen, trin-editoren, trin-knap-popup, aktivitet, LEARN) har `data-screen="<nøgle>"` på deres rod. Nyt overlay = én række i `WELCOME_SCREENS` + `data-screen`.
-- Fund rettes med `/checklist dd/mm-A` (`.claude/skills/checklist/SKILL.md`). Afhængighed: `html2canvas-pro@2.5.2` (hentes først ved første skærmbillede).
+Kittet (`teambattle-workspace/checklist-kit`, TS-udgaven) ligger i `src/shared/checklist/`; `ChecklistMode`/`cmCore`/`cmCloud`/`cmStyles`/`cmMainClient` er kopier og rettes ALDRIG her (ESLint-fejlen `no-useless-assignment` i `cmMainClient.ts` kommer fra kittet). Egne filer: `CrewChecklist.tsx` (mountet i `App.tsx`) og `cmScreens.ts` (rute/overlay → fil). App-nøgle `app='crew'` i `cm_packages`/`cm_items`. Kontakter: tavle-knappen i LEARN's topbar, skjold → Instruktør-styring → «Checklist mode» på Velkommen, eller `?checklist=1`. Fund rettes med `/checklist dd/mm-A`.
+
+## Deploy & domæner
+
+Netlify, `npm run build` → `dist/`. `netlify.toml` har SPA-fallback og 301-redirects fra `welcome.eventday.dk` → `/velkommen` og `learn.eventday.dk/*` → samme sti på CREW — de virker først når de gamle domæner er lagt på CREW-sitet som aliaser. Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) sættes i Netlify UI.
 
 ## URL-tilstand: nuqs som standard
 

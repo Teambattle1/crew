@@ -1,11 +1,11 @@
 ---
 name: checklist
-description: Hent en Checklist-pakke (Thomas' fund fra Checklist mode i WELCOME) fra databasen, ret fundene sektion for sektion i én PR, og skriv status tilbage pr. fund. Brug den når brugeren skriver "/checklist <pakke>", "ret checklist-pakken", "ret dagens fund", "ret pakke 22/10-A" eller på anden måde beder om at få fundene fra Checklist mode rettet.
+description: Hent en Checklist-pakke (Thomas' fund fra Checklist mode i CREW) fra databasen, ret fundene sektion for sektion i én PR, og skriv status tilbage pr. fund. Brug den når brugeren skriver "/checklist <pakke>", "ret checklist-pakken", "ret dagens fund", "ret pakke 22/10-A" eller på anden måde beder om at få fundene fra Checklist mode rettet.
 ---
 
-# /checklist — fra pakke til PR (WELCOME)
+# /checklist — fra pakke til PR (CREW)
 
-Thomas har gået WELCOME igennem med **Checklist mode** (kun admin-login: skjold-knappen øverst til højre → Instruktør-styring → «Checklist mode», eller `?checklist=1`): et lag
+Thomas har gået CREW igennem med **Checklist mode** (kun admin: tavle-knappen i LEARN's topbar, skjold-knappen → Instruktør-styring → «Checklist mode» på Velkommen-siden, eller `?checklist=1`): et lag
 over alle skærme, hvor han peger på det, der er galt, og indtaler/skriver hvad
 der skal rettes. Hvert fund ligger i databasen med skærmbillede, skærm → fil,
 det trykkede element, rute, enhed, version og de seneste konsolfejl. **Bed
@@ -14,7 +14,7 @@ ikke om skærmbilleder eller «hvor i appen» — det står i pakken.**
 Funktionen kommer fra Checklist-kittet (`teambattle-workspace/checklist-kit`).
 Alle apps med kittet deler tabellerne `cm_packages` + `cm_items` i Supabase
 **MAIN** (`ilbjytyukicbssqftmma`), skilt ad af kolonnen `app` — her er det
-**`app = 'welcome'`**. Filtrér ALTID på den. (TeamTrack har sin egen udgave
+**`app = 'crew'`**. Filtrér ALTID på den. (Ældre pakker fra før sammenlægningen ligger under `app = 'welcome'` og `app = 'learn'` — deres `screen_file` peger på de gamle stier; den nye sti er `src/features/welcome/…` hhv. `src/features/learn/…`.) (TeamTrack har sin egen udgave
 på TRACK-db med tabellerne `checklist_*` — ikke disse.)
 
 ## Fase 1 — hent pakken (Supabase-MCP, virker fra enhver session)
@@ -26,7 +26,7 @@ Pakkens navn er «dd/mm · bogstav» i appen og `dd/mm-bogstav` i start-linjen
 ```sql
 select id, title, status, created_at, sent_at, device, app_version
 from cm_packages
-where app = 'welcome' and title = '22/10 · A'   -- eller: order by created_at desc limit 1
+where app = 'crew' and title = '22/10 · A'   -- eller: order by created_at desc limit 1
 order by created_at desc limit 1;
 
 -- Fundene (ALT undtagen billederne — de hentes pr. fund nedenfor)
@@ -70,7 +70,7 @@ retter noget.
 Pr. sektion (= skærmnøgle):
 
 1. `screen_file` er filen, du åbner først; `screen_state` er fx en åben dialog.
-   Mangler filen, slå `screen_key` op i ``src/components/checklist/cmScreens.js` (grundskærmen er altid `journey`; overlays melder sig med `data-screen` på deres rod-element)`.
+   Mangler filen, slå `screen_key` op i `src/shared/checklist/cmScreens.ts` (ruterne er grundskærmene; overlays melder sig med `data-screen`).
 2. `element.testid` → `grep -rn 'data-testid="<id>"'`; ellers `element.text`,
    `element.ariaLabel`, `element.classes` (Tailwind-klasserne er ofte selve
    fejlen), `element.heading` og `element.components` (React-komponentnavne,
@@ -91,8 +91,8 @@ spørgsmål til Thomas (AskUserQuestion), én linje om hvorfor.
 
 ## Fase 5 — tests, commit, PR
 
-`npm run build` (repoet har ingen lint, test eller TypeScript) skal være grøn før commit. Husets git-regel i CLAUDE.md gælder
-uændret (commit eller push ALDRIG automatisk — vent til Thomas siger «commit», «push» eller «ship det»). Én PR pr. pakke; titlen nævner pakken:
+`npm run build` (tsc -b + vite build) skal være grøn før commit. Husets git-regel i CLAUDE.md gælder
+uændret (commit/push først når Thomas siger til). Én PR pr. pakke; titlen nævner pakken:
 `Checklist 22/10-A: 7 fund rettet`.
 
 ## Fase 6 — skriv status tilbage (Supabase-MCP)

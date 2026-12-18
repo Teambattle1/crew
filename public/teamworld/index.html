@@ -1,0 +1,444 @@
+<title>TeamWorld Crewmanual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: feltmanual i samme system som TeamLazer – kompakte sektioner i 2-kolonne grid; boarding-petrol som accent, stempel-rød kun til advarsler og mangler */
+:root{
+  --bg:#F2F5F6; --surface:#FFFFFF; --ink:#16232A; --muted:#566A73; --line:#D5DFE3;
+  --clay:#0B6E79; --clay-soft:#DDEFF1; --laser:#C2342B; --laser-soft:#FBE5E2;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F171B; --surface:#172228; --ink:#E6EEF1; --muted:#97AAB2; --line:#2A3940;
+  --clay:#45B8C4; --clay-soft:#14343A; --laser:#F06A5F; --laser-soft:#3A1D1A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F171B; --surface:#172228; --ink:#E6EEF1; --muted:#97AAB2; --line:#2A3940;
+  --clay:#45B8C4; --clay-soft:#14343A; --laser:#F06A5F; --laser-soft:#3A1D1A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+/* Faser */
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px;flex-wrap:wrap}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay)}
+
+/* Mangler-markering */
+.todo{display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--laser);background:var(--laser-soft);border:1px dashed var(--laser);border-radius:3px;padding:0 6px;vertical-align:1px}
+.missing{background:var(--laser-soft);border:1px dashed var(--laser);border-radius:6px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.missing h3{color:var(--laser)}
+.missing ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+
+/* Boardingkort-flow */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.flow div{padding:14px;border-right:1px dashed var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.flow div:last-child{border-right:0}
+.flow b.n{font-family:var(--mono);font-weight:500;font-size:.72rem;color:var(--clay);letter-spacing:.1em}
+.flow h3{font-size:1.15rem;text-transform:uppercase}
+.flow p{font-size:.88rem;color:var(--muted)}
+
+/* Rutekort */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;background:none;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:4px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-template-columns:110px repeat(var(--cols),minmax(150px,1fr));gap:6px;min-width:calc(110px + var(--cols)*156px)}
+.board .h{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:2px 4px}
+.board .r{font-family:var(--display);font-weight:800;font-size:1.25rem;text-transform:uppercase;display:flex;flex-direction:column;justify-content:center;padding:6px 8px;background:var(--ink);color:var(--bg);border-radius:4px;line-height:1}
+.board .r small{font-family:var(--mono);font-weight:500;font-size:.62rem;opacity:.75;letter-spacing:.08em;margin-top:3px}
+.board .c{background:var(--clay-soft);border-radius:4px;padding:8px 10px;font-size:.88rem;line-height:1.35}
+.board .c.end{background:var(--clay);color:#fff;font-weight:600}
+.board .c i{font-style:normal;display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;opacity:.8;text-transform:uppercase;margin-bottom:2px}
+.scroll{overflow-x:auto}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Opgavetyper */
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.type{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.type .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.type h3{font-size:1.5rem;text-transform:uppercase}
+.type p{font-size:.92rem}
+.type .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* Videoer + QR */
+.videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.video{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-width:0;scroll-margin-top:16px}
+.video .thumb{aspect-ratio:16/9;max-width:100%;background:var(--line);display:grid;place-items:center;position:relative}
+.video .thumb::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--muted)}
+.video .thumb::after{content:"";position:absolute;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .thumb small{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:.65rem;color:var(--ink);opacity:.7}
+.video .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.video .meta b{font-size:.95rem}
+.video .meta span{font-family:var(--mono);font-size:.68rem;color:var(--laser)}
+.video:hover .thumb::before{background:var(--clay)}
+.video:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:.9rem}
+.links a{text-decoration:none;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--ink);font-weight:500;min-width:0}
+.links a span{font-family:var(--mono);font-size:.72rem;color:var(--clay);overflow-wrap:anywhere;text-align:right}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.alert h3{color:var(--laser)}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .videos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:1fr}
+  .flow div{border-right:0;border-bottom:1px dashed var(--line)}
+  .flow div:last-child{border-bottom:0}
+  .types{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .grid,.links{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .card,.type,.alert,.missing{break-inside:avoid}
+  .reset,.tabs{display:none}
+  .pb{break-before:page}
+  [role="tabpanel"][hidden]{display:block!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · Edition november 2026</div>
+    <h1>Team<span>World</span><br>Crewmanual</h1>
+    <p class="lead">Jorden rundt på 80 minutter. Med afgang fra London løser holdene små opgaver for at få deres boardingkort. Derefter går jagten rundt om jorden med virtuelle og fysiske opgaver på tablets. Det hold, der kommer længst på 80 minutter, vinder.</p>
+  </div>
+  <div class="facts num">
+    <div><b>90–120</b><small>minutter i alt</small></div>
+    <div><b>80</b><small>minutters rejse</small></div>
+    <div><b>12+</b><small>deltagere</small></div>
+    <div><b>Inde/ude</b><small>ingen strøm nødvendig</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>Kuffert med tablets</b>, ét pr. hold. Se antal hold i appen</span></label></li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>Instruktørkasse</b></span></label></li>
+      <li class="sub">Laminerede holdnumre 1–50 · højtalere</li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t">Tablets <b>fuldt opladede</b>, og Loquiz-spillet åbner</span></label></li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Verdenskortet</b> hængt op på væg eller stander, så alle hold kan se det</span></label></li>
+    </ul>
+    <p class="eyebrow" style="margin-top:4px">Pakkeliste på QR: <a href="https://l.ead.me/TeamWorld-AFGANG">l.ead.me/TeamWorld-AFGANG</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Tilpas til kunden</h3>
+    <ul>
+      <li>Aftal på forhånd, om kunden vil have <b>firmaopgaver</b>, der afspejler deres afdelinger rundt i verden.</li>
+      <li>Saml <b>hilsener fra internationale kolleger</b>, som vises på skærmen, når holdene besøger landet.</li>
+      <li>Opgaverne er tematiseret til landene og rammer forskellige kompetencer. Ingen forudsætninger, alle kan deltage.</li>
+      <li>Fungerer i et mødelokale og udendørs. Aktiviteten er helt sikker.</li>
+    </ul>
+    <p class="eyebrow">God som onboarding-aktivitet</p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:10">Velkomst</div>
+    <div class="b" style="flex:10">Tablets + London</div>
+    <div class="c" style="flex:80">80 minutters rejse</div>
+    <div class="a" style="flex:10">Kåring</div>
+  </div>
+  <div class="tl-legend num">
+    <div><b>CA. 10 MIN</b>Velkomst, holddeling og historien om Phileas Fogg</div>
+    <div><b>CA. 10 MIN</b>Tablets ud, intro-opgaver i London giver boardingkort</div>
+    <div><b>80 MIN</b>Holdene rejser og løser opgaver land for land</div>
+    <div><b>CA. 10 MIN</b>Verdenskortet vises, kåring og afsked</div>
+  </div>
+  <p class="eyebrow">Fordelingen er et estimat ud fra 90–120 min i produktbeskrivelsen</p>
+</div>
+
+<div class="card full">
+  <h3>Sådan rejser holdet</h3>
+  <div class="flow">
+    <div><b class="n">01 · LONDON</b><h3>Boardingkort</h3><p>Små intro-opgaver skal løses korrekt, før boardingkortet låses op.</p></div>
+    <div><b class="n">02 · RUTE</b><h3>Vælg retning</h3><p>Holdet vælger rute <b>Nord (A)</b>, <b>Midt (B)</b> eller <b>Syd (C)</b> på kortet.</p></div>
+    <div><b class="n">03 · LANDE</b><h3>3 byer pr. land</h3><p>Hvert land har tre byopgaver. Bagefter får holdet landets flag.</p></div>
+    <div><b class="n">04 · GRÆNSE</b><h3>Næste kontinent</h3><p>Alle Europa-ruter ender i Grækenland. Derfra går turen til Asien og så Amerika.</p></div>
+    <div><b class="n">05 · MÅL</b><h3>Længst rundt</h3><p>1 point pr. løst byopgave. Holdet, der er kommet længst på 80 minutter, vinder.</p></div>
+  </div>
+  <p style="font-size:.9rem">Alle kan følge egen og de andres fremgang på <b>det digitale verdenskort</b>. Spillet kører i <b>Loquiz</b> på holdenes tablets.</p>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Rutekort</h3><span class="eyebrow">Fra opgavelisten · rul vandret på mobil</span></div>
+  <div class="tabs" role="tablist" aria-label="Kontinent">
+    <button type="button" role="tab" id="tab-eu" aria-controls="p-eu" aria-selected="true">Europa</button>
+    <button type="button" role="tab" id="tab-as" aria-controls="p-as" aria-selected="false">Asien</button>
+    <button type="button" role="tab" id="tab-am" aria-controls="p-am" aria-selected="false">Amerika</button>
+  </div>
+
+  <div role="tabpanel" id="p-eu" aria-labelledby="tab-eu" class="scroll">
+    <div class="board" style="--cols:4">
+      <div class="h">Start London</div><div class="h">Stop 2</div><div class="h">Stop 3</div><div class="h">Stop 4</div><div class="h">Stop 5</div>
+      <div class="r">Nord<small>RUTE A</small></div>
+      <div class="c">Danmark · Sverige · Norge</div>
+      <div class="c">Finland · Estland · Letland · Litauen</div>
+      <div class="c">Ungarn · Moldova · Kroatien</div>
+      <div class="c end" style="grid-row:span 3;display:flex;flex-direction:column;justify-content:center"><i>Alle ruter</i>Grækenland<br>Græsk myte-quiz<br>→ videre til Asien</div>
+      <div class="r">Midt<small>RUTE B</small></div>
+      <div class="c">Holland · Belgien · Tyskland</div>
+      <div class="c">Østrig · Tjekkiet · Polen</div>
+      <div class="c">Rumænien · Bulgarien · Albanien</div>
+      <div class="r">Syd<small>RUTE C</small></div>
+      <div class="c">Frankrig · Spanien · Portugal</div>
+      <div class="c">Marokko · Algeriet · Tunesien</div>
+      <div class="c">Italien</div>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="p-as" aria-labelledby="tab-as" class="scroll" hidden>
+    <div class="board" style="--cols:6">
+      <div class="h">Rute</div><div class="h">Stop 1</div><div class="h">Stop 2</div><div class="h">Stop 3</div><div class="h">Stop 4</div><div class="h">Stop 5</div><div class="h">Stop 6</div>
+      <div class="r">A<small>NORD</small></div>
+      <div class="c">Tyrkiet</div>
+      <div class="c">Georgien · Aserbajdsjan · Armenien</div>
+      <div class="c">Kasakhstan · Usbekistan</div>
+      <div class="c">Mongoliet · Kina</div>
+      <div class="c">Japan · Sydkorea</div>
+      <div class="c end" style="grid-row:span 3;display:flex;flex-direction:column;justify-content:center"><i>Alle ruter</i>Mikronesien (Guam)<br>→ videre til Amerika</div>
+      <div class="r">B<small>MIDT</small></div>
+      <div class="c">Israel</div>
+      <div class="c">Jordan · Irak · Kuwait</div>
+      <div class="c">Iran · Pakistan</div>
+      <div class="c">Nepal · Kina</div>
+      <div class="c">Taiwan · Filippinerne</div>
+      <div class="r">C<small>SYD</small></div>
+      <div class="c">Saudi-Arabien</div>
+      <div class="c">Qatar · UAE · Oman</div>
+      <div class="c">Indien · Sri Lanka</div>
+      <div class="c">Thailand · Malaysia</div>
+      <div class="c">Indonesien</div>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="p-am" aria-labelledby="tab-am" class="scroll" hidden>
+    <div class="board" style="--cols:5">
+      <div class="h">Rute</div><div class="h">Stop 1</div><div class="h">Stop 2</div><div class="h">Stop 3</div><div class="h">Stop 4</div><div class="h">Stop 5</div>
+      <div class="r">A<small>NORD</small></div>
+      <div class="c">Alaska</div>
+      <div class="c">USA vestkyst</div>
+      <div class="c">Vestcanada · Central-USA · Syd-USA</div>
+      <div class="c">Østcanada · USA østkyst · Sydøst-USA</div>
+      <div class="c end">Island</div>
+      <div class="r">B<small>MIDT</small></div>
+      <div class="c">Hawaii</div>
+      <div class="c">Mexico</div>
+      <div class="c">Nordlige Sydamerika · Mellemamerika · Centrale Sydamerika</div>
+      <div class="c">Sydøst-USA · Cuba · Caribien</div>
+      <div class="c end">Irland</div>
+      <div class="r">C<small>SYD</small></div>
+      <div class="c">Påskeøen</div>
+      <div class="c">Peru</div>
+      <div class="c">Centrale Sydamerika · Argentina · Nordlige Sydamerika</div>
+      <div class="c">Caribien · Brasilien · Cuba</div>
+      <div class="c end">De Kanariske Øer</div>
+    </div>
+  </div>
+  <p class="eyebrow">Ruterne krydser hinanden flere steder (fx Kina, Sydøst-USA, Cuba). Det er de samme opgaver uanset rute.</p>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">Opgavetyper i Loquiz</h2></div>
+<div class="types">
+  <div class="type">
+    <span class="no">INTRO</span><h3>Landet</h3>
+    <p>Åbner et land eller et kontinent. Holdet trykker OK og ser, hvilke byer der venter.</p>
+    <p class="rule">Intet svar. I London: "Vælg næste destination på kortet".</p>
+  </div>
+  <div class="type">
+    <span class="no">CHALLENGE</span><h3>Byerne</h3>
+    <p>Tre byopgaver pr. land (enkelte lande har kun én). Virtuelle eller fysiske, tematiseret efter byen.</p>
+    <p class="rule"><b>1 point pr. løst byopgave.</b> Det er her holdet tjener sin fremgang.</p>
+  </div>
+  <div class="type">
+    <span class="no">FLAG</span><h3>Stemplet</h3>
+    <p>"You've been to …" Landets flag gives, når holdet er færdigt, og vises på verdenskortet.</p>
+    <p class="rule">Ved grænsen: "Next stop, Asia!" og "Next stop, the Americas!"</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Det skal du sige ved velkomsten</h3>
+    <ul>
+      <li>Alle kender Phileas Fogg, der rejste jorden rundt på 80 dage. I skal gøre det på 80 minutter.</li>
+      <li>I starter i London. Løs de første opgaver korrekt, så får I jeres boardingkort.</li>
+      <li>Vælg selv jeres rute. Hvert land har opgaver, der kræver forskellige evner.</li>
+      <li>Følg med på verdenskortet. Det hold, der kommer længst rundt, vinder.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Mens holdene rejser</h3>
+    <ul>
+      <li>Hold øje med verdenskortet, og kommentér når et hold krydser en grænse.</li>
+      <li>Hjælp hold, der sidder fast i London. De skal have boardingkortet hurtigt.</li>
+      <li>Vis kundens hilsener, når holdene når de relevante lande.</li>
+      <li>Giv besked ved 10 og 2 minutter tilbage.</li>
+    </ul>
+    <p class="eyebrow">Forslag, ikke fra kilderne. Ret til efter behov</p>
+  </div>
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Afslutning på stedet</h3>
+    <ul>
+      <li>Stop spillet efter 80 minutter, og vis verdenskortet på skærmen.</li>
+      <li>Kår holdet, der er kommet længst rundt om jorden.</li>
+      <li>Sig tak, og fremhæv de opgaver og lande, der gav mest grin.</li>
+    </ul>
+    <h3 style="margin-top:6px">Gear-standard</h3>
+    <p>Gearet skal virke og være klar til den næste, der skal bruge det.</p>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Loquiz afsluttet</b> på alle tablets</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Tablets slukket</b> og lagt i kufferten</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>Tablets til opladning</b></span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Instruktørkasse</b> komplet: holdnumre og højtalere</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>Fejl og mangler</b> skrevet i evalueringen</span></label></li>
+    </ul>
+    <p class="eyebrow" style="margin-top:4px">Huskeliste på QR: <a href="https://l.ead.me/TeamWorld-Hjemkomst">l.ead.me/TeamWorld-Hjemkomst</a></p>
+  </div>
+</div>
+
+<div class="alert">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>TeamBattle: <b class="num">40 27 40 27</b></span><span>booking@teambattle.dk</span><span>Så kan vi nå at fikse det.</span></div>
+</div>
+
+<div class="card full">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">Video kommer</span></div>
+  <div class="videos">
+    <a class="video" id="video-guide" href="https://l.ead.me/TeamWorld-Videoguide"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Videoguide</b><span>Video kommer</span></div></a>
+    <a class="video" id="video-tablets" href="#video-tablets"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Tablets og Loquiz</b><span>Video kommer</span></div></a>
+    <a class="video" id="video-kort" href="#video-kort"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Verdenskortet</b><span>Video kommer</span></div></a>
+    <a class="video" id="video-velkomst" href="#video-velkomst"><div class="thumb"><small>KOMMER</small></div><div class="meta"><b>Velkomst og regler</b><span>Video kommer</span></div></a>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>QR-koder til aktiviteten</h3>
+    <div class="links">
+      <a href="https://l.ead.me/TeamWorld-Manual">Manual <span>TeamWorld-Manual</span></a>
+      <a href="https://l.ead.me/TeamWorld-Videoguide">Videoguide <span>TeamWorld-Videoguide</span></a>
+      <a href="https://l.ead.me/TeamWorld-AFGANG">Pakkeliste afgang <span>TeamWorld-AFGANG</span></a>
+      <a href="https://l.ead.me/TeamWorld-Hjemkomst">Huskeliste hjemkomst <span>TeamWorld-Hjemkomst</span></a>
+    </div>
+  </div>
+  <div class="missing">
+    <h3>Mangler i kilderne</h3>
+    <ul>
+      <li>Rutekort for Asien og Amerika findes kun i opgavelisten, ikke som kort</li>
+      <li>YouTube-videoer</li>
+    </ul>
+  </div>
+</div>
+
+<footer>Komprimeret udgave af produktbeskrivelsen TeamWorld 24 (DK/UK), opgavelisten "Around the world in 80 days", Task Map Europe, pakkeliste ved afgang, huskeliste ved hjemkomst og QR-koder.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='teamworld-checks', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  document.querySelectorAll('.checks input[type=checkbox]').forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;save()});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-list="'+btn.dataset.reset+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      save();
+    });
+  });
+  var tabs=document.querySelectorAll('[role=tab]');
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(o){
+        var on=o===t;o.setAttribute('aria-selected',on);
+        document.getElementById(o.getAttribute('aria-controls')).hidden=!on;
+      });
+    });
+  });
+})();
+</script>

@@ -1,0 +1,533 @@
+<title>TeamControl Crewmanual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: feltmanual i samme system som TeamLazer – signal-blå som accent (tech/RC), rød kun til sikkerhed */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --ink:#141C26; --muted:#5A6676; --line:#D6DCE3;
+  --clay:#1F6FEB; --clay-soft:#E1ECFD; --laser:#C8202F; --laser-soft:#FBE3E5;
+  --g:#3FA34D; --y:#E3B300; --r:#D63B3B; --o:#EE7B24;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#161E28; --ink:#E7ECF2; --muted:#98A5B5; --line:#2A3542;
+  --clay:#5B9BFF; --clay-soft:#17263D; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#161E28; --ink:#E7ECF2; --muted:#98A5B5; --line:#2A3542;
+  --clay:#5B9BFF; --clay-soft:#17263D; --laser:#F0606C; --laser-soft:#3A1B1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:1.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--clay);font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;padding-bottom:24px;border-bottom:3px solid var(--ink)}
+header h1{font-size:clamp(2.8rem,7vw,4.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+header h1 span{color:var(--clay)}
+header .lead{margin-top:12px;max-width:52ch;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--surface);border-radius:6px;overflow:hidden}
+.facts div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(2n){border-right:0}.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
+.facts small{color:var(--muted);font-size:.82rem}
+
+.phase{display:flex;align-items:baseline;gap:14px;margin-top:8px;flex-wrap:wrap}
+.phase .tag{font-family:var(--mono);font-size:.75rem;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;letter-spacing:.08em}
+.phase .tag.acc{background:var(--clay);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.full{grid-column:1/-1}
+.card ul,.card ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card li::marker{color:var(--clay);font-weight:600}
+
+.alert{background:var(--laser-soft);border:1px solid var(--laser);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.alert .big{font-family:var(--display);font-size:3rem;font-weight:800;color:var(--laser);line-height:1;grid-row:span 2}
+.alert h3{color:var(--laser)}
+.note{background:var(--clay-soft);border-left:3px solid var(--clay);border-radius:0 4px 4px 0;padding:10px 14px;font-size:.93rem}
+.note b{color:var(--clay)}
+.tip{display:flex;gap:10px;font-size:.92rem}
+.tip b.n{flex:none;font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--clay);padding-top:3px;width:22px}
+
+/* Video */
+.playlist{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:0;cursor:pointer;overflow:hidden;width:100%}
+.playlist .thumb{aspect-ratio:16/9;background:var(--ink);display:grid;place-items:center;position:relative}
+.playlist .thumb::before{content:"";width:64px;height:64px;border-radius:50%;background:var(--clay);transition:transform .15s}
+.playlist .thumb::after{content:"";position:absolute;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;margin-left:5px}
+.playlist .thumb small{position:absolute;left:10px;bottom:8px;font-family:var(--mono);font-size:.68rem;color:var(--bg);opacity:.7}
+.playlist .meta{padding:16px 18px 16px 0;display:flex;flex-direction:column;gap:6px}
+.playlist .meta b{font-family:var(--display);font-size:1.6rem;text-transform:uppercase}
+.playlist:hover .thumb::before{transform:scale(1.08)}
+.vlinks{font-size:.85rem;color:var(--muted)}
+#vmodal{position:fixed;inset:0;background:rgba(5,8,12,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#vmodal.open{display:flex}
+#vmodal .box{width:min(1000px,100%);display:flex;flex-direction:column;gap:10px}
+#vmodal iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#000}
+#vmodal .bar{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#vmodal .bar a{color:#fff;font-size:.9rem}
+#vmodal button{font:inherit;font-weight:600;background:#fff;color:#111;border:0;border-radius:4px;padding:6px 14px;cursor:pointer}
+
+/* Tjekliste */
+.checks{list-style:none;padding:0!important;gap:2px!important}
+.checks li{display:flex}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;width:100%}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.checks span.box{flex:none;width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+.checks input:checked+span.box{background:var(--clay);border-color:var(--clay)}
+.checks input:checked+span.box::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked~span.t{color:var(--muted);text-decoration:line-through}
+.checks .sub{font-size:.85rem;color:var(--muted);padding-left:28px;margin-top:-2px}
+.checks-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+
+/* Bane */
+.lane svg{width:100%;height:auto;display:block;min-width:620px}
+.lane text{fill:var(--ink);font-family:var(--body);font-size:13px}
+.lane .m{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* Tidsplan */
+.timeline{display:flex;height:42px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;padding:0 4px;text-align:center;line-height:1.1;border-right:1px solid var(--surface);min-width:0}
+.timeline .a{background:var(--line)}.timeline .b{background:var(--clay-soft)}.timeline .c{background:var(--clay);color:#fff}
+.tl-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.85rem}
+.tl-legend b{font-family:var(--mono);font-weight:500;display:block;color:var(--muted);font-size:.75rem}
+
+/* Dele */
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.round{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;text-decoration:none;color:inherit}
+.round .no{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.round h3{font-size:1.6rem;text-transform:uppercase}
+.round .duer{font-family:var(--mono);font-size:.8rem;background:var(--clay-soft);padding:3px 8px;border-radius:3px;align-self:flex-start}
+.round p{font-size:.92rem}
+.round .rule{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.round:hover{border-color:var(--clay)}
+
+/* Rotation */
+.rot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.85rem;text-align:center}
+.rot div{border:1px solid var(--line);border-radius:5px;padding:8px 6px;background:var(--bg)}
+.rot b{display:block;font-family:var(--display);font-size:1.15rem;text-transform:uppercase}
+
+.leds{display:flex;gap:10px;flex-wrap:wrap}
+.leds span{display:flex;align-items:center;gap:6px;font-size:.9rem;font-weight:600}
+.leds i{width:14px;height:14px;border-radius:50%}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+.contact{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.contact b{font-family:var(--display);font-size:1.7rem;font-weight:800;user-select:all}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:820px){
+  header{grid-template-columns:1fr}
+  .rounds{grid-template-columns:1fr}
+  .playlist{grid-template-columns:1fr}
+  .playlist .meta{padding:0 16px 16px}
+  .tl-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .tl-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline div{font-size:0}
+  .rot{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .card,.round,.alert{break-inside:avoid}
+  .reset,#vmodal{display:none}
+  .pb{break-before:page}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">TeamBattle · Instruktørmanual · CrewGuide maj 2024</div>
+    <h1>Team<span>Control</span><br>Crewmanual</h1>
+    <p class="lead">Tre tekniske dele, hvor deltagerne nørder med fjernstyret gear: RC-biler, der køres i blinde. LEGO-droner (FLYBRIX), som holdene selv bygger. Og en finale med selvbalancerende indendørsdroner.</p>
+  </div>
+  <div class="facts num">
+    <div><b>75–120</b><small>minutter i alt</small></div>
+    <div><b>3</b><small>dele / heats</small></div>
+    <div><b>3–4</b><small>pr. team</small></div>
+    <div><b>6–90</b><small>deltagere</small></div>
+  </div>
+</header>
+
+<!-- FØR -->
+<div class="phase"><span class="tag">FASE 1</span><h2>Før opgaven</h2></div>
+
+<div class="alert">
+  <div class="big">!</div>
+  <h3>Ingen batterier i de hvide droner under transport</h3>
+  <p>De hvide droner tænder af sig selv i kasserne. Batterierne sættes først i ved ankomst. Til gengæld kan RC-biler, RC-controllere og drone-controllere gøres klar hjemmefra, inkl. clips på bilens batteri og på diagonalen af skallen.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Pakkeliste ved afgang</h3><button class="reset" type="button" data-reset="ud">Nulstil</button></div>
+    <ul class="checks" data-list="ud">
+      <li><label><input type="checkbox" id="u1"><span class="box"></span><span class="t"><b>FLYBRIX-boks</b> med LEGO-drone-kasser</span></label></li>
+      <li class="sub">Husk kassen med ekstra klodser "FLYBRIX EXTRA"</li>
+      <li><label><input type="checkbox" id="u2"><span class="box"></span><span class="t"><b>Tablets</b> med FlyBrix-appen (orange F), én pr. hold</span></label></li>
+      <li><label><input type="checkbox" id="u3"><span class="box"></span><span class="t"><b>Kasse med hvide droner</b></span></label></li>
+      <li><label><input type="checkbox" id="u4"><span class="box"></span><span class="t"><b>Kasse med controllere</b> til de hvide droner</span></label></li>
+      <li><label><input type="checkbox" id="u5"><span class="box"></span><span class="t"><b>2 kasser med RC-biler</b> = 8 stk.</span></label></li>
+      <li><label><input type="checkbox" id="u6"><span class="box"></span><span class="t"><b>RC-gearkasse</b> med kegler, ladere og clips</span></label></li>
+      <li><label><input type="checkbox" id="u7"><span class="box"></span><span class="t"><b>Batterier til alt gear</b>. Vigtigt!</span></label></li>
+      <li class="sub">LEGO-droner (med velcro) · hvide droner (uden velcro) · controllere (AA) · RC-biler (specielle)</li>
+      <li><label><input type="checkbox" id="u8"><span class="box"></span><span class="t"><b>Orange helipad</b>, ligger i drone-gearkassen</span></label></li>
+      <li><label><input type="checkbox" id="u9"><span class="box"></span><span class="t"><b>10 neongule pinde</b> til dronebanen, hentes fra TeamConnect-gear</span></label></li>
+      <li><label><input type="checkbox" id="u10"><span class="box"></span><span class="t"><b>JBL Extreme 5</b>, parret med tablet eller telefon</span></label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Ankomst og opsætning</h3>
+    <ul>
+      <li>Find konferencecrew eller kontaktperson. Tjek i appen, hvad der er aftalt, og fortæl det til crewet.</li>
+      <li>Er pladsen for lille, så find en løsning, før kunden kommer. Vi har ikke krav på andre rum.</li>
+      <li>Send en SMS til kunden om, at du er ankommet, og hvor de finder dig.</li>
+      <li>Tænd musikken svagt som det første.</li>
+      <li>Byg RC-banen (15 min).</li>
+    </ul>
+    <div class="note"><b>Hold det hemmeligt:</b> intet fra del 2 og 3 må stå synligt. Ingen bokse på bordene og ingen hvide droner fremme. Gør et kit klar på dit instruktørbord, så du er klar, når del 1 slutter.</div>
+    <h3 style="margin-top:6px">Musik</h3>
+    <ul>
+      <li>Spiller, når gæsterne kommer. Sluk under velkomst og fælles instruktion.</li>
+      <li><b>MUSIK 3 (Top Gun-tema)</b> 5 minutter før FLYBRIX-flyoff. Når musikken slutter, starter konkurrencen.</li>
+      <li>Altid tændt, når der flyves, og mens der er gæster.</li>
+    </ul>
+    <p class="eyebrow">Playlister: <a href="https://l.ead.me/musik1">l.ead.me/musik1</a> · <a href="https://l.ead.me/musik3">l.ead.me/musik3</a> (QR i tablet-kassernes låg)</p>
+  </div>
+</div>
+
+<!-- UNDER -->
+<div class="phase pb"><span class="tag">FASE 2</span><h2>Under opgaven</h2></div>
+
+<div class="card full">
+  <h3>Tidsplan</h3>
+  <div class="timeline" aria-hidden="true">
+    <div class="a" style="flex:5">Velkomst</div>
+    <div class="c" style="flex:22">Del 1 · RC</div>
+    <div class="b" style="flex:43">Del 2 · FLYBRIX</div>
+    <div class="c" style="flex:18">Del 3 · Drone</div>
+    <div class="a" style="flex:4">Kåring</div>
+  </div>
+  <div class="tl-legend num">
+    <div><b>5 MIN</b>Velkomst og teams</div>
+    <div><b>20–25 MIN</b>RC-battle: gear, bane, race</div>
+    <div><b>40–45 MIN</b>Byg og flyv LEGO-drone</div>
+    <div><b>15–20 MIN</b>Drone-battle i stafet</div>
+    <div><b>2 MIN</b>Kåring, derefter 10 min oprydning</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Det skal du sige ved velkomsten</h3>
+  <ul>
+    <li>Præsentér dig, og sig at I skal "nørde" med en anderledes teknisk event de næste 90 minutter.</li>
+    <li>Det foregår over 3 heats, og reglerne forklares før hvert heat.</li>
+    <li>Teams: aftal med kontaktpersonen før opgaven, om de selv laver hold, eller om du blander tilfældigt (3–4 pr. team).</li>
+    <li>Bed alle gå over til RC-banen. Nu starter heat 1.</li>
+  </ul>
+</div>
+
+<div class="phase"><h2 style="font-size:1.5rem">De 3 dele</h2><a class="eyebrow" href="#videoer">Se videoer</a></div>
+<div class="rounds">
+  <a class="round" href="#del1">
+    <span class="no">DEL 1</span><h3>RC-battle</h3><span class="duer num">20–25 min · 8 biler</span>
+    <p>Driveren vender ryggen til banen og guides igennem af sin assistant driver.</p>
+    <p class="rule">Stafet: alle på holdet kører og guider én gang.</p>
+  </a>
+  <a class="round" href="#del2">
+    <span class="no">DEL 2</span><h3>FLYBRIX</h3><span class="duer num">40–45 min · 1 kit / hold</span>
+    <p>Holdene bygger og testflyver en LEGO-drone ud fra manual og tablet.</p>
+    <p class="rule">Flyoff: over 1 meters højde og en sikker landing.</p>
+  </a>
+  <a class="round" href="#del3">
+    <span class="no">DEL 3</span><h3>Drone-battle</h3><span class="duer num">15–20 min · 12–20 droner</span>
+    <p>Stafet på en firkantet bane med friske droner, til batteriet dør.</p>
+    <p class="rule">Flest korrekte omgange vinder.</p>
+  </a>
+</div>
+
+<!-- DEL 1 -->
+<div class="phase" id="del1"><span class="tag acc">DEL 1</span><h2>RC-battle</h2></div>
+<div class="grid">
+  <div class="card full lane">
+    <h3>Banesetup (én bane pr. hold, parallelle og ens)</h3>
+    <div class="scroll">
+    <svg viewBox="0 0 900 230" role="img" aria-label="RC-bane: start ved orange kegler til højre, lige slalom på 4 røde kegler, pit med 4 gule kegler, storslalom på 5 blå kegler, grøn topkegle hvor bilen vender 180 grader og kører retur">
+      <line x1="40" y1="40" x2="880" y2="40" stroke="var(--line)" stroke-width="2"/>
+      <line x1="40" y1="190" x2="880" y2="190" stroke="var(--line)" stroke-width="2"/>
+      <!-- køre-rute -->
+      <path d="M845 115 C 800 90, 790 140, 755 115 S 715 90, 690 115 S 650 140, 625 115 S 585 90, 560 115 L 470 115 C 430 60, 400 60, 380 115 S 330 170, 300 115 S 250 60, 220 115 S 170 170, 140 115 S 110 80, 85 115" fill="none" stroke="var(--clay)" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <!-- start -->
+      <circle cx="860" cy="85" r="9" fill="var(--o)"/><circle cx="860" cy="145" r="9" fill="var(--o)"/>
+      <text x="860" y="30" text-anchor="middle" style="font-weight:600">START / MÅL</text>
+      <!-- slalom -->
+      <circle cx="785" cy="115" r="9" fill="var(--r)"/><circle cx="725" cy="115" r="9" fill="var(--r)"/><circle cx="660" cy="115" r="9" fill="var(--r)"/><circle cx="600" cy="115" r="9" fill="var(--r)"/>
+      <text x="692" y="215" text-anchor="middle" class="m">LIGE SLALOM · 4 kegler · 1 m</text>
+      <!-- pit -->
+      <rect x="495" y="92" width="46" height="46" fill="none" stroke="var(--y)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle cx="495" cy="92" r="7" fill="var(--y)"/><circle cx="541" cy="92" r="7" fill="var(--y)"/><circle cx="495" cy="138" r="7" fill="var(--y)"/><circle cx="541" cy="138" r="7" fill="var(--y)"/>
+      <text x="518" y="215" text-anchor="middle" class="m">PIT 30×30 · 360° / stop 5 sek</text>
+      <!-- storslalom -->
+      <circle cx="420" cy="70" r="9" fill="var(--clay)"/><circle cx="340" cy="160" r="9" fill="var(--clay)"/><circle cx="260" cy="70" r="9" fill="var(--clay)"/><circle cx="180" cy="160" r="9" fill="var(--clay)"/><circle cx="120" cy="70" r="9" fill="var(--clay)"/>
+      <text x="270" y="215" text-anchor="middle" class="m">STORSLALOM · 5 kegler</text>
+      <!-- topkegle -->
+      <circle cx="65" cy="115" r="10" fill="var(--g)"/>
+      <text x="65" y="30" text-anchor="middle" style="font-weight:600">VEND 180°</text>
+      <text x="65" y="215" text-anchor="middle" class="m">retur samme vej</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--o)"></i>Start/mål</span>
+      <span><i style="background:var(--r)"></i>Lige slalom</span>
+      <span><i style="background:var(--y)"></i>Pit</span>
+      <span><i style="background:var(--clay)"></i>Storslalom</span>
+      <span><i style="background:var(--g)"></i>Topkegle</span>
+    </div>
+    <p style="font-size:.92rem">Vær kreativ, men gør den ikke for svær. Den skal køres "blændet". Antal kegler kan reduceres.</p>
+  </div>
+
+  <div class="card">
+    <h3>Sådan tænder du RC-bilerne</h3>
+    <ul>
+      <li><b>Strips:</b> bil og controller er parret med 1–4 farvede strips (controller: håndtag, bil: bagerste affjedring). De skal matche, også ved nedpakning.</li>
+      <li><b>Controller:</b> ON/OFF bagerst ved bunden, sat på grøn. En rød diode lyser, når den er parret.</li>
+      <li><b>Bil:</b> tryk på den blå knap på den blå boks under skallen, før skallen sættes på. Er den på, kan du vride lidt i skallen og nå den.</li>
+    </ul>
+    <div class="note"><b>Tjek 50 % efter hvert batteriskift:</b> hold den blå knap nede, til den blinker 3 gange.</div>
+    <p style="font-size:.9rem">Kører én bil hurtigere end de andre? Byt den ved køreskift med en ekstra bil, du altid har tændt og klar. Reset den gamle til 50 %, før den pakkes ned.</p>
+  </div>
+
+  <div class="card">
+    <h3>Testrunde og "The Race"</h3>
+    <ul>
+      <li>Gå banen igennem med alle, og forklar hver post.</li>
+      <li>Alle kører én testomgang, hvor de gerne må se banen. Stop fri kørsel bagefter, så andre hold kan teste i ro.</li>
+    </ul>
+    <div class="rot">
+      <div><b>Driver</b>Vender 180° væk fra banen og styrer i blinde</div>
+      <div><b>Assistant</b>Ser banen og guider driveren</div>
+      <div><b>Rotation</b>Driver bliver assistant, ny driver kommer ind</div>
+    </div>
+    <ul>
+      <li>Sig før start, hvor mange runder der køres. Det afgøres af det største hold.</li>
+      <li>Ved ulige hold vælger de mindre hold selv, hvem der kører ekstrarunderne.</li>
+    </ul>
+    <h3 style="margin-top:6px">Det skal du gøre</h3>
+    <ul>
+      <li>Sørg for, at driveren ikke snydekigger, og at ingen bevidst snyder forhindringer. Sæt bilen tilbage på banen ved snyd.</li>
+      <li>Ret biler op, der er kørt helt skævt. Hjælp håbløse drivere lidt frem, med et smil.</li>
+    </ul>
+  </div>
+
+  <div class="card full">
+    <h3>Lad RC-batterierne under del 2</h3>
+    <p>Mens holdene bygger, sætter du RC-batterierne til ladning og skifter dem, når laderen siger lyd. Hold knappen nede, til ladningen starter. Så skal de ikke lades på lageret.</p>
+    <div class="leds"><span><i style="background:var(--g)"></i>GRØN = klar til brug</span><span><i style="background:var(--r)"></i>RØD = brugt</span></div>
+    <p style="color:var(--laser);font-weight:600">Batterierne ligger i de brandsikre covers i gearkassen. Luk den altid.</p>
+  </div>
+</div>
+
+<!-- DEL 2 -->
+<div class="phase pb" id="del2"><span class="tag acc">DEL 2</span><h2>FLYBRIX</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Gear på hvert bord</h3>
+    <ul>
+      <li>En FLYBRIX-boks og et batteri med velcro.</li>
+      <li>En tablet med FlyBrix-appen. Vælg <b>THE DUAL SIDED</b>, og spol manualen tilbage til side 1. Der er ikke klodser til de andre modeller.</li>
+      <li>En trykt manual i rigtig rækkefølge.</li>
+    </ul>
+    <h3 style="margin-top:6px">Opgaven</h3>
+    <ul>
+      <li>45 minutter til at bygge og testflyve en drone ud fra materialer og manual.</li>
+      <li>Målet: dronen skal svæve i over 1 meters højde.</li>
+      <li>Kun flyoff'et tæller. Test må de gøre alt det, de vil.</li>
+      <li>5 minutter før slut starter Top Gun-temaet. Når det slutter, er det flyoff.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Det skal du hjælpe med</h3>
+    <ul>
+      <li><b>Motorfarver:</b> sort/hvid og rød/blå skal sidde på de rigtige pladser på printet, som i manualen.</li>
+      <li><b>Stik:</b> de hvide prikker skal vende mod hinanden.</li>
+      <li><b>Propeller:</b> skal presse luften ind mod midten og ned. Den høje side af propellen kører ind mod midten. Farverne matcher typisk på diagonalen, men regn ikke helt med dem.</li>
+    </ul>
+    <div class="note"><b>Drejer en propel forkert?</b> Én af tre ting: 1) forkert propel til motoren · 2) motoren sidder på forkert plads (rotation/counter-rotation) · 3) stikket er vendt forkert.</div>
+    <p style="font-size:.9rem">Defekt motor: giv en ny fra EXTRA-boksen. Er du sikker på, at den gamle er død, så smid den ud.</p>
+  </div>
+  <div class="card full">
+    <h3>Flyoff</h3>
+    <ul>
+      <li>Læg den orange helipad midt på gulvet med god afstand til alle sider.</li>
+      <li>Alle samles rundt om, og går 3–4 meter væk af sikkerhedshensyn.</li>
+      <li>Hold for hold: let, flyv over 1 meters højde, og land nogenlunde sikkert. Kår vinderen.</li>
+      <li>Bagefter: klodser tilbage i boksen, batteriet løst (eller tag det selv), boks og manual op til dig, så bordene er ryddet før del 3.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DEL 3 -->
+<div class="phase" id="del3"><span class="tag acc">DEL 3</span><h2>Drone-battle</h2></div>
+<div class="grid">
+  <div class="card">
+    <h3>Gear og bane</h3>
+    <ul>
+      <li>1–2 kasser hvide droner (ca. 12–20 stk.), 1 kasse controllere, 1 kasse batterier m.m.</li>
+      <li>10 neongule pinde: én i hvert hjørne af rummet til en firkantet bane, plus 2 forhindringer af 3 pinde, som de skal flyve under.</li>
+      <li>Mangler pindene, så improvisér en bane i lokalet.</li>
+      <li>Gør rummet så mørkt som muligt. Sluk lyset, og træk gardinerne for.</li>
+    </ul>
+    <div class="note"><b>Parring i denne rækkefølge:</b> først knappen på toppen af dronen, derefter startknappen på controlleren. Er de tændt, når du får dem, så sluk begge og par forfra.</div>
+    <p style="font-size:.9rem;font-weight:600">Du parrer alle droner selv, først når de skal bruges. Parrer to samtidig, kan én controller styre flere droner.</p>
+  </div>
+  <div class="card">
+    <h3>Konkurrencen</h3>
+    <ul>
+      <li>Testflyvning først: én drone hver, og de bytter undervejs.</li>
+      <li>Gem friske droner: én pr. hold + 3 ekstra (4 hold = 7 tilbage).</li>
+      <li>Når testdronerne løber tør: alle hold på en startlinje bagerst i rummet. Vis banen.</li>
+      <li>Stafet med en frisk drone: så mange korrekte omgange som muligt, til batteriet dør (ca. 10 min). Vildt flyvning = hurtigere tømt batteri. Det er deres strategi.</li>
+      <li>Tæl ned, skru op for musikken, og vær dommer.</li>
+    </ul>
+    <h3 style="margin-top:6px">Point</h3>
+    <p>Holdene råber fx "TEAM 1, en omgang!", når de fuldfører og skifter pilot. Sæt en streg pr. omgang på et papir pr. hold, og tæl sammen, når alle droner er faldet ned.</p>
+  </div>
+  <div class="alert" style="grid-column:1/-1">
+    <div class="big">!</div>
+    <h3>Sikkerhed ved droneflyvning</h3>
+    <p>Bed gæsterne passe på hinanden. Langt hår kan komme i propellerne. Fortæl, at man bare skubber dronen væk. Sidder den fast, løsner du propellen med den lille skruetrækker i gearkassen.</p>
+  </div>
+</div>
+
+<!-- EFTER -->
+<div class="phase pb"><span class="tag">FASE 3</span><h2>Efter opgaven</h2></div>
+<div class="grid">
+  <div class="card">
+    <div class="checks-head"><h3>Oprydning på stedet</h3><button class="reset" type="button" data-reset="op">Nulstil</button></div>
+    <ul class="checks" data-list="op">
+      <li><label><input type="checkbox" id="o1"><span class="box"></span><span class="t">Kår vinderteamet, tak af, og tænd musikken igen</span></label></li>
+      <li><label><input type="checkbox" id="o2"><span class="box"></span><span class="t"><b>Alle batterier ud af alt</b>: biler, droner, LEGO-bokse og controllere. Også ubrugte</span></label></li>
+      <li class="sub">Ubrugte batterier bliver i deres lukkede bokse. Brugte sættes til ladning.</li>
+      <li><label><input type="checkbox" id="o3"><span class="box"></span><span class="t"><b>Clips</b> til RC-biler i boksen</span></label></li>
+      <li><label><input type="checkbox" id="o4"><span class="box"></span><span class="t"><b>Strips matcher</b>: bil og controller i samme kasse</span></label></li>
+      <li><label><input type="checkbox" id="o5"><span class="box"></span><span class="t"><b>RC-biler reset</b> til 50 %</span></label></li>
+      <li><label><input type="checkbox" id="o6"><span class="box"></span><span class="t">Alt i rette bokse, tjekket mod pakkelisten</span></label></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="checks-head"><h3>Tjekliste ved hjemkomst</h3><button class="reset" type="button" data-reset="hjem">Nulstil</button></div>
+    <ul class="checks" data-list="hjem">
+      <li><label><input type="checkbox" id="h1"><span class="box"></span><span class="t"><b>Små dronebatterier</b> lader</span></label></li>
+      <li><label><input type="checkbox" id="h2"><span class="box"></span><span class="t"><b>Controller-batterier</b> til RC-biler lader</span></label></li>
+      <li><label><input type="checkbox" id="h3"><span class="box"></span><span class="t"><b>RC-bilbatterier</b> lader (hvis ikke gjort på opgaven)</span></label></li>
+      <li><label><input type="checkbox" id="h4"><span class="box"></span><span class="t"><b>Tablets</b> brugte eller tændte sat til opladning</span></label></li>
+      <li><label><input type="checkbox" id="h5"><span class="box"></span><span class="t"><b>Fejl & mangler</b> skrevet i evalueringen</span></label></li>
+    </ul>
+    <p>Gearet skal virke og være klar til den næste, der skal bruge det.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Fejlfinding</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Problem</th><th>Gør dette</th></tr></thead>
+      <tbody>
+        <tr><td><b>RC-bil reagerer ikke</b></td><td>Tjek at strips matcher, controller står på grøn (rød diode lyser), og at den blå knap er trykket</td></tr>
+        <tr><td><b>Én bil er for hurtig</b></td><td>Hold blå knap nede til 3 blink (50 %), eller byt til en ekstra bil</td></tr>
+        <tr><td><b>LEGO-drone letter ikke</b></td><td>Tjek propel, motorplads og stikretning. Ellers ny motor fra EXTRA</td></tr>
+        <tr><td><b>Controller styrer flere droner</b></td><td>Sluk alle berørte, og par én ad gangen: drone først, så controller</td></tr>
+        <tr><td><b>Drone falder ned</b></td><td>Holdet afleverer den til dig og får en frisk, parret drone</td></tr>
+        <tr><td><b>RC-bil går i stykker</b></td><td>Reservedele: LaTrax Teton (76054-5) exploded views i TeamControl-mappen (chassis, front, bag)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Gode råd</h3>
+    <div class="tip"><b class="n">01</b><span>Hav altid et par ekstra RC-biler tændt og klar ved banen.</span></div>
+    <div class="tip"><b class="n">02</b><span>Surprise-effekten er halvdelen af oplevelsen. Hold del 2 og 3 skjult, til det er tid.</span></div>
+    <div class="tip"><b class="n">03</b><span>Brug byggetiden i del 2 til at lade RC-batterier. Så er du hjemme hurtigere.</span></div>
+    <div class="tip"><b class="n">04</b><span>Lad ikke deltagerne parre droner selv. Det giver kaos i luften.</span></div>
+    <div class="tip"><b class="n">05</b><span>Lad dem flyve, til dronerne selv falder ned. Det er en del af finalen.</span></div>
+  </div>
+</div>
+
+<div class="alert" style="grid-template-columns:1fr">
+  <h3>Virker gearet ikke til næste opgave? Ring med det samme</h3>
+  <div class="contact"><span>TeamBattle: <b class="num">40 27 40 27</b></span><span>booking@teambattle.dk · så kan vi nå at lave en plan B.</span></div>
+</div>
+
+<div class="card full" id="videoer">
+  <div class="checks-head"><h3>Videoer</h3><span class="eyebrow">4 videoer · YouTube-playliste</span></div>
+  <button class="playlist" type="button" data-video="https://www.youtube.com/embed/videoseries?list=PLq4wXYwkH9QaTPd62RD_rf3YSCw3eMdzr">
+    <div class="thumb"><small>PLAYLISTE</small></div>
+    <div class="meta">
+      <span class="eyebrow">TeamBattle på YouTube</span>
+      <b>Se alle TeamControl-videoer</b>
+      <span style="color:var(--muted);font-size:.92rem">Afspilles her i et fuldskærmsvindue. Brug playlistens menu til at hoppe mellem videoerne.</span>
+    </div>
+  </button>
+  <p class="vlinks">Virker afspilleren ikke? <a href="https://www.youtube.com/playlist?list=PLq4wXYwkH9QaTPd62RD_rf3YSCw3eMdzr" target="_blank" rel="noopener">Åbn playlisten på YouTube</a>. QR-koder til afgang, hjemkomst, manual og videoguide sidder på gearet.</p>
+</div>
+
+<footer>Komprimeret udgave af TeamControl CrewGuide (maj 2024), pakkeliste ved afgang, huskeliste ved hjemkomst, Bane til RC, "Sæt RC-bilen til 50 %", FLYBRIX-manual og produktbeskrivelse.</footer>
+</div>
+
+<div id="vmodal" role="dialog" aria-modal="true" aria-label="Video">
+  <div class="box">
+    <iframe id="vframe" title="TeamControl-videoer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+    <div class="bar"><a href="https://www.youtube.com/playlist?list=PLq4wXYwkH9QaTPd62RD_rf3YSCw3eMdzr" target="_blank" rel="noopener">Åbn på YouTube</a><button type="button" id="vclose">Luk</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='teamcontrol-checks', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  document.querySelectorAll('.checks input[type=checkbox]').forEach(function(b){
+    if(state[b.id])b.checked=true;
+    b.addEventListener('change',function(){state[b.id]=b.checked;save()});
+  });
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-list="'+btn.dataset.reset+'"] input').forEach(function(b){b.checked=false;state[b.id]=false});
+      save();
+    });
+  });
+  var m=document.getElementById('vmodal'), f=document.getElementById('vframe');
+  function close(){m.classList.remove('open');f.src='about:blank'}
+  document.querySelectorAll('[data-video]').forEach(function(el){
+    el.addEventListener('click',function(){f.src=el.dataset.video+'&autoplay=1&rel=0';m.classList.add('open');document.getElementById('vclose').focus()});
+  });
+  document.getElementById('vclose').addEventListener('click',close);
+  m.addEventListener('click',function(e){if(e.target===m)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))close()});
+})();
+</script>

@@ -2,6 +2,29 @@
   command = "npm run build"
   publish = "dist"
 
+# ── Gamle domæner → CREW ─────────────────────────────────────────────────
+# Virker når welcome.eventday.dk og learn.eventday.dk er lagt på CREW-sitet som
+# domæne-aliaser i Netlify. Query-strenge (fx ?code=1234 i SMS-links) følger med.
+[[redirects]]
+  from = "https://welcome.eventday.dk/*"
+  to = "https://crew.eventday.dk/velkommen"
+  status = 301
+  force = true
+
+# learn.eventday.dk/teamlazer osv. (aktivitetssiderne) → samme sti på CREW
+[[redirects]]
+  from = "https://learn.eventday.dk/"
+  to = "https://crew.eventday.dk/learn"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://learn.eventday.dk/*"
+  to = "https://crew.eventday.dk/:splat"
+  status = 301
+  force = true
+
+# SPA: alle øvrige stier → index.html (statiske filer i public/ vinder først)
 [[redirects]]
   from = "/*"
   to = "/index.html"
