@@ -1,54 +1,60 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Compass, GraduationCap, BookOpen, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Compass, GraduationCap, BookOpen } from "lucide-react";
 import HandbookSearch from "../features/welcome/components/HandbookSearch";
 import type { CrewSession } from "../shared/auth";
 
-/** CREW-forsiden: én indgang til onboarding, træning og personalehåndbogen. */
+type Tile = { key: string; title: string; sub: string; icon: React.ReactNode; onClick: () => void };
+
+/** CREW-forsiden i TeamBattle-stil (som app.eventday.dk): sort, neon-orange, runde lysende knapper. */
 export default function Home({ session }: { session: CrewSession }) {
+  const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const firstName = (session.employee?.navn || session.name || "").split(" ")[0];
 
+  const tiles: Tile[] = [
+    { key: "velkommen", title: "VELKOMMEN", sub: "Din instruktør-rejse", icon: <Compass strokeWidth={1.5} />, onClick: () => navigate("/velkommen") },
+    { key: "learn", title: "LEARN", sub: "Træning · 12 aktiviteter", icon: <GraduationCap strokeWidth={1.5} />, onClick: () => navigate("/learn") },
+    { key: "haandbog", title: "HÅNDBOG", sub: "Spørg håndbogen", icon: <BookOpen strokeWidth={1.5} />, onClick: () => setSearchOpen(true) },
+  ];
+
   return (
-    <div className="min-h-screen pb-28">
-      <header className="max-w-3xl mx-auto px-5 pt-10 pb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-ed-orange flex items-center justify-center font-extrabold text-lg">C</div>
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight leading-none">
-              CREW<span className="text-ed-orange">.</span>
-            </h1>
-            <p className="text-ed-mute text-sm">Eventday · TeamBattle</p>
-          </div>
-        </div>
-        <p className="mt-6 text-lg">
-          Hej{firstName ? ` ${firstName}` : ""} — her finder du alt til dig som crew.
+    <div className="min-h-screen pb-28 flex flex-col">
+      <header className="pt-12 sm:pt-16 pb-8 text-center px-5">
+        <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.35em] text-ed-mute">
+          <span className="text-white">TEAM</span><span className="text-battle-orange">BATTLE</span> · EVENTDAY
+        </p>
+        <h1 className="mt-3 text-6xl sm:text-7xl font-extrabold tracking-tight text-battle-orange drop-shadow-[0_0_18px_rgba(255,102,0,0.55)]">
+          CREW
+        </h1>
+        <div className="mx-auto mt-4 h-[3px] w-20 rounded-full bg-battle-orange shadow-neon" />
+        <p className="mt-6 text-sm sm:text-base font-semibold uppercase tracking-[0.2em] text-gray-300">
+          {firstName ? <>Hej <span className="text-white">{firstName}</span></> : "Velkommen"}
         </p>
       </header>
 
-      <main className="max-w-3xl mx-auto px-5 grid gap-4">
-        <Tile
-          to="/velkommen"
-          icon={<Compass className="w-6 h-6 text-white" />}
-          title="Velkommen"
-          text="Din instruktør-rejse: fra ny ansat til klar instruktør, ét trin ad gangen."
-        />
-        <Tile
-          to="/learn"
-          icon={<GraduationCap className="w-6 h-6 text-white" />}
-          title="LEARN"
-          text="Dit træningskort for de 12 TEAMBATTLE-aktiviteter — moduler, krav og fremgang."
-        />
-        <button onClick={() => setSearchOpen(true)} className="ed-card p-5 flex items-center gap-4 text-left hover:border-ed-orange/60 transition">
-          <span className="w-12 h-12 rounded-2xl bg-ed-navy-3 flex items-center justify-center shrink-0">
-            <BookOpen className="w-6 h-6 text-white" />
-          </span>
-          <span className="flex-1">
-            <span className="block font-extrabold text-lg">Spørg håndbogen</span>
-            <span className="block text-ed-mute text-sm">Søg i personalehåndbogen: løn, kørsel, regler og meget mere.</span>
-          </span>
-          <ArrowRight className="w-5 h-5 text-ed-mute" />
-        </button>
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4">
+        <div className="grid grid-cols-3 gap-3 sm:gap-10 justify-items-center">
+          {tiles.map((t, i) => (
+            <button
+              key={t.key}
+              onClick={t.onClick}
+              className="group flex flex-col items-center gap-3 sm:gap-4 outline-none touch-manipulation select-none crew-rise"
+              style={{ animationDelay: `${i * 80}ms` }}
+            >
+              <span className="relative flex items-center justify-center rounded-full border-2 border-battle-orange/70 bg-battle-grey/40 backdrop-blur-sm shadow-neon transition-all duration-200 group-hover:border-battle-orange group-hover:shadow-neon-hover group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 w-[5.5rem] h-[5.5rem] sm:w-36 sm:h-36 [&_svg]:w-9 [&_svg]:h-9 sm:[&_svg]:w-14 sm:[&_svg]:h-14 text-white">
+                <span className="absolute inset-0 rounded-full bg-battle-orange opacity-10 blur-lg transition-opacity group-hover:opacity-25" />
+                <span className="relative drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]">{t.icon}</span>
+              </span>
+              <span className="text-center">
+                <span className="block text-xs sm:text-lg font-extrabold uppercase tracking-wider text-battle-orange drop-shadow-[0_0_5px_rgba(255,102,0,0.7)]">
+                  {t.title}
+                </span>
+                <span className="block mt-0.5 text-[10px] sm:text-sm text-gray-500">{t.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
       </main>
 
       {searchOpen && (
@@ -57,18 +63,5 @@ export default function Home({ session }: { session: CrewSession }) {
         </div>
       )}
     </div>
-  );
-}
-
-function Tile({ to, icon, title, text }: { to: string; icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <Link to={to} className="ed-card p-5 flex items-center gap-4 hover:border-ed-orange/60 transition">
-      <span className="w-12 h-12 rounded-2xl bg-ed-orange flex items-center justify-center shrink-0">{icon}</span>
-      <span className="flex-1">
-        <span className="block font-extrabold text-lg">{title}</span>
-        <span className="block text-ed-mute text-sm">{text}</span>
-      </span>
-      <ArrowRight className="w-5 h-5 text-ed-mute" />
-    </Link>
   );
 }

@@ -6,15 +6,24 @@ export default {
   theme: {
     extend: {
       colors: {
+        // TeamBattle-stil (som app.eventday.dk / den gamle CREW): sort + neon-orange.
+        // ed-* bruges af CREW-skallen og LEARN; navnene er bevaret fra LEARN.
         ed: {
-          orange: "#d4640a",
-          "orange-bright": "#ea580c",
-          navy: "#0b1730",
-          "navy-2": "#142447",
-          "navy-3": "#1f3162",
-          ink: "#0a0f1f",
-          mute: "#7e8aad",
-          line: "#243558",
+          orange: "#ff6600",
+          "orange-bright": "#ff8533",
+          navy: "#121212",
+          "navy-2": "#1c1c1c",
+          "navy-3": "#2a2a2a",
+          ink: "#0a0a0a",
+          mute: "#9a9a9a",
+          line: "#2e2e2e",
+        },
+        battle: {
+          black: "#0a0a0a",
+          dark: "#121212",
+          grey: "#2a2a2a",
+          orange: "#ff6600",
+          orangeLight: "#ff8533",
         },
         ink: "#16201C",
         inkSoft: "#23332C",
@@ -27,6 +36,11 @@ export default {
         sageDeep: "#3B5A49",
         gold: "#C49A46",
         line: "#E2D9C7",
+      },
+      boxShadow: {
+        neon: "0 0 10px rgba(255,102,0,0.5), 0 0 20px rgba(255,102,0,0.3)",
+        "neon-hover": "0 0 20px rgba(255,102,0,0.8), 0 0 40px rgba(255,102,0,0.5)",
+        "neon-soft": "0 0 18px rgba(255,102,0,0.25)",
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
