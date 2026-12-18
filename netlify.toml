@@ -24,6 +24,31 @@
   status = 301
   force = true
 
+# ── Gamle CCC-links (crew.eventday.dk/?view=…) ───────────────────────────
+# CCC (Teambattle1/CCC) blev lukket 2026-12-01; dens indhold ligger i MY
+# (HÅNDBOG) og EventDay (Gear-service). Samme regler som CCC's egen netlify.toml.
+# Kun links MED ?view= rammes — CREW's egne sider har aldrig den parameter.
+[[redirects]]
+  from = "/"
+  to = "https://eventday.dk/admin/produktion/gear"
+  status = 302
+  force = true
+  query = {view = "admin_oos"}
+
+[[redirects]]
+  from = "/"
+  to = "https://eventday.dk/admin/produktion/gear?fane=vedligehold"
+  status = 302
+  force = true
+  query = {view = "admin_maintenance"}
+
+[[redirects]]
+  from = "/"
+  to = "https://my.eventday.dk/?app=guide"
+  status = 302
+  force = true
+  query = {view = ":view"}
+
 # SPA: alle øvrige stier → index.html (statiske filer i public/ vinder først)
 [[redirects]]
   from = "/*"

@@ -126,7 +126,7 @@ Delte tabeller (ejet af andre projekter; læs, men omstrukturér ikke): `activit
 
 **Velkommen ejer `welcome_*`:**
 - `welcome_steps` (title/sub/body/image), `welcome_step_buttons` (runde knapper pr. trin, ordnet efter `position`), `welcome_employee_progress`.
-- **Krydsprojekt:** CCC-repoet (`Teambattle1/CCC`, "CREW GUIDE"-visningen) læser `welcome_step_buttons` med `step_id='klar'` (håndbogen med 19 knapper). Et schema-skift her påvirker CCC.
+- **Krydsprojekt:** MY (`Teambattle1/my`, HÅNDBOG → `Handbook/crew/CrewGuide.tsx`) læser `welcome_step_buttons` med `step_id='klar'` (håndbogen med 19 knapper). Et schema-skift her påvirker MY.
 - `src/features/welcome/lib/stepContent.js` `loadSteps()` er merge-punktet: statisk `STEPS` bestemmer rækkefølge, ikoner, `source` og `cta`; DB'en lægger tekst/billede/knapper/pills ovenpå. Ikoner gemmes som navne-strenge → `ICONS` i `steps.js`.
 - Gem går gennem edge function **`welcome-step-save`** (validerer SSO-token server-side). `MAX_BUTTONS = 40` i `StepEditor.jsx` skal matche edge-funktionens loft.
 - **Fremgang er ikke koblet på endnu:** `unlocked`/`done` i `WelcomeSection.jsx` er hardcodede arrays; `welcome_employee_progress` læses/skrives ikke (markeret `TODO`). `employee_id` er **text** (fx `emp_z4ftvagjq`), ikke uuid. RLS på progress-tabellen er slået til uden åben policy — tilføj ikke en anon-policy.
@@ -148,7 +148,7 @@ Delte tabeller (ejet af andre projekter; læs, men omstrukturér ikke): `activit
 - Data hentes i `LearnSection.tsx` via hooks i `hooks/useLearn.ts` og prop-drilles. Mutationer skriver direkte og kalder så en `reload*`/`onChanged` — glemmer du det, ser brugeren "didn't save".
 - **"Preview som crew":** `effectiveSession` (admin strippet) til alle UI-beslutninger; kun det rå `session.isAdmin` til selve preview-knappen.
 - Slot-model i `LearnCard`: `max(3, antal steps)` cirkler; ekstra tomme slots er kun client-state.
-- Aktivitets-ikoner (`lib/activityIcons.tsx`) spejler CCC's mapping — hold synkroniseret.
+- Aktivitets-ikoner (`lib/activityIcons.tsx`) spejler den gamle CCC-mapping (nu i MY's håndbog) — hold synkroniseret.
 
 ## Styling
 
@@ -162,6 +162,10 @@ Delte tabeller (ejet af andre projekter; læs, men omstrukturér ikke): `activit
 Kittet (`teambattle-workspace/checklist-kit`, TS-udgaven) ligger i `src/shared/checklist/`; `ChecklistMode`/`cmCore`/`cmCloud`/`cmStyles`/`cmMainClient` er kopier og rettes ALDRIG her (ESLint-fejlen `no-useless-assignment` i `cmMainClient.ts` kommer fra kittet). Egne filer: `CrewChecklist.tsx` (mountet i `App.tsx`) og `cmScreens.ts` (rute/overlay → fil). App-nøgle `app='crew'` i `cm_packages`/`cm_items`. Kontakter: tavle-knappen i LEARN's topbar, skjold → Instruktør-styring → «Checklist mode» på Velkommen, eller `?checklist=1`. Fund rettes med `/checklist dd/mm-A`.
 
 ## Deploy & domæner
+
+**Andre apps der afhænger af CREW's filer:** MY viser crewmanualerne (`public/<slug>/index.html`) i en iframe og pointskemaerne (`public/<slug>/pointskema.png|pdf`) i PRINT — i dag via `learn.eventday.dk/<slug>/`. Omdøb eller flyt ALDRIG disse filer uden at rette MY (`src/lib/activities.ts`, `src/components/Print/Print.tsx`, `src/components/Learn/LearnHub.tsx`). Når CREW kører på crew.eventday.dk, kan MY's links skiftes dertil; indtil da holder redirecten fra learn.eventday.dk dem i live.
+
+**CCC (`Teambattle1/CCC`, den gamle crew.eventday.dk) er lukket (2026-12-01).** Alt indhold ligger i MY (HÅNDBOG, jobs, fejl & mangler) og EventDay (gear-service, LiveGPS, Zapier). CREW's `netlify.toml` sender gamle `?view=`-links samme vej som CCC gjorde.
 
 Netlify, `npm run build` → `dist/`. `netlify.toml` har SPA-fallback og 301-redirects fra `welcome.eventday.dk` → `/velkommen` og `learn.eventday.dk/*` → samme sti på CREW — de virker først når de gamle domæner er lagt på CREW-sitet som aliaser. Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) sættes i Netlify UI.
 
