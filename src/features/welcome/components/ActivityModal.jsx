@@ -18,7 +18,7 @@ export default function ActivityModal({ name, onClose }) {
         position: "fixed",
         inset: 0,
         zIndex: 50,
-        background: "rgba(22,32,28,.55)",
+        background: "rgba(0,0,0,.75)",
         backdropFilter: "blur(4px)",
         display: "flex",
         alignItems: "center",
@@ -63,7 +63,7 @@ export default function ActivityModal({ name, onClose }) {
             <span style={{ width: 13, height: 13, borderRadius: "50%", background: act.color, border: "1px solid rgba(0,0,0,.12)", flexShrink: 0 }} />
             <h3 className="font-display" style={{ margin: 0, fontSize: 23, fontWeight: 600, color: C.ink }}>{name}</h3>
           </div>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#4f4a3e" }}>{act.intro}</p>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#cfcfcf" }}>{act.intro}</p>
           {act.url && (
             <a
               href={act.url}

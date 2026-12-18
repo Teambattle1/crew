@@ -64,7 +64,7 @@ svar, og en kort ikke-teknisk opsummering til sidst. Alt andet er støj.
 | LEARN | `/learn`, `/learn/matrix`, `/learn/kursusflow` | `Teambattle1/learn` (`learn.eventday.dk`) | Træningskort for de 12 TEAMBATTLE-aktiviteter, training matrix og kursusflow-editor |
 | Aktivitetssider | `/teamlazer/` osv. | `learn/public/` | Statiske HTML-sider (pointskemaer, infografikker) i `public/` |
 
-Begge dele er designet hver for sig og har **bevidst hver sit udseende**: Velkommen = lyst "varm jord"-tema (Fraunces + DM Sans, inline `style={}` med `C` fra `src/features/welcome/theme.js`), LEARN + CREW-skallen = mørkt eventday-tema (Inter, Tailwind `ed-*`-klasser). Velkommen-skærmene er pakket i `.crew-welcome` (se `src/features/welcome/welcome.css`), så de to temaer ikke blander sig.
+Hele CREW kører i **TeamBattle-stil** (2026-12-18, som app.eventday.dk): sort `#0a0a0a`, neon-orange `#ff6600`, Inter, runde lysende knapper. LEARN + CREW-skallen bruger Tailwind (`ed-*` er remappet til TeamBattle-farverne, plus `battle-*` og `shadow-neon*`). Velkommen bruger stadig inline `style={}` med `C` fra `src/features/welcome/theme.js` — paletten er nu mørk (nøglenavnene `ink`/`cream` er bevaret: `ink` = lys tekst, `cream` = sort baggrund, `tile` = mørke ikonfliser, `onAccent` = hvid tekst på orange). Skærmene er pakket i `.crew-welcome` (`welcome.css`).
 
 Kildekode-historikken fra de to gamle repos er flettet ind i dette repo (git-merge), så `git log` rækker tilbage.
 
@@ -153,7 +153,7 @@ Delte tabeller (ejet af andre projekter; læs, men omstrukturér ikke): `activit
 ## Styling
 
 - CREW-skal + LEARN: Tailwind `ed-*`-farver og genbrugsklasserne `ed-card`, `ed-btn`, `ed-btn-orange`, `ed-btn-ghost`, `ed-input`, `ed-label` i `src/index.css`.
-- Velkommen: inline `style={}` med `C`-paletten; `theme.js` skal spejle farverne i `tailwind.config.js`. Klasserne `we-rise`, `we-grain`, `we-card-hover` i `welcome.css`.
+- Velkommen: inline `style={}` med `C`-paletten (TeamBattle-mørk); `.font-display` overstyres til fed Inter i `welcome.css`. Klasserne `we-rise`, `we-grain`, `we-card-hover` i `welcome.css`.
 - Ikoner: lucide-react (v1), hvide, rigtige SVG'er — ingen emoji som UI.
 - Bundmenuen er `fixed` (z-30); sider skal have plads i bunden (`pb-24`/90px).
 

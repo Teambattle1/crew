@@ -22,12 +22,12 @@ export default function Landing({ onContinue }) {
       }}
     >
       {/* dekorative ringe — samme rolige brand-rytme som intro'en */}
-      <div style={{ position: "absolute", width: 560, height: 560, borderRadius: "50%", border: `1px solid rgba(218,100,51,.14)` }} />
-      <div style={{ position: "absolute", width: 800, height: 800, borderRadius: "50%", border: `1px solid rgba(110,144,121,.10)` }} />
+      <div style={{ position: "absolute", width: 560, height: 560, borderRadius: "50%", border: `1px solid rgba(255,102,0,.14)` }} />
+      <div style={{ position: "absolute", width: 800, height: 800, borderRadius: "50%", border: `1px solid rgba(34,197,94,.10)` }} />
 
       {/* forside-hero (ses bag pop-up'en og når den lukkes) */}
       <div className="we-rise" style={{ textAlign: "center", zIndex: 2, maxWidth: 520, padding: 24 }}>
-        <div style={{ width: 64, height: 64, borderRadius: 18, background: C.ink, display: "grid", placeItems: "center", margin: "0 auto 22px" }}>
+        <div style={{ width: 64, height: 64, borderRadius: 18, background: C.tile, display: "grid", placeItems: "center", margin: "0 auto 22px" }}>
           <span className="font-display" style={{ color: C.ember, fontWeight: 700, fontSize: 32 }}>T</span>
         </div>
 
@@ -40,7 +40,7 @@ export default function Landing({ onContinue }) {
           <span style={{ color: C.ember }}>Battle</span>
         </h1>
 
-        <p style={{ maxWidth: 400, margin: "20px auto 0", color: "#6b6457", fontSize: 16.5, lineHeight: 1.55 }}>
+        <p style={{ maxWidth: 400, margin: "20px auto 0", color: "#9a9a9a", fontSize: 16.5, lineHeight: 1.55 }}>
           Find ud af om vi er det rette match — på ca. 10 minutter.
         </p>
 
@@ -50,7 +50,7 @@ export default function Landing({ onContinue }) {
         <button
           onClick={onContinue}
           className="we-card-hover"
-          style={{ marginTop: 30, display: "inline-flex", alignItems: "center", gap: 10, background: C.ember, color: C.cream2, border: "none", padding: "15px 28px", borderRadius: 999, fontSize: 16, fontWeight: 600, cursor: "pointer" }}
+          style={{ marginTop: 30, display: "inline-flex", alignItems: "center", gap: 10, background: C.ember, color: C.onAccent, border: "none", padding: "15px 28px", borderRadius: 999, fontSize: 16, fontWeight: 600, cursor: "pointer" }}
         >
           Næste <ArrowRight size={18} color="#fff" />
         </button>
@@ -60,7 +60,7 @@ export default function Landing({ onContinue }) {
       {showPopup && (
         <div
           onClick={() => setShowPopup(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
+          style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(0,0,0,.75)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -70,12 +70,12 @@ export default function Landing({ onContinue }) {
             <button
               onClick={() => setShowPopup(false)}
               aria-label="Luk"
-              style={{ position: "absolute", top: 14, right: 14, width: 34, height: 34, borderRadius: "50%", border: "none", background: C.cream, display: "grid", placeItems: "center", cursor: "pointer", color: "#8a8273" }}
+              style={{ position: "absolute", top: 14, right: 14, width: 34, height: 34, borderRadius: "50%", border: "none", background: C.cream, display: "grid", placeItems: "center", cursor: "pointer", color: "#9a9a9a" }}
             >
               <X size={18} />
             </button>
 
-            <div style={{ width: 60, height: 60, borderRadius: "50%", background: C.ember, display: "grid", placeItems: "center", margin: "0 auto 18px", boxShadow: "0 12px 28px -8px rgba(218,100,51,.7)" }}>
+            <div style={{ width: 60, height: 60, borderRadius: "50%", background: C.ember, display: "grid", placeItems: "center", margin: "0 auto 18px", boxShadow: "0 12px 28px -8px rgba(255,102,0,.7)" }}>
               <Coffee size={28} color="#fff" strokeWidth={1.9} />
             </div>
 
@@ -83,7 +83,7 @@ export default function Landing({ onContinue }) {
               Vil du gerne arbejde hos TeamBattle?
             </h2>
 
-            <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "#4f4a3e" }}>
+            <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "#cfcfcf" }}>
               Så har vi lavet et lille site der afklarer om vi er rette match — det tager ca. 10 minutter at gå igennem,
               så find en god kop kaffe, sæt dig ned ved computeren, og når du er klar så tryk næste.
             </p>
@@ -92,7 +92,7 @@ export default function Landing({ onContinue }) {
             <button
               onClick={onContinue}
               className="we-card-hover"
-              style={{ marginTop: 24, width: "100%", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, background: C.ember, color: C.cream2, border: "none", padding: "15px 24px", borderRadius: 14, fontSize: 16, fontWeight: 600, cursor: "pointer" }}
+              style={{ marginTop: 24, width: "100%", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, background: C.ember, color: C.onAccent, border: "none", padding: "15px 24px", borderRadius: 14, fontSize: 16, fontWeight: 600, cursor: "pointer" }}
             >
               Næste <ArrowRight size={18} color="#fff" />
             </button>

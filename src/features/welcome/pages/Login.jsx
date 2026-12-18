@@ -57,22 +57,22 @@ export default function Login({ onLogin }) {
           border: `1.5px solid ${C.line}`,
           borderRadius: 22,
           padding: "32px 28px",
-          boxShadow: "0 30px 70px -40px rgba(22,32,28,.5)",
+          boxShadow: "0 30px 70px -40px rgba(0,0,0,.6)",
           position: "relative",
           zIndex: 2,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 22 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 13, background: C.ink, display: "grid", placeItems: "center", flexShrink: 0 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 13, background: C.tile, display: "grid", placeItems: "center", flexShrink: 0 }}>
             <span className="font-display" style={{ color: C.ember, fontWeight: 700, fontSize: 22 }}>T</span>
           </div>
           <div>
             <h1 className="font-display" style={{ margin: 0, fontSize: 24, fontWeight: 600, color: C.ink, lineHeight: 1 }}>Log ind</h1>
-            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#8a8273" }}>Med din eventday-kode</p>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#9a9a9a" }}>Med din eventday-kode</p>
           </div>
         </div>
 
-        <label htmlFor="welcome-code" style={{ display: "block", fontSize: 13, color: "#7c766a", marginBottom: 8 }}>Din 4-tegns adgangskode</label>
+        <label htmlFor="welcome-code" style={{ display: "block", fontSize: 13, color: "#9a9a9a", marginBottom: 8 }}>Din 4-tegns adgangskode</label>
         <div style={{ position: "relative" }}>
           <input
             id="welcome-code"
@@ -109,7 +109,7 @@ export default function Login({ onLogin }) {
             </span>
           )}
         </div>
-        {error && <p style={{ margin: "12px 0 0", fontSize: 13, color: "#b4452a" }}>{error}</p>}
+        {error && <p style={{ margin: "12px 0 0", fontSize: 13, color: "#ff5a4f" }}>{error}</p>}
 
         <button
           type="button"
@@ -124,7 +124,7 @@ export default function Login({ onLogin }) {
             justifyContent: "center",
             gap: 9,
             background: C.ember,
-            color: C.cream2,
+            color: C.onAccent,
             border: "none",
             padding: "15px 20px",
             borderRadius: 13,
@@ -139,7 +139,7 @@ export default function Login({ onLogin }) {
         </button>
 
         {!hasSupabase && (
-          <div style={{ marginTop: 18, display: "flex", gap: 8, alignItems: "flex-start", padding: "11px 13px", borderRadius: 12, background: "rgba(110,144,121,.12)", color: C.sageDeep, fontSize: 12.5 }}>
+          <div style={{ marginTop: 18, display: "flex", gap: 8, alignItems: "flex-start", padding: "11px 13px", borderRadius: 12, background: "rgba(255,102,0,.10)", color: C.sageDeep, fontSize: 12.5 }}>
             <ShieldCheck size={15} style={{ flexShrink: 0, marginTop: 1 }} />
             <span>Demo-tilstand uden database — indtast en hvilken som helst 4-tegns kode for at se rejsen.</span>
           </div>

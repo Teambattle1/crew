@@ -3,7 +3,7 @@ import { X, Upload, Loader2, Check, GripVertical, ImagePlus, Trash2, Plus, Folde
 import { C } from "../theme";
 import { fetchStepButtons, saveStep, compressImage } from "../lib/stepContent";
 
-const lbl = { display: "block", fontSize: 12.5, fontWeight: 600, color: "#7c766a", margin: "10px 0 4px" };
+const lbl = { display: "block", fontSize: 12.5, fontWeight: 600, color: "#9a9a9a", margin: "10px 0 4px" };
 const inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 8, border: `1px solid ${C.line}`, background: C.paper, fontSize: 14 };
 const MAX_BUTTONS = 40;
 
@@ -74,11 +74,11 @@ export default function StepEditor({ step, onClose, onSaved }) {
   };
 
   return (
-    <div data-screen="step-editor" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: 20, overflowY: "auto" }}>
+    <div data-screen="step-editor" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,.75)", backdropFilter: "blur(4px)", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: 20, overflowY: "auto" }}>
       <div onClick={(e) => e.stopPropagation()} className="we-rise" style={{ width: "min(580px, 96vw)", background: C.cream2, borderRadius: 20, padding: "24px 22px", margin: "16px 0", boxShadow: "0 40px 90px -30px rgba(0,0,0,.5)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <h3 className="font-display" style={{ margin: 0, fontSize: 20, fontWeight: 600, color: C.ink }}>Rediger trin</h3>
-          <button onClick={onClose} aria-label="Luk" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#8a8273" }}><X size={20} /></button>
+          <button onClick={onClose} aria-label="Luk" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#9a9a9a" }}><X size={20} /></button>
         </div>
 
         <label style={lbl}>Titel</label>
@@ -89,11 +89,11 @@ export default function StepEditor({ step, onClose, onSaved }) {
         <label style={lbl}>Billede på trinet</label>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <label style={{ width: 96, height: 60, borderRadius: 10, background: stepImage ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
-            {stepImage ? <img src={stepImage} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <ImagePlus size={20} color={C.cream2} />}
+            {stepImage ? <img src={stepImage} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <ImagePlus size={20} color={C.onAccent} />}
             <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUploadStep(e.target.files?.[0])} />
           </label>
           {stepImage && (
-            <button onClick={() => setStepImage(null)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", color: "#b4452a", cursor: "pointer", fontSize: 13 }}>
+            <button onClick={() => setStepImage(null)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", color: "#ff5a4f", cursor: "pointer", fontSize: 13 }}>
               <Trash2 size={15} /> Fjern
             </button>
           )}
@@ -104,7 +104,7 @@ export default function StepEditor({ step, onClose, onSaved }) {
 
         <p style={{ fontWeight: 700, fontSize: 13.5, color: C.ink, margin: "16px 0 4px" }}>Knapper — træk for at ændre rækkefølge</p>
         {loading ? (
-          <p style={{ color: "#7c766a" }}>Henter…</p>
+          <p style={{ color: "#9a9a9a" }}>Henter…</p>
         ) : (
           items.map((b, i) =>
             b._section ? (
@@ -116,7 +116,7 @@ export default function StepEditor({ step, onClose, onSaved }) {
                 onDragLeave={() => setDragOver((d) => (d === i ? null : d))}
                 onDrop={() => onDrop(i)}
                 onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}
-                style={{ display: "flex", gap: 8, alignItems: "center", padding: "7px 8px 7px 6px", borderRadius: 10, background: dragOver === i ? "rgba(218,100,51,.15)" : "rgba(218,100,51,.07)", border: `1.5px solid rgba(218,100,51,.35)`, margin: "8px 0 2px" }}
+                style={{ display: "flex", gap: 8, alignItems: "center", padding: "7px 8px 7px 6px", borderRadius: 10, background: dragOver === i ? "rgba(255,102,0,.15)" : "rgba(255,102,0,.07)", border: `1.5px solid rgba(255,102,0,.35)`, margin: "8px 0 2px" }}
               >
                 <span title="Træk" style={{ cursor: "grab", color: C.ember, flexShrink: 0 }}><GripVertical size={17} /></span>
                 <span style={{ fontSize: 10, fontWeight: 800, color: C.ember, letterSpacing: ".12em", flexShrink: 0, whiteSpace: "nowrap" }}>SEKTION</span>
@@ -124,9 +124,9 @@ export default function StepEditor({ step, onClose, onSaved }) {
                   value={b.title}
                   onChange={(e) => updateItem(b._k, { title: e.target.value })}
                   placeholder="Sektionsnavn"
-                  style={{ flex: 1, boxSizing: "border-box", padding: "5px 10px", borderRadius: 7, border: `1px solid rgba(218,100,51,.3)`, background: "transparent", fontSize: 14, fontWeight: 700, color: C.ink, outline: "none" }}
+                  style={{ flex: 1, boxSizing: "border-box", padding: "5px 10px", borderRadius: 7, border: `1px solid rgba(255,102,0,.3)`, background: "transparent", fontSize: 14, fontWeight: 700, color: C.ink, outline: "none" }}
                 />
-                <button onClick={() => removeItem(b._k)} title="Fjern sektion" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#b4452a", padding: 4, flexShrink: 0 }}>
+                <button onClick={() => removeItem(b._k)} title="Fjern sektion" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#ff5a4f", padding: 4, flexShrink: 0 }}>
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -139,18 +139,18 @@ export default function StepEditor({ step, onClose, onSaved }) {
                 onDragLeave={() => setDragOver((d) => (d === i ? null : d))}
                 onDrop={() => onDrop(i)}
                 onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}
-                style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 6px", borderRadius: 10, borderBottom: `1px solid ${C.line}`, background: dragOver === i ? "rgba(218,100,51,.10)" : "transparent" }}
+                style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 6px", borderRadius: 10, borderBottom: `1px solid ${C.line}`, background: dragOver === i ? "rgba(255,102,0,.10)" : "transparent" }}
               >
-                <span title="Træk" style={{ cursor: "grab", color: "#b3ab98", paddingTop: 18, flexShrink: 0 }}><GripVertical size={18} /></span>
+                <span title="Træk" style={{ cursor: "grab", color: "#6b6b6b", paddingTop: 18, flexShrink: 0 }}><GripVertical size={18} /></span>
                 <label style={{ width: 54, height: 54, borderRadius: "50%", background: b.image ? "transparent" : C.ember, display: "grid", placeItems: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0, border: `1px solid ${C.line}` }}>
-                  {b.image ? <img src={b.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={17} color={C.cream2} />}
+                  {b.image ? <img src={b.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={17} color={C.onAccent} />}
                   <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onUploadBtn(b._k, e.target.files?.[0])} />
                 </label>
                 <div style={{ flex: 1 }}>
                   <input value={b.title} onChange={(e) => updateItem(b._k, { title: e.target.value })} placeholder="Knap titel" style={{ ...inp, marginBottom: 6 }} />
                   <textarea value={b.body} onChange={(e) => updateItem(b._k, { body: e.target.value })} placeholder="Beskrivelse" rows={2} style={{ ...inp, resize: "vertical", fontFamily: "inherit", fontSize: 13 }} />
                 </div>
-                <button onClick={() => removeItem(b._k)} title="Fjern knap" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#b4452a", padding: 4, paddingTop: 16, flexShrink: 0 }}>
+                <button onClick={() => removeItem(b._k)} title="Fjern knap" style={{ background: "transparent", border: "none", cursor: "pointer", color: "#ff5a4f", padding: 4, paddingTop: 16, flexShrink: 0 }}>
                   <Trash2 size={16} />
                 </button>
               </div>
@@ -165,17 +165,17 @@ export default function StepEditor({ step, onClose, onSaved }) {
                 <Plus size={16} /> Tilføj knap
               </button>
             )}
-            <button onClick={addSection} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "transparent", border: `1.5px dashed rgba(218,100,51,.5)`, color: C.ember, padding: "9px 16px", borderRadius: 11, fontWeight: 600, fontSize: 14, cursor: "pointer", opacity: 0.8 }}>
+            <button onClick={addSection} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "transparent", border: `1.5px dashed rgba(255,102,0,.5)`, color: C.ember, padding: "9px 16px", borderRadius: 11, fontWeight: 600, fontSize: 14, cursor: "pointer", opacity: 0.8 }}>
               <FolderPlus size={16} /> Opret sektion
             </button>
           </div>
         )}
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 18 }}>
-          <button onClick={save} disabled={saving || loading} style={{ background: C.sageDeep, color: C.cream2, border: "none", padding: "11px 18px", borderRadius: 11, fontWeight: 600, cursor: saving ? "default" : "pointer", display: "inline-flex", alignItems: "center", gap: 8, opacity: saving ? 0.7 : 1 }}>
+          <button onClick={save} disabled={saving || loading} style={{ background: C.sageDeep, color: C.onAccent, border: "none", padding: "11px 18px", borderRadius: 11, fontWeight: 600, cursor: saving ? "default" : "pointer", display: "inline-flex", alignItems: "center", gap: 8, opacity: saving ? 0.7 : 1 }}>
             {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Gem trin
           </button>
-          {msg && <span style={{ fontSize: 13, fontWeight: 600, color: msg.includes("✓") ? C.sageDeep : "#b4452a" }}>{msg}</span>}
+          {msg && <span style={{ fontSize: 13, fontWeight: 600, color: msg.includes("✓") ? C.sageDeep : "#ff5a4f" }}>{msg}</span>}
         </div>
       </div>
     </div>

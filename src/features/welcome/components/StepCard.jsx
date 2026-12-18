@@ -7,13 +7,13 @@ import StepButtons from "./StepButtons";
 
 export default function StepCard({ step, index, last, status, isCurrent, expanded, onToggle, onComplete, done, onActivityClick }) {
   const Icon = ICONS[step.id] || Database;
-  const nodeBg = status === "done" ? C.sage : status === "open" ? C.ember : "#D9D2C4";
+  const nodeBg = status === "done" ? C.sage : status === "open" ? C.ember : "#2a2a2a";
 
   return (
     <div style={{ display: "flex", gap: 18, position: "relative" }}>
       {/* spine + node */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 44, flexShrink: 0 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 14, background: nodeBg, color: status === "locked" ? C.locked : C.cream2, display: "grid", placeItems: "center", boxShadow: isCurrent ? `0 0 0 5px rgba(218,100,51,.16)` : "none", transition: "all .3s", flexShrink: 0 }}>
+        <div style={{ width: 44, height: 44, borderRadius: 14, background: nodeBg, color: status === "locked" ? C.locked : C.cream2, display: "grid", placeItems: "center", boxShadow: isCurrent ? `0 0 0 5px rgba(255,102,0,.16)` : "none", transition: "all .3s", flexShrink: 0 }}>
           {status === "done" ? <Check size={21} /> : status === "locked" ? <Lock size={18} /> : <Icon size={20} />}
         </div>
         {!last && (
@@ -28,25 +28,25 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
           className="we-card-hover"
           style={{
             width: "100%", textAlign: "left", cursor: status === "locked" ? "default" : "pointer",
-            background: status === "locked" ? "rgba(255,254,250,.55)" : C.paper,
-            border: `1.5px solid ${isCurrent ? "rgba(218,100,51,.4)" : C.line}`,
+            background: status === "locked" ? "rgba(26,26,26,.5)" : C.paper,
+            border: `1.5px solid ${isCurrent ? "rgba(255,102,0,.4)" : C.line}`,
             borderRadius: 18, padding: "16px 18px",
-            boxShadow: status === "locked" ? "none" : "0 10px 30px -22px rgba(22,32,28,.5)",
+            boxShadow: status === "locked" ? "none" : "0 10px 30px -22px rgba(0,0,0,.6)",
             opacity: status === "locked" ? 0.62 : 1,
           }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ flex: 1 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: status === "done" ? C.sageDeep : status === "open" ? C.ember : C.locked, letterSpacing: ".08em" }}>TRIN {index + 1}</span>
-                {isCurrent && <span style={{ fontSize: 10.5, fontWeight: 700, background: C.ember, color: C.cream2, padding: "2px 9px", borderRadius: 99 }}>I GANG</span>}
-                {status === "done" && <span style={{ fontSize: 10.5, fontWeight: 700, background: "rgba(110,144,121,.16)", color: C.sageDeep, padding: "2px 9px", borderRadius: 99 }}>GENNEMFØRT</span>}
+                {isCurrent && <span style={{ fontSize: 10.5, fontWeight: 700, background: C.ember, color: C.onAccent, padding: "2px 9px", borderRadius: 99 }}>I GANG</span>}
+                {status === "done" && <span style={{ fontSize: 10.5, fontWeight: 700, background: "rgba(34,197,94,.16)", color: C.sage, padding: "2px 9px", borderRadius: 99 }}>GENNEMFØRT</span>}
                 {status === "locked" && <span style={{ fontSize: 10.5, fontWeight: 700, color: C.locked }}>LÅST AF ADMIN</span>}
               </div>
-              <h3 className="font-display" style={{ margin: "6px 0 2px", fontSize: 20, fontWeight: 600, color: status === "locked" ? "#9a9a8e" : C.ink }}>{step.title}</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: "#8a8273" }}>{step.sub}</p>
+              <h3 className="font-display" style={{ margin: "6px 0 2px", fontSize: 20, fontWeight: 600, color: status === "locked" ? "#6b6b6b" : C.ink }}>{step.title}</h3>
+              <p style={{ margin: 0, fontSize: 13.5, color: "#9a9a9a" }}>{step.sub}</p>
             </div>
             {status !== "locked" && (
-              <ChevronDown size={20} color="#9a927f" style={{ transform: expanded ? "rotate(180deg)" : "none", transition: "transform .3s", flexShrink: 0 }} />
+              <ChevronDown size={20} color="#6b6b6b" style={{ transform: expanded ? "rotate(180deg)" : "none", transition: "transform .3s", flexShrink: 0 }} />
             )}
           </div>
 
@@ -58,7 +58,7 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
                 </div>
               )}
               {step.body.map((p, k) => (
-                <p key={k} style={{ margin: "0 0 10px", fontSize: 15, lineHeight: 1.6, color: "#4f4a3e" }}>{p}</p>
+                <p key={k} style={{ margin: "0 0 10px", fontSize: 15, lineHeight: 1.6, color: "#cfcfcf" }}>{p}</p>
               ))}
               {step.buttons?.length > 0 && <StepButtons buttons={step.buttons} />}
               {step.pills && (
@@ -89,7 +89,7 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, background: C.sageDeep, color: C.cream2, padding: "11px 17px", borderRadius: 12, fontSize: 14.5, fontWeight: 600, textDecoration: "none" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, background: C.sageDeep, color: C.onAccent, padding: "11px 17px", borderRadius: 12, fontSize: 14.5, fontWeight: 600, textDecoration: "none" }}
                 >
                   <ExternalLink size={16} /> {step.cta.label}
                 </a>
@@ -99,7 +99,7 @@ export default function StepCard({ step, index, last, status, isCurrent, expande
                   <Database size={12} /> {step.source}
                 </span>
                 {status === "open" && (
-                  <span onClick={(e) => { e.stopPropagation(); onComplete(); }} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: C.sageDeep, color: C.cream2, padding: "10px 16px", borderRadius: 11, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+                  <span onClick={(e) => { e.stopPropagation(); onComplete(); }} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: C.sageDeep, color: C.onAccent, padding: "10px 16px", borderRadius: 11, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
                     <Check size={16} /> Marker som gennemført
                   </span>
                 )}

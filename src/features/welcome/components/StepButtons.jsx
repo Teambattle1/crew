@@ -81,7 +81,7 @@ export default function StepButtons({ buttons = [] }) {
                     style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 9, cursor: "pointer", width: 124 }}
                   >
                     <span style={{ position: "relative", width: 104, height: 104, flexShrink: 0 }}>
-                      <span style={{ width: 104, height: 104, borderRadius: "50%", background: C.ember, display: "grid", placeItems: "center", overflow: "hidden", boxShadow: "0 10px 26px -8px rgba(218,100,51,.7)" }}>
+                      <span style={{ width: 104, height: 104, borderRadius: "50%", background: C.ember, display: "grid", placeItems: "center", overflow: "hidden", boxShadow: "0 10px 26px -8px rgba(255,102,0,.7)" }}>
                         {b.image
                           ? <img src={b.image} alt={b.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                           : <Icon size={44} color="#fff" strokeWidth={1.75} />}
@@ -102,7 +102,7 @@ export default function StepButtons({ buttons = [] }) {
       ))}
 
       {active && createPortal(
-        <div data-screen="step-button" onClick={() => setActive(null)} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,32,28,.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+        <div data-screen="step-button" onClick={() => setActive(null)} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(0,0,0,.75)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={(e) => e.stopPropagation()} className="we-rise" style={{ width: "min(460px, 94vw)", maxHeight: "88vh", overflowY: "auto", background: C.paper, borderRadius: 22, boxShadow: "0 40px 90px -30px rgba(0,0,0,.5)" }}>
             <div style={{ position: "relative", height: active.image ? 200 : 70, background: C.ember, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: "hidden", display: "grid", placeItems: "center" }}>
               {active.image
@@ -114,7 +114,7 @@ export default function StepButtons({ buttons = [] }) {
             </div>
             <div style={{ padding: "18px 22px 24px" }}>
               <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 23, fontWeight: 600, color: C.ink }}>{active.title}</h3>
-              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#4f4a3e", whiteSpace: "pre-wrap" }}>{active.body}</p>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#cfcfcf", whiteSpace: "pre-wrap" }}>{active.body}</p>
             </div>
           </div>
         </div>,
