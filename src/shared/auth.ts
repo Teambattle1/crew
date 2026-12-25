@@ -1,6 +1,6 @@
 // CREW — ét login for hele crew-universet (tidl. WELCOME + LEARN).
 //
-// - 4-tegns kode → edge function `ef-verify-session` (action "issue") udsteder et
+// - Personlig kode (6 cifre; gamle koder har 4 tegn) → edge function `ef-verify-session` (action "issue") udsteder et
 //   stateless HMAC-token (WELCOME's flow). Svarer den ikke ok, prøves LEARN's gamle
 //   flow `ef-verify-code`, så ingen kode der virkede før holder op med at virke.
 // - Tokenet gemmes i den delte cookie `eventday_sso` (.eventday.dk) + localStorage
@@ -140,10 +140,10 @@ async function legacyVerifyCode(code: string): Promise<CrewSession | null> {
 
 export type LoginResult = { ok: true; session: CrewSession } | { ok: false; error: string };
 
-/** Login med 4-tegns kode (samme kode som app.eventday.dk). */
+/** Login med personlig kode (samme kode som app.eventday.dk). */
 export async function loginWithCode(code: string): Promise<LoginResult> {
   const trimmed = (code || "").trim().toUpperCase();
-  if (trimmed.length !== 4) return { ok: false, error: "Koden skal være 4 tegn" };
+  if (!/^(.{4}|\d{6})$/.test(trimmed)) return { ok: false, error: "Koden skal være 6 cifre" };
 
   // Demo-tilstand uden database
   if (!hasSupabase) {

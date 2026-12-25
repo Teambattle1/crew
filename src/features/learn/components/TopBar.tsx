@@ -58,7 +58,7 @@ export function TopBar({ session, realIsAdmin, previewAsCrew, onTogglePreview, v
               <span className="hidden lg:inline">Checklist mode</span>
             </button>
           )}
-          <button onClick={onLogout} className="ed-btn-ghost px-2 sm:px-3 py-2 text-sm" title="Log ud">
+          <button data-logout-all onClick={onLogout} className="ed-btn-ghost px-2 sm:px-3 py-2 text-sm" title="Log ud">
             <LogOut className="w-4 h-4" />
           </button>
         </nav>

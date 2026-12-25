@@ -15,6 +15,7 @@ export default function CrewNav({ session, onLogout }: { session: CrewSession; o
         <Tab to="/velkommen" icon={<Compass className="w-5 h-5" strokeWidth={1.75} />} label="Velkommen" />
         <Tab to="/learn" icon={<GraduationCap className="w-5 h-5" strokeWidth={1.75} />} label="Learn" />
         <button
+          data-logout-all
           onClick={onLogout}
           title={`Log ud (${session.name})`}
           className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-bold uppercase tracking-wider text-gray-500 hover:text-white transition"

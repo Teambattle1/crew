@@ -4,9 +4,12 @@ import { C } from "../theme";
 import { hasSupabase } from "../../../shared/supabase";
 import { loginWithCode } from "../../../shared/auth";
 
-const CODE_LENGTH = 4;
+const CODE_LENGTH = 6;
+// Medarbejderkoder er 6 cifre; gamle koder er 4 tegn. Rene tal på 4 kan være starten på 6, så de sendes med knappen.
+const AUTO_SEND = /^(\d{6}|(?=.*[A-Z]).{4})$/;
+const CAN_SEND = /^(.{4}|\d{6})$/;
 
-// Login-kort. Verificerer 4-tegns kode mod ed-sso (samme brugerdb som app.eventday.dk)
+// Login-kort. Verificerer den personlige kode mod ed-sso (samme brugerdb som app.eventday.dk)
 // og udsteder en SSO-session. Uden database-key kører det i demo-tilstand.
 export default function Login({ onLogin }) {
   const [code, setCode] = useState("");
@@ -33,7 +36,7 @@ export default function Login({ onLogin }) {
     const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LENGTH);
     setCode(val);
     setError("");
-    if (val.length === CODE_LENGTH) submit(val);
+    if (AUTO_SEND.test(val)) submit(val);
   }
 
   return (
@@ -72,7 +75,7 @@ export default function Login({ onLogin }) {
           </div>
         </div>
 
-        <label htmlFor="welcome-code" style={{ display: "block", fontSize: 13, color: "#9a9a9a", marginBottom: 8 }}>Din 4-tegns adgangskode</label>
+        <label htmlFor="welcome-code" style={{ display: "block", fontSize: 13, color: "#9a9a9a", marginBottom: 8 }}>Din personlige kode</label>
         <div style={{ position: "relative" }}>
           <input
             id="welcome-code"
@@ -86,7 +89,7 @@ export default function Login({ onLogin }) {
             value={code}
             onChange={handleChange}
             disabled={loading}
-            placeholder="••••"
+            placeholder="••••••"
             style={{
               width: "100%",
               boxSizing: "border-box",
@@ -113,8 +116,8 @@ export default function Login({ onLogin }) {
 
         <button
           type="button"
-          onClick={() => code.length === CODE_LENGTH && submit(code)}
-          disabled={loading || code.length !== CODE_LENGTH}
+          onClick={() => CAN_SEND.test(code) && submit(code)}
+          disabled={loading || !CAN_SEND.test(code)}
           className="we-card-hover"
           style={{
             marginTop: 18,
@@ -130,12 +133,15 @@ export default function Login({ onLogin }) {
             borderRadius: 13,
             fontSize: 16,
             fontWeight: 600,
-            cursor: loading || code.length !== CODE_LENGTH ? "default" : "pointer",
-            opacity: loading || code.length !== CODE_LENGTH ? 0.55 : 1,
+            cursor: loading || !CAN_SEND.test(code) ? "default" : "pointer",
+            opacity: loading || !CAN_SEND.test(code) ? 0.55 : 1,
           }}
         >
           <ArrowRight size={18} />
           <span>Log ind og kom i gang</span>
+        </button>
+        <button type="button" data-new-code style={{ marginTop: 6, width: "100%", minHeight: 44, background: "none", border: "none", color: C.ink, fontSize: 14, textDecoration: "underline", cursor: "pointer" }}>
+          Glemt eller skift kode?
         </button>
 
         {!hasSupabase && (
